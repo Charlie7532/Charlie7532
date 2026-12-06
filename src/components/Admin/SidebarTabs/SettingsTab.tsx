@@ -10,10 +10,6 @@ const settingsGroups: NavTabGroup[] = [
     globals: ['site-settings'],
     collections: ['users', 'user-avatar'],
   },
-  {
-    label: 'System',
-    collections: ['search'],
-  },
 ]
 
 export const SettingsTab: React.FC = () => <FilteredNavTab groups={settingsGroups} />
