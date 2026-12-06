@@ -32,17 +32,11 @@ import { RowLabel as RowLabel_e5f2ea2a3ff3620de63526e885e3b034 } from '@/globals
 import { PolicyRowLabel as PolicyRowLabel_5207e1226c827f6c9a0849ee6839f8ee } from '@/globals/SiteSettings/PolicyRowLabel'
 import { RowLabel as RowLabel_b0b703649be0f5e367ab51fa1273eea2 } from '@/globals/SiteSettings/RowLabel'
 import { default as default_f8aac8edd5dde803bbebb1dadcc3c472 } from '@/components/Admin/PayloadAdminAvatar'
+import { CustomSidebarNav as CustomSidebarNav_11b5738586ffd8a3eac82fa52d140b48 } from '@/components/Admin/SidebarTabs/CustomSidebarNav'
 import { default as default_b071f7683a0bf61183f98194697e6e39 } from '@/components/Admin/EmptyLogoutButton'
 import { default as default_94a6a70cbadb7fb6025ad84852bbcc14 } from '@/components/Logo/AppLogoCompact '
 import { default as default_b8eccbc6e976e9f5be666a1b4a18a98c } from '@/components/Logo/AppLogoExpanded'
-import { default as default_57542a803be6bc6602169e617924d624 } from '@/components/SidebarHomeButton'
 import { default as default_fe6522ffb7de26dad8c594d3f8d9234a } from '@/components/Admin/AdminHeroUIProvider'
-import { WebsiteTabIcon as WebsiteTabIcon_2d353d875dbbd3607f43c31c1c778ca0 } from '@/components/Admin/SidebarTabs/WebsiteTab'
-import { WebsiteTab as WebsiteTab_2d353d875dbbd3607f43c31c1c778ca0 } from '@/components/Admin/SidebarTabs/WebsiteTab'
-import { PortfolioTabIcon as PortfolioTabIcon_dc5bdfefedd7052bd908119f25e3c302 } from '@/components/Admin/SidebarTabs/PortfolioTab'
-import { PortfolioTab as PortfolioTab_dc5bdfefedd7052bd908119f25e3c302 } from '@/components/Admin/SidebarTabs/PortfolioTab'
-import { SettingsTabIcon as SettingsTabIcon_ceb1205806e20476467ed1d637ecb945 } from '@/components/Admin/SidebarTabs/SettingsTab'
-import { SettingsTab as SettingsTab_ceb1205806e20476467ed1d637ecb945 } from '@/components/Admin/SidebarTabs/SettingsTab'
 import { MCPAuthorizeView as MCPAuthorizeView_a5859e694d23fd11a46e2dcf78fce1a2 } from '@payloadcms/plugin-mcp/rsc'
 import { default as default_aa51342d8e3d93595ea6a4083dad5a3d } from '@main12/payload-cloudflare-widgets/widgets/cloudflare-traffic'
 import { default as default_dee344074dace1ad221c276abb7cb4dd } from '@main12/payload-cloudflare-widgets/widgets/cloudflare-bandwidth'
@@ -100,17 +94,11 @@ export const importMap = {
   "@/globals/SiteSettings/PolicyRowLabel#PolicyRowLabel": PolicyRowLabel_5207e1226c827f6c9a0849ee6839f8ee,
   "@/globals/SiteSettings/RowLabel#RowLabel": RowLabel_b0b703649be0f5e367ab51fa1273eea2,
   "@/components/Admin/PayloadAdminAvatar#default": default_f8aac8edd5dde803bbebb1dadcc3c472,
+  "@/components/Admin/SidebarTabs/CustomSidebarNav#CustomSidebarNav": CustomSidebarNav_11b5738586ffd8a3eac82fa52d140b48,
   "@/components/Admin/EmptyLogoutButton#default": default_b071f7683a0bf61183f98194697e6e39,
   "@/components/Logo/AppLogoCompact #default": default_94a6a70cbadb7fb6025ad84852bbcc14,
   "@/components/Logo/AppLogoExpanded#default": default_b8eccbc6e976e9f5be666a1b4a18a98c,
-  "@/components/SidebarHomeButton#default": default_57542a803be6bc6602169e617924d624,
   "@/components/Admin/AdminHeroUIProvider#default": default_fe6522ffb7de26dad8c594d3f8d9234a,
-  "@/components/Admin/SidebarTabs/WebsiteTab#WebsiteTabIcon": WebsiteTabIcon_2d353d875dbbd3607f43c31c1c778ca0,
-  "@/components/Admin/SidebarTabs/WebsiteTab#WebsiteTab": WebsiteTab_2d353d875dbbd3607f43c31c1c778ca0,
-  "@/components/Admin/SidebarTabs/PortfolioTab#PortfolioTabIcon": PortfolioTabIcon_dc5bdfefedd7052bd908119f25e3c302,
-  "@/components/Admin/SidebarTabs/PortfolioTab#PortfolioTab": PortfolioTab_dc5bdfefedd7052bd908119f25e3c302,
-  "@/components/Admin/SidebarTabs/SettingsTab#SettingsTabIcon": SettingsTabIcon_ceb1205806e20476467ed1d637ecb945,
-  "@/components/Admin/SidebarTabs/SettingsTab#SettingsTab": SettingsTab_ceb1205806e20476467ed1d637ecb945,
   "@payloadcms/plugin-mcp/rsc#MCPAuthorizeView": MCPAuthorizeView_a5859e694d23fd11a46e2dcf78fce1a2,
   "@main12/payload-cloudflare-widgets/widgets/cloudflare-traffic#default": default_aa51342d8e3d93595ea6a4083dad5a3d,
   "@main12/payload-cloudflare-widgets/widgets/cloudflare-bandwidth#default": default_dee344074dace1ad221c276abb7cb4dd,
