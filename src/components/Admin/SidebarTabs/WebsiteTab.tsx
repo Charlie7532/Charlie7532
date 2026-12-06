@@ -11,7 +11,6 @@ const websiteGroups: NavTabGroup[] = [
   },
   {
     label: 'Navigation & Forms',
-    globals: ['header', 'footer'],
     collections: ['forms', 'form-submissions', 'redirects', 'search'],
   },
 ]

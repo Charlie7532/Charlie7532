@@ -7,7 +7,7 @@ import { FilteredNavTab, type NavTabGroup } from './FilteredNavTab'
 const settingsGroups: NavTabGroup[] = [
   {
     label: 'Site & Access',
-    globals: ['site-settings'],
+    globals: ['site-settings', 'header', 'footer'],
     collections: ['users', 'user-avatar'],
   },
 ]
