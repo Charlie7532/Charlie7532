@@ -671,5 +671,5 @@ export const home: (args: HomeArgs) => RequiredDataFromCollectionSlug<'pages'> =
       title: 'Main 12 web Template',
     },
     title: 'Home',
-  }
+  } as unknown as RequiredDataFromCollectionSlug<'pages'>
 }

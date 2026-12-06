@@ -1,4 +1,4 @@
-import { Field, slugField } from 'payload'
+import { Field } from 'payload'
 
 export const categoriesFields: Field[] = [
   {
@@ -6,5 +6,9 @@ export const categoriesFields: Field[] = [
     type: 'text',
     required: true,
   },
-  slugField(),
+  {
+    name: 'slug',
+    type: 'slug',
+    useAsSlug: 'title',
+  },
 ]

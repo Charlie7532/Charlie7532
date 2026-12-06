@@ -11,6 +11,7 @@ export class PayloadClientRepository implements ClientRepository {
                 collection: 'clients',
                 id,
                 depth: 0,
+                overrideAccess: true,
             })
 
             if (!doc) {

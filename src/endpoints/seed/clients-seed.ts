@@ -80,6 +80,7 @@ export async function seedClients(payload: Payload, req: PayloadRequest): Promis
                     collection: 'media',
                     data: { alt: `${client.name} logo` },
                     file,
+                    overrideAccess: true,
                 })
                 logoId = mediaDoc.id as number
                 mediaCache.set(client.logo, String(logoId))
@@ -97,6 +98,7 @@ export async function seedClients(payload: Payload, req: PayloadRequest): Promis
                     featured: false,
                     ...(logoId ? { logo: logoId } : {}),
                 },
+              overrideAccess: true,
             })
             created++
         } catch (err) {

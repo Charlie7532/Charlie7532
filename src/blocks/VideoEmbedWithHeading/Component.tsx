@@ -1,4 +1,4 @@
-import type { VideoEmbedWithHeading as VideoEmbedWithHeadingBlockProps } from 'src/payload-types'
+import type { VideoEmbedWithHeading as VideoEmbedWithHeadingBlockProps } from '@/payload-types'
 import React from 'react'
 import VideoEmbedWithHeadingClient from './Component.client'
 

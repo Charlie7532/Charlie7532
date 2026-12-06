@@ -1,4 +1,4 @@
-import { Field, slugField } from 'payload'
+import { Field } from 'payload'
 
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { CallToAction } from '../../blocks/CallToAction/config'
@@ -128,5 +128,9 @@ export const pagesFields: Field[] = [
       position: 'sidebar',
     },
   },
-  slugField(),
+  {
+    name: 'slug',
+    type: 'slug',
+    useAsSlug: 'title',
+  },
 ]

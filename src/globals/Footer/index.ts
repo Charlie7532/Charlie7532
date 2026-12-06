@@ -13,4 +13,6 @@ export const Footer: GlobalConfig = {
   },
   fields: footerFields,
   hooks: footerLifecycle,
+  versions: false,
+  authorship: false,
 }

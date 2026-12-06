@@ -15,6 +15,7 @@ async function migrate() {
     collection: 'pages',
     id: 8,
     depth: 0,
+    overrideAccess: true,
   })
 
   if (!page) {
@@ -52,6 +53,7 @@ async function migrate() {
           authorImage: t.authorImage ?? null,
           rating: t.rating ?? '5',
         },
+        overrideAccess: true,
       })
 
       newIds.push(created.id)
@@ -73,6 +75,7 @@ async function migrate() {
     collection: 'pages',
     id: 8,
     data: { layout: blocks },
+    overrideAccess: true,
   })
 
   console.log(`\n🎉 Migration complete! ${migrated} testimonials moved to collection.`)

@@ -3,7 +3,7 @@
 import React from "react"
 import { motion } from "framer-motion"
 import { cn } from "@/utilities/ui"
-import type { VideoEmbedWithHeading as VideoEmbedWithHeadingBlockProps } from 'src/payload-types'
+import type { VideoEmbedWithHeading as VideoEmbedWithHeadingBlockProps } from '@/payload-types'
 
 const containerVariants = {
     hidden: { opacity: 0 },

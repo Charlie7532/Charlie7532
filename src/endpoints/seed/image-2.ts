@@ -64,4 +64,4 @@ export const image2: Omit<Media, 'createdAt' | 'id' | 'updatedAt'> = {
       version: 1,
     },
   },
-}
+} as unknown as Omit<Media, 'createdAt' | 'id' | 'updatedAt'>

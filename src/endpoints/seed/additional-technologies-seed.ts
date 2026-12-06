@@ -58,6 +58,7 @@ export async function seedAdditionalTechnologies(
       where: { slug: { equals: slug } },
       limit: 1,
       req: req as PayloadRequest,
+      overrideAccess: true,
     })
     if (found.docs.length > 0) categoryIdBySlug.set(slug, found.docs[0]!.id)
   }
@@ -68,6 +69,7 @@ export async function seedAdditionalTechnologies(
       where: { name: { equals: tech.name } },
       limit: 1,
       req: req as PayloadRequest,
+      overrideAccess: true,
     })
     if (found.docs.length > 0) {
       existing++
@@ -85,6 +87,7 @@ export async function seedAdditionalTechnologies(
         data: { alt: `${tech.name} logo` },
         file,
         req: req as PayloadRequest,
+        overrideAccess: true,
       })
       logoId = mediaDoc.id as number
     } catch {
@@ -100,6 +103,7 @@ export async function seedAdditionalTechnologies(
         ...(categoryId ? { techCategories: [categoryId] } : {}),
       },
       req: req as PayloadRequest,
+      overrideAccess: true,
     })
     created++
   }

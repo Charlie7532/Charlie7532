@@ -138,6 +138,7 @@ export async function seedTechnologies(payload: Payload, req: PayloadRequest): P
                     collection: 'media',
                     data: { alt: `${tech.name} logo` },
                     file,
+                    overrideAccess: true,
                 })
                 logoId = mediaDoc.id as number
                 mediaCache.set(tech.logo, String(logoId))
@@ -154,6 +155,7 @@ export async function seedTechnologies(payload: Payload, req: PayloadRequest): P
                     featured: false,
                     ...(logoId ? { logo: logoId } : {}),
                 },
+              overrideAccess: true,
             })
             created++
         } catch (err) {

@@ -1,4 +1,4 @@
-import type { ProfileWithImageBlock as ProfileWithImageBlockProps } from 'src/payload-types'
+import type { ProfileWithImageBlock as ProfileWithImageBlockProps } from '@/payload-types'
 import React from 'react'
 import { ProfileWithImageClient } from './Component.client'
 

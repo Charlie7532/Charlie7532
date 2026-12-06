@@ -31,6 +31,7 @@ async function populate() {
     const created = await payload.create({
       collection: 'testimonials',
       data: t,
+      overrideAccess: true,
     })
     ids.push(created.id)
     console.log(`✅ Created: "${t.authorName}" (ID: ${created.id})`)

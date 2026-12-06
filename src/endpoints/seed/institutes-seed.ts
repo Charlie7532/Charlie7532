@@ -68,6 +68,7 @@ export async function seedInstitutes(payload: Payload, req: PayloadRequest): Pro
                     collection: 'media',
                     data: { alt: `${institute.name} logo` },
                     file,
+                    overrideAccess: true,
                 })
                 logoId = mediaDoc.id as number
                 mediaCache.set(institute.logo, String(logoId))
@@ -85,6 +86,7 @@ export async function seedInstitutes(payload: Payload, req: PayloadRequest): Pro
                     featured: false,
                     ...(logoId ? { logo: logoId } : {}),
                 },
+              overrideAccess: true,
             })
             created++
         } catch (err) {

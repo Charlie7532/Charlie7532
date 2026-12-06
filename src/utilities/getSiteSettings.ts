@@ -14,6 +14,7 @@ async function getSiteSettings(depth = 0): Promise<SiteSettings | null> {
         const siteSettings = await payload.findGlobal({
             slug: 'site-settings' as const, // Type assertion until types are regenerated
             depth,
+          overrideAccess: true,
         })
 
         return siteSettings

@@ -1,7 +1,7 @@
 .home-button-wrapper {
   padding: 1rem;
-  border-bottom: 1px solid var(--theme-elevation-100);
-  background: var(--theme-bg);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -12,19 +12,19 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1.5rem;
-  background: var(--theme-elevation-50);
-  border: 1px solid var(--theme-elevation-200);
+  background: var(--color-bg-secondary, var(--color-bg));
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 0.95rem;
   font-weight: 500;
-  color: var(--theme-text);
+  color: var(--color-text);
   text-decoration: none;
   
   &:hover {
-    background: var(--theme-elevation-100);
-    border-color: var(--theme-elevation-300);
+    background: var(--color-bg-hover, var(--color-bg));
+    border-color: var(--color-border-hover, var(--color-border));
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }

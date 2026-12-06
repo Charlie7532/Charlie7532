@@ -83,7 +83,7 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                                     techStack: ({ node }) => (
                                         <TechStackBlock
                                             projectTechnologies={project.technologies}
-                                            {...node.fields}
+                                            {...(node.fields as any)}
                                         />
                                     ),
                                 }}

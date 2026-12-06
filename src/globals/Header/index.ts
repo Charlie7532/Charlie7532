@@ -13,4 +13,6 @@ export const Header: GlobalConfig = {
   },
   fields: headerFields,
   hooks: headerLifecycle,
+  versions: false,
+  authorship: false,
 }

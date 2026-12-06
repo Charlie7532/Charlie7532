@@ -11,6 +11,7 @@ export class PayloadUserRepository implements UserRepository {
                 collection: 'users',
                 id,
                 depth: 0,
+                overrideAccess: true,
             })
 
             if (!doc) {

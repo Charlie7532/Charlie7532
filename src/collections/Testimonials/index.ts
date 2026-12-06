@@ -20,4 +20,6 @@ export const Testimonials: CollectionConfig = {
   },
   fields: testimonialsFields,
   hooks: testimonialsLifecycle,
+  versions: false,
+  authorship: false,
 }
