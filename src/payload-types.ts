@@ -16644,7 +16644,14 @@ export interface ImageGalleryBlock {
    */
   images: (number | Media)[];
   /**
-   * Add a subtle border around each image cell to emphasise the mosaic grid structure.
+   * Smart Collage reorders horizontal & vertical images to stack 2 horizontals beside 1 vertical.
+   */
+  layout?: ('grid' | 'masonry' | 'collage') | null;
+  columns?: ('2' | '3' | '4' | '5') | null;
+  aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
+  gap?: ('none' | 'sm' | 'md' | 'lg') | null;
+  /**
+   * Add a subtle border around each image cell to emphasise the grid structure.
    */
   showBorder?: boolean | null;
   blockName?: string | null;
