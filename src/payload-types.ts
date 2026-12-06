@@ -200,13 +200,13 @@ export type LexicalNodes_57B7779F =
   | SerializedLinkNode<LexicalNodes_57B7779F, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_E93D39F3".
+ * via the `definition` "LexicalNodes_8411B428".
  */
-export type LexicalNodes_E93D39F3 =
+export type LexicalNodes_8411B428 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_E93D39F3>
+  | SerializedParagraphNode<LexicalNodes_8411B428>
   | SerializedHorizontalRuleNode
   | SerializedBlockNode<
       | BannerBlock
@@ -222,10 +222,11 @@ export type LexicalNodes_E93D39F3 =
       | TechStackBlock
       | TextSectionBlock_FA89976F
       | TwoColumnTextImage_01C14E01
+      | VideoEmbedWithHeading_C97EADD3
     >
-  | SerializedHeadingNode<LexicalNodes_E93D39F3, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_E93D39F3, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_E93D39F3, LexicalLinkFields>;
+  | SerializedHeadingNode<LexicalNodes_8411B428, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_8411B428, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_8411B428, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -1206,7 +1207,7 @@ export interface Project {
    * One or two sentences shown on project cards and the archive page.
    */
   summary?: string | null;
-  content?: LexicalRichText<LexicalNodes_E93D39F3> | null;
+  content?: LexicalRichText<LexicalNodes_8411B428> | null;
   /**
    * When did this project start?
    */
@@ -15836,6 +15837,10 @@ export interface SiteSetting {
      * Upload your favicon (the small icon displayed in browser tabs). Recommended: 32x32px PNG or ICO file.
      */
     favicon?: (number | null) | Media;
+    /**
+     * Horizontal alignment of the logo at the top of the admin sidebar.
+     */
+    adminLogoAlignment?: ('left' | 'center' | 'right') | null;
     useCustomAdminLogo?: boolean | null;
     adminLogoMode?: ('simple' | 'lightDark') | null;
     adminLogo?: (number | null) | Media;
@@ -16032,6 +16037,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         logoLight?: T;
         logoDark?: T;
         favicon?: T;
+        adminLogoAlignment?: T;
         useCustomAdminLogo?: T;
         adminLogoMode?: T;
         adminLogo?: T;
@@ -16754,6 +16760,31 @@ export interface TextSectionBlock_FA89976F {
    * Horizontal alignment of text content
    */
   contentAlignment?: ('start' | 'center' | 'end') | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `VideoEmbedWithHeading` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoEmbedWithHeading_C97EADD3".
+ */
+export interface VideoEmbedWithHeading_C97EADD3 {
+  id: string;
+  blockType: 'videoEmbedWithHeading';
+  heading?:
+    | {
+        text: string;
+        highlight?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  video: {
+    url: string;
+    title: string;
+    allowFullScreen?: boolean | null;
+    width?: string | null;
+    height?: string | null;
+  };
   blockName?: string | null;
 }
 /**
