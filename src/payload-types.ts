@@ -186,27 +186,27 @@ export type LexicalNodes_AD327369 =
   | SerializedLinkNode<LexicalNodes_AD327369, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_57B7779F".
+ * via the `definition` "LexicalNodes_7687C1F4".
  */
-export type LexicalNodes_57B7779F =
+export type LexicalNodes_7687C1F4 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_57B7779F>
+  | SerializedParagraphNode<LexicalNodes_7687C1F4>
   | SerializedHorizontalRuleNode
-  | SerializedBlockNode<BannerBlock | CodeBlock | MediaBlock_073EDC8B | TwoColumnTextImage_01C14E01>
-  | SerializedHeadingNode<LexicalNodes_57B7779F, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_57B7779F, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_57B7779F, LexicalLinkFields>;
+  | SerializedBlockNode<BannerBlock | CodeBlock | MediaBlock_6FEE7D2D | TwoColumnTextImage_01C14E01>
+  | SerializedHeadingNode<LexicalNodes_7687C1F4, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_7687C1F4, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_7687C1F4, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_E93D39F3".
+ * via the `definition` "LexicalNodes_BA58660F".
  */
-export type LexicalNodes_E93D39F3 =
+export type LexicalNodes_BA58660F =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_E93D39F3>
+  | SerializedParagraphNode<LexicalNodes_BA58660F>
   | SerializedHorizontalRuleNode
   | SerializedBlockNode<
       | BannerBlock
@@ -218,14 +218,15 @@ export type LexicalNodes_E93D39F3 =
       | IconGridBlock
       | ImageContentType_0B04E887
       | ImageGalleryBlock
-      | MediaBlock_073EDC8B
+      | MediaBlock_6FEE7D2D
       | TechStackBlock
       | TextSectionBlock_FA89976F
       | TwoColumnTextImage_01C14E01
+      | VideoEmbedWithHeading_C97EADD3
     >
-  | SerializedHeadingNode<LexicalNodes_E93D39F3, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_E93D39F3, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_E93D39F3, LexicalLinkFields>;
+  | SerializedHeadingNode<LexicalNodes_BA58660F, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_BA58660F, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_BA58660F, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -769,7 +770,7 @@ export interface Post {
   id: number;
   title: string;
   heroImage?: (number | null) | Media;
-  content: LexicalRichText<LexicalNodes_57B7779F>;
+  content: LexicalRichText<LexicalNodes_7687C1F4>;
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   meta?: {
@@ -1135,34 +1136,13 @@ export interface CtaSectionBlock {
 export interface MediaBlock {
   media: number | Media;
   width?: {
-    /**
-     * Choose whether the image should span the full width or be constrained to a maximum width
-     */
     type?: ('full' | 'max') | null;
-    /**
-     * Choose a preset width or select custom to enter a specific pixel value
-     */
-    preset?: ('custom' | '1/2' | '1/3' | '2/3' | '1/4' | '3/4') | null;
-    /**
-     * Maximum width in pixels when using custom preset
-     */
-    maxWidth?: number | null;
-    /**
-     * Choose the horizontal alignment of the image
-     */
     alignment?: ('left' | 'center' | 'right') | null;
+    preset?: ('custom' | '1/2' | '1/3' | '2/3' | '1/4' | '3/4') | null;
+    maxWidth?: number | null;
   };
-  /**
-   * Choose the aspect ratio for the image. Auto preserves the original ratio.
-   */
   aspectRatio?: ('auto' | '16/9' | '4/3' | '1/1' | '3/2' | '2/3' | '21/9') | null;
-  /**
-   * Choose the shadow size for the image
-   */
   shadow?: ('none' | 'small' | 'medium' | 'large') | null;
-  /**
-   * Toggle the border around the image
-   */
   showBorder?: boolean | null;
   id?: string | null;
   blockName?: string | null;
@@ -1206,7 +1186,7 @@ export interface Project {
    * One or two sentences shown on project cards and the archive page.
    */
   summary?: string | null;
-  content?: LexicalRichText<LexicalNodes_E93D39F3> | null;
+  content?: LexicalRichText<LexicalNodes_BA58660F> | null;
   /**
    * When did this project start?
    */
@@ -14449,9 +14429,9 @@ export interface MediaBlockSelect<T extends boolean = true> {
     | T
     | {
         type?: T;
+        alignment?: T;
         preset?: T;
         maxWidth?: T;
-        alignment?: T;
       };
   aspectRatio?: T;
   shadow?: T;
@@ -15836,6 +15816,10 @@ export interface SiteSetting {
      * Upload your favicon (the small icon displayed in browser tabs). Recommended: 32x32px PNG or ICO file.
      */
     favicon?: (number | null) | Media;
+    /**
+     * Horizontal alignment of the logo at the top of the admin sidebar.
+     */
+    adminLogoAlignment?: ('left' | 'center' | 'right') | null;
     useCustomAdminLogo?: boolean | null;
     adminLogoMode?: ('simple' | 'lightDark') | null;
     adminLogo?: (number | null) | Media;
@@ -16032,6 +16016,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         logoLight?: T;
         logoDark?: T;
         favicon?: T;
+        adminLogoAlignment?: T;
         useCustomAdminLogo?: T;
         adminLogoMode?: T;
         adminLogo?: T;
@@ -16333,41 +16318,20 @@ export interface CodeBlock {
  * Multiple blocks resolve to the `MediaBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock_073EDC8B".
+ * via the `definition` "MediaBlock_6FEE7D2D".
  */
-export interface MediaBlock_073EDC8B {
+export interface MediaBlock_6FEE7D2D {
   id: string;
   blockType: 'mediaBlock';
   media: number | Media;
   width?: {
-    /**
-     * Choose whether the image should span the full width or be constrained to a maximum width
-     */
     type?: ('full' | 'max') | null;
-    /**
-     * Choose a preset width or select custom to enter a specific pixel value
-     */
-    preset?: ('custom' | '1/2' | '1/3' | '2/3' | '1/4' | '3/4') | null;
-    /**
-     * Maximum width in pixels when using custom preset
-     */
-    maxWidth?: number | null;
-    /**
-     * Choose the horizontal alignment of the image
-     */
     alignment?: ('left' | 'center' | 'right') | null;
+    preset?: ('custom' | '1/2' | '1/3' | '2/3' | '1/4' | '3/4') | null;
+    maxWidth?: number | null;
   };
-  /**
-   * Choose the aspect ratio for the image. Auto preserves the original ratio.
-   */
   aspectRatio?: ('auto' | '16/9' | '4/3' | '1/1' | '3/2' | '2/3' | '21/9') | null;
-  /**
-   * Choose the shadow size for the image
-   */
   shadow?: ('none' | 'small' | 'medium' | 'large') | null;
-  /**
-   * Toggle the border around the image
-   */
   showBorder?: boolean | null;
   blockName?: string | null;
 }
@@ -16676,20 +16640,16 @@ export interface ImageGalleryBlock {
   id: string;
   blockType: 'imageGallery';
   /**
-   * Add a subtle border around each image cell to emphasise the mosaic grid structure.
+   * Select or upload multiple images for this gallery. Drag to reorder.
    */
+  images: (number | Media)[];
+  layout?: ('grid' | 'masonry' | 'collage') | null;
+  columns?: ('2' | '3' | '4' | '5') | null;
+  aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
+  paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  paddingBottom?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  gap?: ('none' | 'sm' | 'md' | 'lg') | null;
   showBorder?: boolean | null;
-  /**
-   * Add images for this mosaic group. Use multiple Image Gallery blocks for separate visual sections.
-   */
-  images: {
-    image: number | Media;
-    /**
-     * Optional caption shown in the lightbox
-     */
-    caption?: string | null;
-    id?: string | null;
-  }[];
   blockName?: string | null;
 }
 /**
@@ -16754,6 +16714,31 @@ export interface TextSectionBlock_FA89976F {
    * Horizontal alignment of text content
    */
   contentAlignment?: ('start' | 'center' | 'end') | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `VideoEmbedWithHeading` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoEmbedWithHeading_C97EADD3".
+ */
+export interface VideoEmbedWithHeading_C97EADD3 {
+  id: string;
+  blockType: 'videoEmbedWithHeading';
+  heading?:
+    | {
+        text: string;
+        highlight?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  video: {
+    url: string;
+    title: string;
+    allowFullScreen?: boolean | null;
+    width?: string | null;
+    height?: string | null;
+  };
   blockName?: string | null;
 }
 /**

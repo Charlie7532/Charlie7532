@@ -100,6 +100,29 @@ const branding: Field = {
             },
         },
         {
+            name: 'adminLogoAlignment',
+            type: 'select',
+            label: 'Admin Sidebar Logo Alignment',
+            defaultValue: 'center',
+            options: [
+                {
+                    label: 'Left',
+                    value: 'left',
+                },
+                {
+                    label: 'Center',
+                    value: 'center',
+                },
+                {
+                    label: 'Right',
+                    value: 'right',
+                },
+            ],
+            admin: {
+                description: 'Horizontal alignment of the logo at the top of the admin sidebar.',
+            },
+        },
+        {
             name: 'useCustomAdminLogo',
             type: 'checkbox',
             label: 'Use Different Logo in Admin',

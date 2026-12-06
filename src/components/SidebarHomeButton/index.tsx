@@ -15,6 +15,7 @@ interface SiteSettings {
         logo?: MediaRef
         logoLight?: MediaRef
         logoDark?: MediaRef
+        adminLogoAlignment?: 'left' | 'center' | 'right'
         useCustomAdminLogo?: boolean
         adminLogoMode?: 'simple' | 'lightDark'
         adminLogo?: MediaRef
@@ -82,6 +83,7 @@ const SidebarHomeButton: React.FC = () => {
     }
 
     const logoUrl = getLogoUrl()
+    const alignment = siteSettings?.branding?.adminLogoAlignment || 'center'
 
     if (loading || !logoUrl) return null
 
@@ -94,7 +96,7 @@ const SidebarHomeButton: React.FC = () => {
         <div className="sidebar-home-button-wrapper">
             <button
                 onClick={handleClick}
-                className="sidebar-home-button"
+                className={`sidebar-home-button sidebar-home-button--align-${alignment}`}
                 title="Go to Site"
                 aria-label="Go to Site"
             >

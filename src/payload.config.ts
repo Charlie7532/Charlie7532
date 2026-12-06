@@ -38,8 +38,8 @@ export default buildConfig({
     dashboard,
     avatar: { Component: '@/components/Admin/PayloadAdminAvatar', },
     components: {
+      Nav: '@/components/Admin/SidebarTabs/CustomSidebarNav#CustomSidebarNav',
       providers: ['@/components/Admin/AdminHeroUIProvider'],
-      beforeNavLinks: ['@/components/SidebarHomeButton'],
       // beforeLogin: ['@/components/BeforeLogin',],
       // beforeDashboard: ['@/components/BeforeDashboard',],
       logout: { Button: '@/components/Admin/EmptyLogoutButton', },
