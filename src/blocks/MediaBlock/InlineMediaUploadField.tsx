@@ -112,6 +112,8 @@ export const InlineMediaUploadField: React.FC<UploadFieldClientProps> = (props) 
             display: 'block',
             width: '100%',
             height: 'auto',
+            maxHeight: '360px',
+            objectFit: 'contain',
           }}
         />
 
