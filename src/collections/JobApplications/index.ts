@@ -28,4 +28,5 @@ export const JobApplications: CollectionConfig = {
     },
     maxPerDoc: 50,
   },
+  authorship: false,
 }

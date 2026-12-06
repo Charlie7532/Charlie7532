@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 
-export const Technologies: CollectionConfig<'technologies'> = {
+export const Technologies: CollectionConfig = {
     slug: 'technologies',
     access: {
         create: authenticated,
@@ -72,4 +72,6 @@ export const Technologies: CollectionConfig<'technologies'> = {
             },
         },
     ],
+  versions: false,
+  authorship: false,
 }

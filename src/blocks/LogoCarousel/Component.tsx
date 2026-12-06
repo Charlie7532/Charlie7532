@@ -49,6 +49,7 @@ export const LogoCarouselBlock: React.FC<LogoCarouselBlockProps & { id?: string 
             depth: 1,
             limit: limitFromProps ?? 12,
             where: { featured: { equals: true } },
+            overrideAccess: true,
         })
 
         items = (fetched.docs as unknown as LogoItem[]).filter((doc) => doc.logo)

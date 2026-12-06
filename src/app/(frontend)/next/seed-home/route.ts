@@ -20,7 +20,7 @@ async function tryUpload(payload: any, alt: string, url: string): Promise<{ id: 
     try {
         const file = await fetchFile(url)
         if (!file) { console.warn(`Skipping image (fetch failed): ${url}`); return null }
-        return await payload.create({ collection: 'media', data: { alt }, file })
+        return await payload.create({ collection: 'media', data: { alt }, file, overrideAccess: true })
     } catch (e) {
         console.warn(`Skipping image (upload failed): ${url}`, e)
         return null
@@ -81,6 +81,7 @@ export async function GET(): Promise<Response> {
             collection: 'pages',
             where: { slug: { equals: 'home' } },
             limit: 1,
+            overrideAccess: true,
         })
 
         if (!docs[0]) {
@@ -239,6 +240,7 @@ export async function GET(): Promise<Response> {
                 } as Page['hero'],
                 layout,
             },
+            overrideAccess: true,
         })
 
         return Response.json({ success: true, message: 'Home page updated. Open /admin/collections/pages to review and publish.' })

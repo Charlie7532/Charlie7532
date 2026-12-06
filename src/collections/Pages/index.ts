@@ -6,7 +6,7 @@ import { createLivePreview, createPreviewURL } from '@/shared/infrastructure/pay
 import { pagesFields } from './fields'
 import { pagesLifecycle } from './lifecycle'
 
-export const Pages: CollectionConfig<'pages'> = {
+export const Pages: CollectionConfig = {
   slug: 'pages',
   access: {
     create: authenticated,
@@ -36,4 +36,5 @@ export const Pages: CollectionConfig<'pages'> = {
     },
     maxPerDoc: 50,
   },
+  authorship: false,
 }

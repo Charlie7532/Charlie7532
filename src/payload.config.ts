@@ -1,7 +1,7 @@
 // storage-adapter-import-placeholder
 import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 
-import sharp from 'sharp' // sharp-import
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
@@ -28,6 +28,7 @@ import { getServerSideURL } from './utilities/getURL'
 import brevoAdapter from './utilities/brevoAdapter'
 import { UserAvatar } from './collections/Users/avatar'
 import { dashboard } from './widgets'
+import { sharpTransformer } from '@payloadcms/transformer-sharp'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -88,7 +89,19 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings],
   plugins,
-  sharp,
+  storage: [
+    vercelBlobStorage({
+      collections: {
+        media: {
+          prefix: process.env.PROJECT_ID ? `${process.env.PROJECT_ID}/media` : 'media',
+        },
+        'user-avatar': {
+          prefix: process.env.PROJECT_ID ? `${process.env.PROJECT_ID}/avatars` : 'avatars',
+        },
+      },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
+  ],
   secret: process.env.PAYLOAD_SECRET,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts'), },
   jobs: {
@@ -106,4 +119,53 @@ export default buildConfig({
     },
     tasks: [],
   },
+  upload: { transformers: [sharpTransformer({ collections: { media: { variants: [
+        {
+            name: 'thumbnail',
+            width: 300,
+        },
+        {
+            name: 'square',
+            width: 500,
+            height: 500,
+        },
+        {
+            name: 'small',
+            width: 600,
+        },
+        {
+            name: 'medium',
+            width: 900,
+        },
+        {
+            name: 'large',
+            width: 1400,
+        },
+        {
+            name: 'xlarge',
+            width: 1920,
+        },
+        {
+            name: 'og',
+            width: 1200,
+            height: 630,
+            crop: 'center',
+        },
+    ], focalPoint: true }, ['user-avatar']: { variants: [
+        {
+            name: 'thumbnail',
+            width: 100,
+            height: 100,
+        },
+        {
+            name: 'small',
+            width: 200,
+            height: 200,
+        },
+        {
+            name: 'medium',
+            width: 400,
+            height: 400,
+        },
+    ], focalPoint: true } } })] },
 })

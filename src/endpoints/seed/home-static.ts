@@ -85,4 +85,4 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
   },
   title: 'Home',
   layout: [],
-}
+} as unknown as RequiredDataFromCollectionSlug<'pages'>

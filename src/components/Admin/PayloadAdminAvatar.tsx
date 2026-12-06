@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { useAuth, useTheme } from '@payloadcms/ui'
+import { useAuth, useRootTheme } from '@payloadcms/ui'
 import { User, LogOut, LayoutDashboard, Sun, Moon, ChevronRight } from 'lucide-react'
 import type { User as UserType, UserAvatar as UserAvatarType } from '@/payload-types'
 
@@ -13,7 +13,7 @@ import type { User as UserType, UserAvatar as UserAvatarType } from '@/payload-t
  */
 const PayloadAdminAvatar: React.FC = () => {
     const { user, logOut } = useAuth<UserType>()
-    const { theme, setTheme } = useTheme()
+    const { theme, setTheme } = useRootTheme()
     const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined)
     const [open, setOpen] = useState(false)
     const [hovered, setHovered] = useState<string | null>(null)
@@ -25,7 +25,7 @@ const PayloadAdminAvatar: React.FC = () => {
         const avatar = user.avatar
         if (avatar && typeof avatar === 'object' && 'url' in avatar) {
             const populated = avatar as UserAvatarType
-            setAvatarUrl(populated.sizes?.thumbnail?.url ?? populated.url ?? undefined)
+            setAvatarUrl(populated.variants?.thumbnail?.url ?? populated.url ?? undefined)
             return
         }
         if (avatar && typeof avatar === 'number') {
@@ -34,7 +34,7 @@ const PayloadAdminAvatar: React.FC = () => {
                     const res = await fetch(`/api/user-avatar/${avatar}`, { credentials: 'include' })
                     if (res.ok) {
                         const data = await res.json()
-                        setAvatarUrl(data.sizes?.thumbnail?.url ?? data.url ?? undefined)
+                        setAvatarUrl(data.variants?.thumbnail?.url ?? data.url ?? undefined)
                     }
                 } catch { /* silently fall back */ }
             }

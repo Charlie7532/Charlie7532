@@ -30,24 +30,8 @@ export const UserAvatar: CollectionConfig = {
   upload: {
     staticDir: path.resolve(dirname, '../../../public/avatars'),
     adminThumbnail: 'thumbnail',
-    focalPoint: true,
-    imageSizes: [
-      {
-        name: 'thumbnail',
-        width: 100,
-        height: 100,
-      },
-      {
-        name: 'small',
-        width: 200,
-        height: 200,
-      },
-      {
-        name: 'medium',
-        width: 400,
-        height: 400,
-      },
-    ],
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
   },
+  versions: false,
+  authorship: false,
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import type { BannerBlock as BannerBlockProps } from 'src/payload-types'
+import type { BannerBlock as BannerBlockProps } from '@/payload-types'
 
 import { Alert } from '@heroui/react'
 import { cn } from '@/utilities/ui'

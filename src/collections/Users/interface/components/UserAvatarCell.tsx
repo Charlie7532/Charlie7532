@@ -9,6 +9,14 @@ type MediaData = {
     thumbnailURL?: string
     filename?: string
     alt?: string
+    variants?: {
+        thumbnail?: {
+            url?: string
+        }
+        card?: {
+            url?: string
+        }
+    }
     sizes?: {
         thumbnail?: {
             url?: string
@@ -34,12 +42,12 @@ const NoAvatarPlaceholder: React.FC<{ href?: string }> = ({ href }) => {
             style={{
                 width: '40px',
                 height: '40px',
-                backgroundColor: 'var(--theme-elevation-150)',
+                backgroundColor: 'var(--color-bg-secondary, var(--color-bg))',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--theme-elevation-400)',
+                color: 'var(--color-text-secondary, var(--color-text))',
             }}
         >
             {/* User icon placeholder */}
@@ -92,6 +100,12 @@ function extractImageUrl(data: unknown): string | null {
         const media = data as MediaData
 
         // Try different URL sources in order of preference
+        if (media.variants?.thumbnail?.url) {
+            return media.variants.thumbnail.url
+        }
+        if (media.variants?.card?.url) {
+            return media.variants.card.url
+        }
         if (media.sizes?.thumbnail?.url) {
             return media.sizes.thumbnail.url
         }
@@ -140,6 +154,7 @@ export const UserAvatarCell: React.FC<UserAvatarCellProps> = async ({
                     collection: 'user-avatar',
                     id: mediaId as number,
                     depth: 0,
+                    overrideAccess: true,
                 })
                 if (media) {
                     imageUrl = extractImageUrl(media)

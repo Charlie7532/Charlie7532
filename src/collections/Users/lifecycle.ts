@@ -9,6 +9,7 @@ const ensureFirstUserIsSuperAdmin = handleBeforeChangeHook({
     const { totalDocs } = await req.payload.count({
       collection: 'users',
       where: {},
+      overrideAccess: true,
     })
 
     return assignInitialAdminRole(data, totalDocs)

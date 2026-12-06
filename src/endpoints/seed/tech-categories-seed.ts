@@ -37,6 +37,7 @@ export async function seedTechCategories(
       where: { slug: { equals: cat.slug } },
       limit: 1,
       req: req as PayloadRequest,
+      overrideAccess: true,
     })
 
     if (found.docs.length > 0) {
@@ -53,6 +54,7 @@ export async function seedTechCategories(
         showOnLanding: cat.showOnLanding,
       },
       req: req as PayloadRequest,
+      overrideAccess: true,
     })
     created++
   }

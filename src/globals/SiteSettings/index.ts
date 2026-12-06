@@ -13,4 +13,6 @@ export const SiteSettings: GlobalConfig = {
   },
   fields: siteSettingsFields,
   hooks: siteSettingsLifecycle,
+  versions: false,
+  authorship: false,
 }

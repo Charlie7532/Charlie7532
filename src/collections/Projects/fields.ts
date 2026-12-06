@@ -1,4 +1,4 @@
-import { Field, slugField } from 'payload'
+import { Field } from 'payload'
 
 import {
     BlocksFeature,
@@ -270,5 +270,9 @@ export const projectsFields: Field[] = [
             },
         ],
     },
-    slugField(),
+    {
+      name: 'slug',
+      type: 'slug',
+      useAsSlug: 'title',
+    },
 ]

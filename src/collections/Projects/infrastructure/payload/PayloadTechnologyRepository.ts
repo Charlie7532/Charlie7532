@@ -11,6 +11,7 @@ export class PayloadTechnologyRepository implements TechnologyRepository {
                 collection: 'technologies',
                 id,
                 depth: 0,
+                overrideAccess: true,
             })
 
             if (!doc) {

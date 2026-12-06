@@ -100,6 +100,7 @@ async function uploadImage(
                 name: filename,
                 size: buffer.length,
             },
+            overrideAccess: true,
         })
 
         return media.id as number
@@ -394,6 +395,7 @@ export async function run({ payload }: { payload: Payload }) {
         limit: 1000,
         pagination: false,
         select: { slug: true } as any,
+        overrideAccess: true,
     })
     const existingSlugs = new Set(existing.docs.map((d: any) => d.slug as string))
 
@@ -442,6 +444,7 @@ export async function run({ payload }: { payload: Payload }) {
                     collection: 'categories',
                     where: { slug: { equals: s } },
                     limit: 1,
+                    overrideAccess: true,
                 })
                 if (res.docs[0]) payloadCats.push(res.docs[0].id as number)
             } catch {
@@ -462,6 +465,7 @@ export async function run({ payload }: { payload: Payload }) {
                 categories: payloadCats.length ? payloadCats : undefined,
                 _status: 'published',
             } as any,
+          overrideAccess: true,
         })
 
         created++

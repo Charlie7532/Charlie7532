@@ -10,8 +10,8 @@ import {
   DefaultNodeTypes,
   SerializedBlockNode,
   SerializedLinkNode,
-  type DefaultTypedEditorState,
 } from '@payloadcms/richtext-lexical'
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import {
   JSXConvertersFunction,
   LinkJSXConverter,
@@ -43,8 +43,8 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 }
 
 const baseBlockConverters = {
-  banner: ({ node }: { node: SerializedBlockNode<any> }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
-  mediaBlock: ({ node }: { node: SerializedBlockNode<any> }) => (
+  banner: ({ node }: { node: any }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
+  mediaBlock: ({ node }: { node: any }) => (
     <MediaBlock
       className="col-start-1 col-span-3"
       imgClassName="m-0"
@@ -54,15 +54,15 @@ const baseBlockConverters = {
       disableInnerContainer={true}
     />
   ),
-  code: ({ node }: { node: SerializedBlockNode<any> }) => <CodeBlock className="col-start-2" {...node.fields} />,
-  cta: ({ node }: { node: SerializedBlockNode<any> }) => <CallToActionBlock {...node.fields} />,
-  twoColumnTextImage: ({ node }: { node: SerializedBlockNode<any> }) => <TwoColumnTextImage {...node.fields} />,
-  iconGrid: ({ node }: { node: SerializedBlockNode<any> }) => <IconGridBlock {...node.fields} />,
-  techStack: ({ node }: { node: SerializedBlockNode<any> }) => <TechStackBlock {...node.fields} />,
-  imageContent: ({ node }: { node: SerializedBlockNode<any> }) => <ImageContentBlock {...node.fields} />,
-  textSection: ({ node }: { node: SerializedBlockNode<any> }) => <TextSectionBlock {...node.fields} />,
-  embedCode: ({ node }: { node: SerializedBlockNode<any> }) => <EmbedCodeBlock {...node.fields} />,
-  imageGallery: ({ node }: { node: SerializedBlockNode<any> }) => <ImageGalleryBlock {...node.fields} />,
+  code: ({ node }: { node: any }) => <CodeBlock className="col-start-2" {...node.fields} />,
+  cta: ({ node }: { node: any }) => <CallToActionBlock {...node.fields} />,
+  twoColumnTextImage: ({ node }: { node: any }) => <TwoColumnTextImage {...node.fields} />,
+  iconGrid: ({ node }: { node: any }) => <IconGridBlock {...node.fields} />,
+  techStack: ({ node }: { node: any }) => <TechStackBlock {...node.fields} />,
+  imageContent: ({ node }: { node: any }) => <ImageContentBlock {...node.fields} />,
+  textSection: ({ node }: { node: any }) => <TextSectionBlock {...node.fields} />,
+  embedCode: ({ node }: { node: any }) => <EmbedCodeBlock {...node.fields} />,
+  imageGallery: ({ node }: { node: any }) => <ImageGalleryBlock {...node.fields} />,
 }
 
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
@@ -72,10 +72,10 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
 })
 
 type Props = {
-  data: DefaultTypedEditorState
+  data: SerializedEditorState
   enableGutter?: boolean
   enableProse?: boolean
-  extraBlockConverters?: Record<string, (props: { node: SerializedBlockNode<any> }) => React.ReactNode>
+  extraBlockConverters?: Record<string, (props: { node: any }) => React.ReactNode>
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {

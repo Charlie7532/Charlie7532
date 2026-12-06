@@ -22,12 +22,12 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({ src, alt, href }) => {
             style={{
                 width: '40px',
                 height: '40px',
-                backgroundColor: 'var(--theme-elevation-150)',
+                backgroundColor: 'var(--color-bg-secondary, var(--color-bg))',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--theme-elevation-400)',
+                color: 'var(--color-text-secondary, var(--color-text))',
             }}
         >
             {/* User icon placeholder */}
@@ -53,7 +53,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({ src, alt, href }) => {
                 overflow: 'hidden',
                 borderRadius: '50%',
                 position: 'relative',
-                backgroundColor: isLoading ? 'var(--theme-elevation-100)' : 'transparent',
+                backgroundColor: isLoading ? 'var(--color-bg-secondary, var(--color-bg))' : 'transparent',
             }}
         >
             {/* Skeleton loader */}
@@ -65,7 +65,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({ src, alt, href }) => {
                         left: 0,
                         width: '100%',
                         height: '100%',
-                        backgroundColor: 'var(--theme-elevation-100)',
+                        backgroundColor: 'var(--color-bg-secondary, var(--color-bg))',
                         borderRadius: '50%',
                         overflow: 'hidden',
                     }}
@@ -75,7 +75,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({ src, alt, href }) => {
                             width: '100%',
                             height: '100%',
                             background:
-                                'linear-gradient(90deg, var(--theme-elevation-100) 25%, var(--theme-elevation-150) 50%, var(--theme-elevation-100) 75%)',
+                                'linear-gradient(90deg, var(--color-bg-secondary, var(--color-bg)) 25%, var(--color-border) 50%, var(--color-bg-secondary, var(--color-bg)) 75%)',
                             backgroundSize: '200% 100%',
                             animation: 'shimmer 1.5s infinite',
                         }}

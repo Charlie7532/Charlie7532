@@ -19,4 +19,6 @@ export const Categories: CollectionConfig = {
   },
   fields: categoriesFields,
   hooks: categoriesLifecycle,
+  versions: false,
+  authorship: false,
 }

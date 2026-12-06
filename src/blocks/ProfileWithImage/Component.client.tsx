@@ -3,7 +3,7 @@ import { cn } from '@/utilities/ui'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 import React from 'react'
-import type { ProfileWithImageBlock as ProfileWithImageBlockProps } from 'src/payload-types'
+import type { ProfileWithImageBlock as ProfileWithImageBlockProps } from '@/payload-types'
 import { motion } from 'framer-motion'
 
 type Props = {

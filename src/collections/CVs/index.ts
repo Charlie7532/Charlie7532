@@ -28,4 +28,5 @@ export const CVs: CollectionConfig = {
     },
     maxPerDoc: 50,
   },
+  authorship: false,
 }
