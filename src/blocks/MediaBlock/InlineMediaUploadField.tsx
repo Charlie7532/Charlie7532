@@ -6,9 +6,8 @@ import {
   UploadField,
   useDocumentDrawer,
   useField,
-  useListDrawer,
 } from '@payloadcms/ui'
-import { ImagePlus, Pencil, X } from 'lucide-react'
+import { Pencil, X } from 'lucide-react'
 
 type MediaDoc = {
   alt?: string | null
@@ -45,11 +44,6 @@ export const InlineMediaUploadField: React.FC<UploadFieldClientProps> = (props) 
           ? Number(value.id)
           : null
 
-  const [ListDrawer, , { openDrawer: openListDrawer, closeDrawer: closeListDrawer }] =
-    useListDrawer({
-      collectionSlugs: ['media'],
-    })
-
   const [DocumentDrawer, , { openDrawer: openDocDrawer }] = useDocumentDrawer({
     collectionSlug: 'media',
     id: mediaId ?? undefined,
@@ -75,16 +69,6 @@ export const InlineMediaUploadField: React.FC<UploadFieldClientProps> = (props) 
       cancelled = true
     }
   }, [mediaId, refreshKey])
-
-  const handleSelect = useCallback(
-    ({ doc }: { doc: { id?: number | string } }) => {
-      if (doc?.id != null) {
-        setValue(doc.id)
-      }
-      closeListDrawer()
-    },
-    [setValue, closeListDrawer],
-  )
 
   const handleDocSave = useCallback(() => {
     setRefreshKey((k) => k + 1)
@@ -151,29 +135,6 @@ export const InlineMediaUploadField: React.FC<UploadFieldClientProps> = (props) 
         >
           <button
             type="button"
-            onClick={() => openListDrawer()}
-            title="Change image"
-            aria-label="Change image"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '5px 9px',
-              borderRadius: '6px',
-              border: 'none',
-              background: 'rgba(255, 255, 255, 0.1)',
-              color: '#fff',
-              fontSize: '12px',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            <ImagePlus size={14} />
-            <span>Change</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => openDocDrawer()}
             title="Edit image details"
             aria-label="Edit image details"
@@ -214,7 +175,6 @@ export const InlineMediaUploadField: React.FC<UploadFieldClientProps> = (props) 
         </div>
       </div>
 
-      <ListDrawer onSelect={handleSelect} />
       <DocumentDrawer onSave={handleDocSave} />
     </>
   )
