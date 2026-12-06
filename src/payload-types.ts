@@ -16640,20 +16640,13 @@ export interface ImageGalleryBlock {
   id: string;
   blockType: 'imageGallery';
   /**
+   * Select or upload multiple images for this gallery. Drag to reorder.
+   */
+  images: (number | Media)[];
+  /**
    * Add a subtle border around each image cell to emphasise the mosaic grid structure.
    */
   showBorder?: boolean | null;
-  /**
-   * Add images for this mosaic group. Use multiple Image Gallery blocks for separate visual sections.
-   */
-  images: {
-    image: number | Media;
-    /**
-     * Optional caption shown in the lightbox
-     */
-    caption?: string | null;
-    id?: string | null;
-  }[];
   blockName?: string | null;
 }
 /**

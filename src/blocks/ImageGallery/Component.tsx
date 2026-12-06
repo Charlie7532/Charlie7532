@@ -8,13 +8,13 @@ import type { Media } from '@/payload-types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type GalleryImage = {
+type LegacyGalleryImage = {
     image: number | Media
     caption?: string | null
 }
 
 type Props = {
-    images: GalleryImage[]
+    images?: (number | Media | LegacyGalleryImage)[] | null
     showBorder?: boolean | null
     className?: string
 }
@@ -31,10 +31,15 @@ export function ImageGalleryBlock({ images, showBorder = false, className }: Pro
     const [activeIndex, setActiveIndex] = useState<number | null>(null)
     const isOpen = activeIndex !== null
 
-    const resolved = images.filter(
-        (item): item is { image: Media; caption?: string | null } =>
-            typeof item.image === 'object' && item.image !== null,
-    )
+    const resolved: { image: Media; caption?: string | null }[] = (images ?? []).flatMap((item) => {
+        if (!item || typeof item !== 'object') return []
+        if ('image' in item) {
+            return typeof item.image === 'object' && item.image !== null
+                ? [{ image: item.image, caption: item.caption }]
+                : []
+        }
+        return [{ image: item as Media, caption: (item as Media).alt ?? null }]
+    })
 
     const prev = useCallback(() => {
         setActiveIndex((i) => (i === null ? null : (i - 1 + resolved.length) % resolved.length))
