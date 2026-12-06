@@ -17,13 +17,9 @@ export const MediaBlock: Block = {
               type: 'upload',
               relationTo: 'media',
               required: true,
-            },
-            {
-              name: 'mediaPreview',
-              type: 'ui',
               admin: {
                 components: {
-                  Field: '@/blocks/MediaBlock/MediaBlockInlinePreview#MediaBlockInlinePreview',
+                  Field: '@/blocks/MediaBlock/InlineMediaUploadField#InlineMediaUploadField',
                 },
               },
             },
