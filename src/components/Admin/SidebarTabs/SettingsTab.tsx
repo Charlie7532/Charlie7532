@@ -8,7 +8,7 @@ const settingsGroups: NavTabGroup[] = [
   {
     label: 'Site & Access',
     globals: ['site-settings', 'header', 'footer'],
-    collections: ['users', 'user-avatar'],
+    collections: ['users'],
   },
 ]
 
