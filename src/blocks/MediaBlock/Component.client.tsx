@@ -147,7 +147,7 @@ export const AnimatedMediaBlock: React.FC<Props> = ({ imgClassName, media, stati
                 isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
             )}
         >
-            <div className={getContainerClasses()}>
+            <div className={cn('not-prose', getContainerClasses())}>
                 <div
                     className={cn(
                         'relative overflow-hidden rounded-[0.8rem]',
@@ -162,8 +162,8 @@ export const AnimatedMediaBlock: React.FC<Props> = ({ imgClassName, media, stati
                     <Media
                         imgClassName={cn(
                             isAutoAspect
-                                ? 'w-full h-auto block'
-                                : 'absolute inset-0 w-full h-full object-cover object-center',
+                                ? '!m-0 !p-0 w-full h-auto block'
+                                : '!m-0 !p-0 absolute inset-0 w-full h-full object-cover object-center',
                             imgClassName,
                         )}
                         resource={media}
