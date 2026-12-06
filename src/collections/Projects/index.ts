@@ -33,6 +33,7 @@ export const Projects: CollectionConfig = {
         defaultColumns: ['title', 'clients', 'featured', 'completedAt', 'slug'],
         livePreview: createLivePreview('projects'),
         preview: createPreviewURL('projects'),
+        useAsThumbnail: 'heroImage',
         useAsTitle: 'title',
     },
     fields: projectsFields,
