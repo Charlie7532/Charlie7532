@@ -53,6 +53,12 @@ export const AnimatedMediaBlock: React.FC<Props> = ({ imgClassName, media, stati
         return 'flex items-center justify-center w-full' // Simple flex container with no height constraints
     }
 
+    const isAutoAspect = !aspectRatio || aspectRatio === 'auto'
+    const customMaxWidth =
+        width?.type === 'max' && (!width.preset || width.preset === 'custom')
+            ? width.maxWidth || 896
+            : undefined
+
     // Determine image wrapper classes based on width settings
     const getImageWrapperClasses = () => {
         let classes = ''
@@ -73,9 +79,8 @@ export const AnimatedMediaBlock: React.FC<Props> = ({ imgClassName, media, stati
             } else if (width.preset === '3/4') {
                 classes += 'w-3/4'
             } else {
-                // Custom width
-                const maxWidth = width.maxWidth || 896
-                classes += `max-w-[${maxWidth}px] w-full`
+                // Custom width (applied via inline style so any pixel value works)
+                classes += 'w-full'
             }
 
             // Add alignment for max width (only affects horizontal positioning)
@@ -143,12 +148,27 @@ export const AnimatedMediaBlock: React.FC<Props> = ({ imgClassName, media, stati
             )}
         >
             <div className={getContainerClasses()}>
-                <div className={cn('relative overflow-hidden rounded-[0.8rem]', getBorderClasses(), getShadowClasses(), getImageWrapperClasses(), getAspectRatioClasses())}>
+                <div
+                    className={cn(
+                        'relative overflow-hidden rounded-[0.8rem]',
+                        isAutoAspect && 'h-auto',
+                        getBorderClasses(),
+                        getShadowClasses(),
+                        getImageWrapperClasses(),
+                        getAspectRatioClasses(),
+                    )}
+                    style={customMaxWidth ? { maxWidth: `${customMaxWidth}px` } : undefined}
+                >
                     <Media
-                        imgClassName={cn('absolute inset-0 w-full h-full object-cover object-center', imgClassName)}
+                        imgClassName={cn(
+                            isAutoAspect
+                                ? 'w-full h-auto block'
+                                : 'absolute inset-0 w-full h-full object-cover object-center',
+                            imgClassName,
+                        )}
                         resource={media}
                         src={staticImage}
-                        fill={true}
+                        fill={!isAutoAspect}
                     />
                 </div>
             </div>
