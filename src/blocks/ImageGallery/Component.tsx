@@ -414,7 +414,7 @@ export function ImageGalleryBlock({
       {/* ── Fullscreen Lightbox ───────────────────────────────────────── */}
       {isOpen && active && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm"
           onClick={close}
         >
           <div
@@ -486,7 +486,7 @@ export function ImageGalleryBlock({
 
           {/* Thumbnail strip */}
           {resolved.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 max-w-[80vw] overflow-x-auto px-2">
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 max-w-[80vw] overflow-x-auto px-3 py-1.5">
               {resolved.map((item) => (
                 <button
                   key={item.index}
@@ -496,7 +496,7 @@ export function ImageGalleryBlock({
                     setActiveIndex(item.index)
                   }}
                   className={cn(
-                    'relative flex-shrink-0 w-12 h-8 rounded overflow-hidden transition-all duration-200',
+                    'relative flex-shrink-0 w-12 h-8 rounded overflow-hidden transition-all duration-200 border-0 p-0',
                     item.index === activeIndex
                       ? 'ring-2 ring-white opacity-100'
                       : 'opacity-50 hover:opacity-80',
@@ -508,7 +508,7 @@ export function ImageGalleryBlock({
                     alt=""
                     fill
                     sizes="48px"
-                    className="object-cover"
+                    className="!m-0 !p-0 object-cover"
                   />
                 </button>
               ))}
