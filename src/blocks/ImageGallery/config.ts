@@ -1,5 +1,13 @@
 import type { Block } from 'payload'
 
+const paddingOptions = [
+  { label: 'None (0px)', value: 'none' },
+  { label: 'Small (12px)', value: 'sm' },
+  { label: 'Medium (24px)', value: 'md' },
+  { label: 'Large (40px)', value: 'lg' },
+  { label: 'Extra Large (64px)', value: 'xl' },
+]
+
 export const ImageGalleryBlock: Block = {
   slug: 'imageGallery',
   interfaceName: 'ImageGalleryBlock',
@@ -34,24 +42,24 @@ export const ImageGalleryBlock: Block = {
           label: 'Settings',
           fields: [
             {
+              name: 'layout',
+              type: 'select',
+              label: 'Gallery Layout',
+              defaultValue: 'grid',
+              options: [
+                { label: 'Perfect Grid', value: 'grid' },
+                { label: 'Brick / Masonry', value: 'masonry' },
+                { label: 'Smart Collage (Auto-Fit)', value: 'collage' },
+              ],
+              admin: {
+                components: {
+                  Field: '@/blocks/ImageGallery/GalleryLayoutSelector#GalleryLayoutSelector',
+                },
+              },
+            },
+            {
               type: 'row',
               fields: [
-                {
-                  name: 'layout',
-                  type: 'select',
-                  label: 'Gallery Layout',
-                  defaultValue: 'grid',
-                  options: [
-                    { label: 'Perfect Grid', value: 'grid' },
-                    { label: 'Brick / Masonry', value: 'masonry' },
-                    { label: 'Smart Collage (Auto-Fit)', value: 'collage' },
-                  ],
-                  admin: {
-                    width: '50%',
-                    description:
-                      'Smart Collage reorders horizontal & vertical images to stack 2 horizontals beside 1 vertical.',
-                  },
-                },
                 {
                   name: 'columns',
                   type: 'select',
@@ -71,11 +79,6 @@ export const ImageGalleryBlock: Block = {
                       siblingData.layout === 'masonry',
                   },
                 },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
                 {
                   name: 'aspectRatio',
                   type: 'select',
@@ -94,10 +97,36 @@ export const ImageGalleryBlock: Block = {
                       !siblingData?.layout || siblingData.layout === 'grid',
                   },
                 },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'paddingTop',
+                  type: 'select',
+                  label: 'Padding Top',
+                  defaultValue: 'md',
+                  options: paddingOptions,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'paddingBottom',
+                  type: 'select',
+                  label: 'Padding Bottom',
+                  defaultValue: 'md',
+                  options: paddingOptions,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
                 {
                   name: 'gap',
                   type: 'select',
-                  label: 'Spacing',
+                  label: 'Image Spacing',
                   defaultValue: 'md',
                   options: [
                     { label: 'None', value: 'none' },
@@ -107,17 +136,14 @@ export const ImageGalleryBlock: Block = {
                   ],
                   admin: { width: '50%' },
                 },
+                {
+                  name: 'showBorder',
+                  type: 'checkbox',
+                  label: 'Show image borders',
+                  defaultValue: false,
+                  admin: { width: '50%' },
+                },
               ],
-            },
-            {
-              name: 'showBorder',
-              type: 'checkbox',
-              label: 'Show image borders',
-              defaultValue: false,
-              admin: {
-                description:
-                  'Add a subtle border around each image cell to emphasise the grid structure.',
-              },
             },
           ],
         },

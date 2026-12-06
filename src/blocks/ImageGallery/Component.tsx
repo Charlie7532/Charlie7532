@@ -26,11 +26,29 @@ type Props = {
   columns?: '2' | '3' | '4' | '5' | null
   aspectRatio?: '4/3' | '16/9' | '1/1' | '3/2' | '3/4' | null
   gap?: 'none' | 'sm' | 'md' | 'lg' | null
+  paddingTop?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | null
+  paddingBottom?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | null
   showBorder?: boolean | null
   className?: string
 }
 
 // ─── Style Maps ───────────────────────────────────────────────────────────────
+
+const PADDING_TOP_CLASS: Record<string, string> = {
+  none: 'pt-0',
+  sm: 'pt-3',
+  md: 'pt-6',
+  lg: 'pt-10',
+  xl: 'pt-16',
+}
+
+const PADDING_BOTTOM_CLASS: Record<string, string> = {
+  none: 'pb-0',
+  sm: 'pb-3',
+  md: 'pb-6',
+  lg: 'pb-10',
+  xl: 'pb-16',
+}
 
 const GAP_CLASS: Record<string, string> = {
   none: 'gap-0',
@@ -156,6 +174,8 @@ export function ImageGalleryBlock({
   columns = '3',
   aspectRatio = '4/3',
   gap = 'md',
+  paddingTop = 'md',
+  paddingBottom = 'md',
   showBorder = false,
   className,
 }: Props) {
@@ -227,6 +247,10 @@ export function ImageGalleryBlock({
   if (resolved.length === 0) return null
 
   const gapClass = GAP_CLASS[gap || 'md'] ?? 'gap-3'
+  const paddingClass = cn(
+    PADDING_TOP_CLASS[paddingTop || 'md'] ?? 'pt-6',
+    PADDING_BOTTOM_CLASS[paddingBottom || 'md'] ?? 'pb-6',
+  )
   const active = activeIndex !== null ? resolved[activeIndex] : null
 
   const renderTile = (
@@ -240,7 +264,7 @@ export function ImageGalleryBlock({
       type="button"
       onClick={() => setActiveIndex(item.index)}
       className={cn(
-        'relative block w-full overflow-hidden rounded-xl cursor-zoom-in group bg-muted/20',
+        'relative block w-full overflow-hidden rounded-xl cursor-zoom-in group p-0 border-0',
         showBorder && 'ring-1 ring-border',
         tileClassName,
       )}
@@ -252,14 +276,14 @@ export function ImageGalleryBlock({
         alt={item.image.alt ?? item.caption ?? ''}
         fill
         sizes={sizes}
-        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        className="!m-0 !p-0 object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
       />
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-300" />
     </button>
   )
 
   return (
-    <>
+    <div className={cn('not-prose w-full', paddingClass, className)}>
       {/* ── Mode 1: Perfect Grid ──────────────────────────────────────── */}
       {(!layout || layout === 'grid') && (
         <div
@@ -267,7 +291,6 @@ export function ImageGalleryBlock({
             'grid w-full',
             GRID_COLS_CLASS[columns || '3'] ?? GRID_COLS_CLASS['3'],
             gapClass,
-            className,
           )}
         >
           {resolved.map((item) =>
@@ -283,7 +306,7 @@ export function ImageGalleryBlock({
       {/* ── Mode 2: Brick / Masonry ───────────────────────────────────── */}
       {layout === 'masonry' && (
         <div
-          className={cn('grid w-full items-start', gapClass, className)}
+          className={cn('grid w-full items-start', gapClass)}
           style={{
             gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
           }}
@@ -305,7 +328,7 @@ export function ImageGalleryBlock({
 
       {/* ── Mode 3: Smart Collage (Auto-Fit) ──────────────────────────── */}
       {layout === 'collage' && (
-        <div className={cn('flex flex-col w-full', gapClass, className)}>
+        <div className={cn('flex flex-col w-full', gapClass)}>
           {collageRows.map((row, rowIdx) => {
             if (row.kind === 'portrait-with-stack') {
               const portraitEl = renderTile(
@@ -493,6 +516,6 @@ export function ImageGalleryBlock({
           )}
         </div>
       )}
-    </>
+    </div>
   )
 }

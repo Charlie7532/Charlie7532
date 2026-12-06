@@ -16643,16 +16643,12 @@ export interface ImageGalleryBlock {
    * Select or upload multiple images for this gallery. Drag to reorder.
    */
   images: (number | Media)[];
-  /**
-   * Smart Collage reorders horizontal & vertical images to stack 2 horizontals beside 1 vertical.
-   */
   layout?: ('grid' | 'masonry' | 'collage') | null;
   columns?: ('2' | '3' | '4' | '5') | null;
   aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
+  paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  paddingBottom?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
   gap?: ('none' | 'sm' | 'md' | 'lg') | null;
-  /**
-   * Add a subtle border around each image cell to emphasise the grid structure.
-   */
   showBorder?: boolean | null;
   blockName?: string | null;
 }
