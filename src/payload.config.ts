@@ -47,6 +47,61 @@ export default buildConfig({
         Logo: '@/components/Logo/AppLogoExpanded',
         Icon: '@/components/Logo/AppLogoCompact ',
       },
+      sidebar: {
+        tabs: [
+          {
+            slug: 'website',
+            label: 'Website',
+            components: {
+              Icon: '@/components/Admin/SidebarTabs/WebsiteTab#WebsiteTabIcon',
+              Content: '@/components/Admin/SidebarTabs/WebsiteTab#WebsiteTab',
+            },
+          },
+          {
+            slug: 'portfolio',
+            label: 'Portfolio & CVs',
+            components: {
+              Icon: '@/components/Admin/SidebarTabs/PortfolioTab#PortfolioTabIcon',
+              Content: '@/components/Admin/SidebarTabs/PortfolioTab#PortfolioTab',
+            },
+          },
+          {
+            slug: 'settings',
+            label: 'Settings',
+            components: {
+              Icon: '@/components/Admin/SidebarTabs/SettingsTab#SettingsTabIcon',
+              Content: '@/components/Admin/SidebarTabs/SettingsTab#SettingsTab',
+            },
+          },
+        ],
+      },
+    },
+    // Register sidebar tab components in importMap (Payload 4.0.0-beta.12 generate:importmap does not yet auto-scan admin.components.sidebar.tabs)
+    dependencies: {
+      websiteTab: {
+        path: '@/components/Admin/SidebarTabs/WebsiteTab#WebsiteTab',
+        type: 'component',
+      },
+      websiteTabIcon: {
+        path: '@/components/Admin/SidebarTabs/WebsiteTab#WebsiteTabIcon',
+        type: 'component',
+      },
+      portfolioTab: {
+        path: '@/components/Admin/SidebarTabs/PortfolioTab#PortfolioTab',
+        type: 'component',
+      },
+      portfolioTabIcon: {
+        path: '@/components/Admin/SidebarTabs/PortfolioTab#PortfolioTabIcon',
+        type: 'component',
+      },
+      settingsTab: {
+        path: '@/components/Admin/SidebarTabs/SettingsTab#SettingsTab',
+        type: 'component',
+      },
+      settingsTabIcon: {
+        path: '@/components/Admin/SidebarTabs/SettingsTab#SettingsTabIcon',
+        type: 'component',
+      },
     },
     meta: {
       titleSuffix: '- Main 12 Admin Panel',
