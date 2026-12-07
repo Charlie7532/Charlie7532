@@ -4,12 +4,12 @@ import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { heroContent, statsContent } from '@/modules/landing/domain/content'
+import { getLandingContent } from '@/modules/landing/domain/content'
+import { useLocale } from '@/providers/Locale'
 
 const ROTATE_MS = 3200
 
-const RotatingPhrase: React.FC = () => {
-    const { phrases } = heroContent.headline
+const RotatingPhrase: React.FC<{ phrases: string[] }> = ({ phrases }) => {
     const [index, setIndex] = useState(0)
     const reduce = useReducedMotion()
 
@@ -23,7 +23,7 @@ const RotatingPhrase: React.FC = () => {
         <span className="relative block h-[2.6em] overflow-hidden sm:h-[1.3em]">
             <AnimatePresence mode="wait">
                 <motion.span
-                    key={index}
+                    key={`${index}-${phrases[index]}`}
                     className="absolute inset-0 bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent dark:from-accent-foreground dark:to-accent-foreground/60"
                     initial={{ y: '100%', opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -68,6 +68,8 @@ const CountUp: React.FC<{ value: number; suffix: string }> = ({ value, suffix })
 }
 
 export const Hero: React.FC = () => {
+    const { locale } = useLocale()
+    const { hero: heroContent, stats: statsContent } = getLandingContent(locale)
     const reduce = useReducedMotion()
     const { scrollY } = useScroll()
     const photoY = useTransform(scrollY, [0, 600], [0, 80])
@@ -98,7 +100,7 @@ export const Hero: React.FC = () => {
                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
                             <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
                         </span>
-                        Available for ambitious builds
+                        {heroContent.availability}
                     </motion.span>
 
                     <motion.h1
@@ -109,7 +111,8 @@ export const Hero: React.FC = () => {
                     >
                         {heroContent.greeting}.
                         <span className="mt-3 block text-3xl font-semibold sm:text-4xl md:text-5xl">
-                            {heroContent.headline.prefix} <RotatingPhrase />
+                            {heroContent.headline.prefix}{' '}
+                            <RotatingPhrase phrases={heroContent.headline.phrases} />
                         </span>
                     </motion.h1>
 

@@ -1,5 +1,6 @@
 import React from 'react'
 import { getFeaturedProjects, getLandingTechGroups, getLatestPosts, getTestimonials } from '@/modules/landing/application/getLandingData'
+import { getLocale } from '@/utilities/getLocale'
 // Safe rollback: swap the imports + JSX below to go back to the static hero.
 // import { Hero } from './components/Hero'
 import { HeroStory } from './components/HeroStory'
@@ -17,11 +18,13 @@ import { Contact } from './components/Contact'
  * through application-layer use cases.
  */
 export const LandingPage: React.FC = async () => {
+    const locale = await getLocale()
+
     const [projects, posts, techGroups, testimonials] = await Promise.all([
-        getFeaturedProjects(6),
-        getLatestPosts(3),
-        getLandingTechGroups(),
-        getTestimonials(),
+        getFeaturedProjects(6, locale),
+        getLatestPosts(3, locale),
+        getLandingTechGroups(locale),
+        getTestimonials(locale),
     ])
 
     return (

@@ -1,18 +1,21 @@
 import type { Metadata } from 'next'
 import { LandingPage } from '@/modules/landing/interface/LandingPage'
+import { getLandingContent } from '@/modules/landing/domain/content'
+import { getLocale } from '@/utilities/getLocale'
 
-export const revalidate = 600
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  const { meta } = getLandingContent(locale)
 
-export const metadata: Metadata = {
-  title: 'Juan Carlos Botero — AI Product & Tech Lead',
-  description:
-    'AI Product & Tech Lead building AI agents, digital product experiences, and fullstack platforms in production — leading teams where humans and AI work as one.',
-  openGraph: {
-    title: 'Juan Carlos Botero — AI Product & Tech Lead',
-    description:
-      'Building AI agents, digital product experiences, and fullstack platforms in production.',
-    images: [{ url: '/photos/image.png' }],
-  },
+  return {
+    title: meta.title,
+    description: meta.description,
+    openGraph: {
+      title: meta.title,
+      description: meta.ogDescription,
+      images: [{ url: '/photos/image.png' }],
+    },
+  }
 }
 
 export default function HomePage() {

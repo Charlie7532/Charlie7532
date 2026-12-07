@@ -4,19 +4,25 @@ import type { FeaturedProjectItem } from '@/modules/landing/interface/components
 import type { LatestPostItem } from '@/modules/landing/interface/components/LatestPosts.client'
 import type { TestimonialItem } from '@/modules/landing/interface/components/Testimonials.client'
 import type { TechCategory, Technology } from '@/payload-types'
+import type { AppLocale } from '@/providers/Locale/shared'
 
 /**
  * Application layer — landing page data use cases.
  * Fetches featured projects and latest posts from Payload.
  */
 
-export async function getFeaturedProjects(limit = 6): Promise<FeaturedProjectItem[]> {
+export async function getFeaturedProjects(
+    limit = 6,
+    locale: AppLocale = 'en',
+): Promise<FeaturedProjectItem[]> {
     try {
         const payload = await getPayload({ config: configPromise })
         const result = await payload.find({
             collection: 'projects',
             depth: 1,
             limit,
+            locale,
+            fallbackLocale: 'en',
             overrideAccess: false,
             where: {
                 featured: { equals: true },
@@ -39,13 +45,18 @@ export async function getFeaturedProjects(limit = 6): Promise<FeaturedProjectIte
     }
 }
 
-export async function getLatestPosts(limit = 3): Promise<LatestPostItem[]> {
+export async function getLatestPosts(
+    limit = 3,
+    locale: AppLocale = 'en',
+): Promise<LatestPostItem[]> {
     try {
         const payload = await getPayload({ config: configPromise })
         const result = await payload.find({
             collection: 'posts',
             depth: 0,
             limit,
+            locale,
+            fallbackLocale: 'en',
             overrideAccess: false,
             where: { _status: { equals: 'published' } },
             sort: '-publishedAt',
@@ -77,7 +88,9 @@ export type TechCategoryGroup = {
  * Fetches tech categories flagged for the landing page, sorted by `order`,
  * then for each category fetches the featured technologies that belong to it.
  */
-export async function getLandingTechGroups(): Promise<TechCategoryGroup[]> {
+export async function getLandingTechGroups(
+    locale: AppLocale = 'en',
+): Promise<TechCategoryGroup[]> {
     try {
         const payload = await getPayload({ config: configPromise })
 
@@ -86,6 +99,8 @@ export async function getLandingTechGroups(): Promise<TechCategoryGroup[]> {
             collection: 'tech-categories',
             depth: 0,
             limit: 50,
+            locale,
+            fallbackLocale: 'en',
             overrideAccess: false,
             where: { showOnLanding: { equals: true } },
             sort: 'order',
@@ -98,6 +113,8 @@ export async function getLandingTechGroups(): Promise<TechCategoryGroup[]> {
             collection: 'technologies',
             depth: 1,
             limit: 200,
+            locale,
+            fallbackLocale: 'en',
             overrideAccess: false,
             where: { featured: { equals: true } },
             sort: 'name',
@@ -127,13 +144,15 @@ export async function getLandingTechGroups(): Promise<TechCategoryGroup[]> {
     }
 }
 
-export async function getTestimonials(): Promise<TestimonialItem[]> {
+export async function getTestimonials(locale: AppLocale = 'en'): Promise<TestimonialItem[]> {
     try {
         const payload = await getPayload({ config: configPromise })
         const result = await payload.find({
             collection: 'testimonials',
             depth: 1,
             limit: 10,
+            locale,
+            fallbackLocale: 'en',
             overrideAccess: false,
             sort: 'createdAt',
         })

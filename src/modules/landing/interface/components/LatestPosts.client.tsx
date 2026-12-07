@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Post } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { getLandingContent } from '@/modules/landing/domain/content'
+import { useLocale } from '@/providers/Locale'
 import { Reveal, SectionHeading } from './primitives'
 
 export type LatestPostItem = Pick<Post, 'id' | 'title' | 'slug' | 'meta' | 'publishedAt'>
@@ -52,15 +54,18 @@ const PostRow: React.FC<{ post: LatestPostItem; index: number }> = ({ post, inde
 }
 
 export const LatestPostsClient: React.FC<Props> = ({ posts }) => {
+    const { locale } = useLocale()
+    const { latestPosts } = getLandingContent(locale)
+
     if (!posts.length) return null
 
     return (
         <section id="writing" className="py-20 md:py-28">
             <div className="container max-w-4xl">
                 <SectionHeading
-                    eyebrow="Writing"
-                    title="Latest Posts"
-                    subtitle="Notes on agents, product, and building with hybrid teams."
+                    eyebrow={latestPosts.eyebrow}
+                    title={latestPosts.title}
+                    subtitle={latestPosts.subtitle}
                 />
                 <ul className="flex flex-col gap-5">
                     {posts.map((post, i) => (
@@ -72,7 +77,7 @@ export const LatestPostsClient: React.FC<Props> = ({ posts }) => {
                         href="/posts"
                         className="neu-button inline-block rounded-full px-7 py-3 text-sm font-semibold text-foreground"
                     >
-                        All posts →
+                        {latestPosts.allPostsLabel}
                     </Link>
                 </Reveal>
             </div>

@@ -8,6 +8,7 @@ import { CMSLink } from '@/components/Link'
 import Link from 'next/link'
 import { SearchIcon, User, ArrowRight, ExternalLink, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useLocale } from '@/providers/Locale'
 
 // Google Icon SVG Component
 const GoogleIcon = () => (
@@ -37,6 +38,7 @@ interface HeaderNavProps {
 }
 
 export const HeaderNav: React.FC<HeaderNavProps> = ({ data }) => {
+  const { locale } = useLocale()
   const navItems = data?.navItems || []
   const menuPosition = (data as any)?.menuPosition || 'right'
   const showSearchBar = (data as any)?.showSearchBar !== false // Default to true
@@ -152,7 +154,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ data }) => {
       <div id="widgets" className={layoutClasses.widgetsSection}>
         {showSearchBar && (
           <Link href="/search" className={`transition-all duration-200 ${linkClasses}`}>
-            <span className="sr-only">Search</span>
+            <span className="sr-only">{locale === 'es' ? 'Buscar' : 'Search'}</span>
             <SearchIcon className="w-5 h-5" />
           </Link>
         )}

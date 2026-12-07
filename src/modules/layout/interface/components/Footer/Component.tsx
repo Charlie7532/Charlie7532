@@ -1,5 +1,6 @@
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getCachedSiteSettings } from '@/utilities/getSiteSettings'
+import { getLocale } from '@/utilities/getLocale'
 import Link from 'next/link'
 import React from 'react'
 
@@ -13,7 +14,9 @@ import { NeuDivider } from '@/components/ui/neu'
 import { FooterLogoKnob } from './FooterLogoKnob.client'
 
 export async function Footer() {
-  const footerData = (await getCachedGlobal('footer', 1)()) ?? ({} as Footer)
+  const locale = await getLocale()
+  const isEs = locale === 'es'
+  const footerData = (await getCachedGlobal('footer', 1, locale)()) ?? ({} as Footer)
   const siteSettings = await getCachedSiteSettings(1)()
 
   const navItems = footerData?.navItems || []
@@ -84,9 +87,11 @@ export async function Footer() {
           <NeuDivider className="mb-7" />
           <div className="flex flex-col md:flex-row justify-between">
             <div className="w-full text-center md:text-left">
-              <p className="mb-2 text-gray-400">&copy; {currentYear} {siteName}. All rights reserved.</p>
+              <p className="mb-2 text-gray-400">
+                &copy; {currentYear} {siteName}. {isEs ? 'Todos los derechos reservados.' : 'All rights reserved.'}
+              </p>
               <div className="text-sm">
-                <span className="text-gray-400">Powered by </span>
+                <span className="text-gray-400">{isEs ? 'Impulsado por ' : 'Powered by '}</span>
                 <Link
                   href="https://main12.com/"
                   className="text-blue-400 hover:underline"
@@ -118,7 +123,7 @@ export async function Footer() {
                     ))}
                     <span className="mx-2">|</span>
                     <Link href="/legal-policies" className="hover:underline mx-2 text-gray-400">
-                      Other policies
+                      {isEs ? 'Otras políticas' : 'Other policies'}
                     </Link>
                   </>
                 ) : (

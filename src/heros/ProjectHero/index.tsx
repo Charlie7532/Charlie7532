@@ -2,10 +2,15 @@ import React from 'react'
 import { Media } from '@/components/Media'
 import { NeuChip, NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import type { AppLocale } from '@/providers/Locale/shared'
 
-export const ProjectHero: React.FC<{ project: any }> = ({ project }) => {
+export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
+    project,
+    locale = 'en',
+}) => {
     const { title, heroImage, client, role, completedAt, techStack, categories } = project
     const hasHeroImage = heroImage && typeof heroImage !== 'string'
+    const isEs = locale === 'es'
 
     return (
         <div className="container pt-20 pb-8">
@@ -31,7 +36,7 @@ export const ProjectHero: React.FC<{ project: any }> = ({ project }) => {
                     {client && (
                         <div className="neu-raised flex flex-col gap-1 rounded-2xl px-5 py-3">
                             <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-                                Client
+                                {isEs ? 'Cliente' : 'Client'}
                             </p>
                             <p className="text-sm font-semibold">{client}</p>
                         </div>
@@ -39,7 +44,7 @@ export const ProjectHero: React.FC<{ project: any }> = ({ project }) => {
                     {completedAt && (
                         <div className="neu-raised flex flex-col gap-1 rounded-2xl px-5 py-3">
                             <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-                                Completed
+                                {isEs ? 'Completado' : 'Completed'}
                             </p>
                             <time dateTime={completedAt} className="text-sm font-semibold">
                                 {formatDateTime(completedAt)}
@@ -49,7 +54,7 @@ export const ProjectHero: React.FC<{ project: any }> = ({ project }) => {
                     {role && (
                         <div className="neu-raised flex flex-col gap-1 rounded-2xl px-5 py-3">
                             <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-                                Role
+                                {isEs ? 'Rol' : 'Role'}
                             </p>
                             <p className="text-sm font-semibold">{role}</p>
                         </div>

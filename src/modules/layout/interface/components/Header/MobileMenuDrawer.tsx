@@ -4,7 +4,9 @@ import React, { useEffect } from 'react'
 import { CMSLink } from '@/components/Link'
 import Link from 'next/link'
 import { IconThemeSwitch } from '@/components/ui/IconThemeSwitch'
+import { LanguageSelector } from '@/components/ui/LanguageSelector'
 import { SocialMediaIcon } from '@/components/SocialMediaIcons'
+import { useLocale } from '@/providers/Locale'
 import type { Header } from '@/payload-types'
 import type { SiteSettings } from '@/utilities/getSiteSettings'
 
@@ -21,6 +23,8 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
     navItems = [],
     siteSettings
 }) => {
+    const { locale } = useLocale()
+    const isEs = locale === 'es'
     // Close menu on escape key
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -79,15 +83,23 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                             </ul>
                         ) : (
                             <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                                No navigation items configured
+                                {isEs ? 'No hay elementos de navegación configurados' : 'No navigation items configured'}
                             </p>
                         )}
                     </nav>
 
-                    {/* Theme Switch - Bottom of scrollable content */}
-                    <div className="p-6 border-t border-gray-200 dark:border-gray-700">
+                    {/* Language & Theme Controls - Bottom of scrollable content */}
+                    <div className="p-6 border-t border-gray-200 dark:border-gray-700 space-y-4">
                         <div className="flex items-center justify-between">
-                            <span className="text-sm text-gray-500 dark:text-gray-400">Theme</span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
+                                {isEs ? 'Idioma' : 'Language'}
+                            </span>
+                            <LanguageSelector variant="default" />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
+                                {isEs ? 'Tema' : 'Theme'}
+                            </span>
                             <IconThemeSwitch />
                         </div>
                     </div>
@@ -140,7 +152,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
 
                                     <div className="flex-1 text-center border-l border-gray-200 dark:border-gray-700">
                                         <Link href="/legal-policies" className="block py-4 text-gray-500 dark:text-gray-400 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors" onClick={onClose}>
-                                            Other policies
+                                            {isEs ? 'Otras políticas' : 'Other policies'}
                                         </Link>
                                     </div>
                                 </>

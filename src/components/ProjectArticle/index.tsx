@@ -8,6 +8,7 @@ import { NeuButton, NeuDivider } from '@/components/ui/neu'
 import { ExternalLink, Github } from 'lucide-react'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { cn } from '@/utilities/ui'
+import { useLocale } from '@/providers/Locale'
 
 interface ProjectArticleProps {
     project: any
@@ -22,7 +23,27 @@ const difficultyLabel: Record<string, string> = {
 }
 
 export function ProjectArticle({ project }: ProjectArticleProps) {
+    const { locale } = useLocale()
+    const isEs = locale === 'es'
     const { content, liveUrl, repoUrl, startDate, duration, difficulty } = project
+
+    const labels = isEs
+        ? {
+              liveSite: 'Sitio en vivo',
+              viewRepo: 'Ver repositorio',
+              details: 'Detalles',
+              startDate: 'Fecha de inicio',
+              duration: 'Duración',
+              difficulty: 'Dificultad',
+          }
+        : {
+              liveSite: 'Live site',
+              viewRepo: 'View repo',
+              details: 'Details',
+              startDate: 'Start date',
+              duration: 'Duration',
+              difficulty: 'Difficulty',
+          }
 
     const hasDetails = startDate || duration || difficulty
     const hasSidebar = content || hasDetails  // show sidebar whenever there's content to navigate
@@ -41,7 +62,7 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                                 target="_blank"
                             >
                                 <ExternalLink className="w-4 h-4" />
-                                Live site
+                                {labels.liveSite}
                             </NeuButton>
                         )}
                         {repoUrl && (
@@ -51,7 +72,7 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                                 target="_blank"
                             >
                                 <Github className="w-4 h-4" />
-                                View repo
+                                {labels.viewRepo}
                             </NeuButton>
                         )}
                     </div>
@@ -99,13 +120,13 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                             {(startDate || duration || difficulty) && (
                                 <div className="neu-raised rounded-2xl p-5 flex flex-col gap-3">
                                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                                        Details
+                                        {labels.details}
                                     </p>
                                     <NeuDivider />
                                     <div className="flex flex-col gap-2 text-sm">
                                         {startDate && (
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">Start date</span>
+                                                <span className="text-muted-foreground shrink-0">{labels.startDate}</span>
                                                 <time dateTime={startDate} className="text-right">
                                                     {formatDateTime(startDate)}
                                                 </time>
@@ -113,13 +134,13 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                                         )}
                                         {duration && (
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">Duration</span>
+                                                <span className="text-muted-foreground shrink-0">{labels.duration}</span>
                                                 <span className="text-right">{duration}</span>
                                             </div>
                                         )}
                                         {difficulty && (
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">Difficulty</span>
+                                                <span className="text-muted-foreground shrink-0">{labels.difficulty}</span>
                                                 <span className="text-right">
                                                     {difficultyLabel[difficulty] ?? difficulty}
                                                 </span>
@@ -137,13 +158,13 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                             {(startDate || duration || difficulty) && (
                                 <div className="neu-raised rounded-2xl p-5 flex flex-col gap-3">
                                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                                        Details
+                                        {labels.details}
                                     </p>
                                     <NeuDivider />
                                     <div className="flex flex-col gap-2 text-sm">
                                         {startDate && (
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">Start date</span>
+                                                <span className="text-muted-foreground shrink-0">{labels.startDate}</span>
                                                 <time dateTime={startDate} className="text-right">
                                                     {formatDateTime(startDate)}
                                                 </time>
@@ -151,13 +172,13 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                                         )}
                                         {duration && (
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">Duration</span>
+                                                <span className="text-muted-foreground shrink-0">{labels.duration}</span>
                                                 <span className="text-right">{duration}</span>
                                             </div>
                                         )}
                                         {difficulty && (
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">Difficulty</span>
+                                                <span className="text-muted-foreground shrink-0">{labels.difficulty}</span>
                                                 <span className="text-right">
                                                     {difficultyLabel[difficulty] ?? difficulty}
                                                 </span>

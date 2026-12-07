@@ -4,6 +4,8 @@ import React, { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Testimonial } from '@/payload-types'
 import { Media } from '@/components/Media'
+import { getLandingContent } from '@/modules/landing/domain/content'
+import { useLocale } from '@/providers/Locale'
 import { Reveal, SectionHeading } from './primitives'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -61,6 +63,8 @@ const TestimonialCard: React.FC<{ t: TestimonialItem; index: number }> = ({ t, i
 }
 
 export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
+    const { locale } = useLocale()
+    const { testimonials: copy } = getLandingContent(locale)
     const scrollRef = useRef<HTMLDivElement>(null)
 
     if (!testimonials.length) return null
@@ -80,9 +84,9 @@ export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
         <section className="py-16 md:py-24">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <SectionHeading
-                    eyebrow="Testimonials"
-                    title="Don't just take it from me"
-                    subtitle="Let the voices of satisfaction speak for themselves."
+                    eyebrow={copy.eyebrow}
+                    title={copy.title}
+                    subtitle={copy.subtitle}
                 />
 
                 {/* Horizontal scroll carousel */}
@@ -91,7 +95,7 @@ export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
                     <button
                         onClick={() => scroll('left')}
                         className="neu-raised absolute -left-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full p-2.5 text-muted-foreground hover:text-foreground transition-colors sm:flex"
-                        aria-label="Previous testimonial"
+                        aria-label={copy.previousLabel}
                     >
                         <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -113,7 +117,7 @@ export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
                     <button
                         onClick={() => scroll('right')}
                         className="neu-raised absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full p-2.5 text-muted-foreground hover:text-foreground transition-colors sm:flex"
-                        aria-label="Next testimonial"
+                        aria-label={copy.nextLabel}
                     >
                         <ChevronRight className="h-5 w-5" />
                     </button>
