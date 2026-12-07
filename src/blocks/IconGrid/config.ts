@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createBlockPaddingRow } from '@/fields/blockSpacing'
 
 // Curated subset of Lucide icons covering common portfolio use cases
 export const iconOptions = [
@@ -84,66 +85,80 @@ export const IconGridBlock: Block = {
     },
     fields: [
         {
-            name: 'sectionHeading',
-            type: 'text',
-            label: 'Section Heading',
-            admin: {
-                description: 'Optional heading above the grid (e.g. "Operational Benefits")',
-            },
-        },
-        {
-            type: 'row',
-            fields: [
+            type: 'tabs',
+            tabs: [
                 {
-                    name: 'columns',
-                    type: 'select',
-                    label: 'Columns',
-                    defaultValue: '3',
-                    admin: { width: '50%' },
-                    options: [
-                        { label: '2 columns', value: '2' },
-                        { label: '3 columns', value: '3' },
-                        { label: '4 columns', value: '4' },
+                    label: 'Content',
+                    fields: [
+                        {
+                            name: 'items',
+                            type: 'array',
+                            label: 'Items',
+                            minRows: 1,
+                            maxRows: 12,
+                            required: true,
+                            admin: {
+                                initCollapsed: true,
+                                components: {
+                                    RowLabel: '@/blocks/IconGrid/RowLabel#RowLabel',
+                                },
+                            },
+                            fields: [
+                                {
+                                    name: 'icon',
+                                    type: 'select',
+                                    label: 'Icon',
+                                    required: true,
+                                    options: iconOptions,
+                                },
+                                {
+                                    name: 'title',
+                                    type: 'text',
+                                    label: 'Title',
+                                    required: true,
+                                },
+                                {
+                                    name: 'description',
+                                    type: 'textarea',
+                                    label: 'Description',
+                                },
+                            ],
+                        },
                     ],
                 },
                 {
-                    name: 'style',
-                    type: 'select',
-                    label: 'Icon Style',
-                    defaultValue: 'boxed',
-                    admin: { width: '50%' },
-                    options: [
-                        { label: 'Boxed (icon in filled square)', value: 'boxed' },
-                        { label: 'Plain (outline icon)', value: 'plain' },
+                    label: 'Settings',
+                    fields: [
+                        {
+                            type: 'row',
+                            fields: [
+                                {
+                                    name: 'columns',
+                                    type: 'select',
+                                    label: 'Columns',
+                                    defaultValue: '3',
+                                    admin: { width: '50%' },
+                                    options: [
+                                        { label: '2 columns', value: '2' },
+                                        { label: '3 columns', value: '3' },
+                                        { label: '4 columns', value: '4' },
+                                    ],
+                                },
+                                {
+                                    name: 'style',
+                                    type: 'select',
+                                    label: 'Icon Style',
+                                    defaultValue: 'boxed',
+                                    admin: { width: '50%' },
+                                    options: [
+                                        { label: 'Boxed (icon in filled square)', value: 'boxed' },
+                                        { label: 'Plain (outline icon)', value: 'plain' },
+                                    ],
+                                },
+                            ],
+                        },
+                        createBlockPaddingRow('md', 'md'),
                     ],
-                },
-            ],
-        },
-        {
-            name: 'items',
-            type: 'array',
-            label: 'Items',
-            minRows: 1,
-            maxRows: 12,
-            required: true,
-            fields: [
-                {
-                    name: 'icon',
-                    type: 'select',
-                    label: 'Icon',
-                    required: true,
-                    options: iconOptions,
-                },
-                {
-                    name: 'title',
-                    type: 'text',
-                    label: 'Title',
-                    required: true,
-                },
-                {
-                    name: 'description',
-                    type: 'textarea',
-                    label: 'Description',
                 },
             ],
         },

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { LucideProps } from 'lucide-react'
 import { cn } from '@/utilities/ui'
+import { getBlockPaddingClass, type BlockPaddingSize } from '@/fields/blockSpacing'
 
 // Local type until payload-types regenerates after block registration
 type IconGridItem = {
@@ -21,9 +22,10 @@ type IconGridItem = {
 
 type IconGridBlockProps = {
     blockType: 'iconGrid'
-    sectionHeading?: string | null
     columns?: string | null
     style?: string | null
+    paddingTop?: BlockPaddingSize | null
+    paddingBottom?: BlockPaddingSize | null
     items: IconGridItem[]
     className?: string
 }
@@ -101,17 +103,17 @@ const columnClasses: Record<string, string> = {
 type Props = IconGridBlockProps
 
 export const IconGridBlock: React.FC<Props> = ({
-    sectionHeading,
     columns = '3',
     style = 'boxed',
+    paddingTop = 'md',
+    paddingBottom = 'md',
     items,
     className,
 }) => {
+    const paddingClass = getBlockPaddingClass(paddingTop, paddingBottom, 'md')
+
     return (
-        <div className={cn('not-prose py-6', className)}>
-            {sectionHeading && (
-                <h3 className="text-2xl font-bold mb-6 text-foreground">{sectionHeading}</h3>
-            )}
+        <div className={cn('not-prose', paddingClass, className)}>
             <div className={cn('grid gap-6', columnClasses[columns ?? '3'])}>
                 {items?.map((item, index) => {
                     const IconComponent = iconMap[item.icon as string]

@@ -15,6 +15,7 @@ import { FeatureCardsBlock } from '../../blocks/FeatureCards/config'
 import { IconGridBlock } from '../../blocks/IconGrid/config'
 import { ImageGalleryBlock } from '../../blocks/ImageGallery/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { TextSection } from '../../blocks/TextSection/config'
 import { TwoColumnTextImageBlock } from '../../blocks/TwoColumnTextImage/config'
 
 import {
@@ -59,6 +60,7 @@ export const postsFields: Field[] = [
                       IconGridBlock,
                       ImageGalleryBlock,
                       MediaBlock,
+                      TextSection,
                       TwoColumnTextImageBlock,
                     ],
                   }),
