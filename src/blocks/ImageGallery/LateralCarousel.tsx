@@ -178,11 +178,11 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({
             disabled={!canPrev}
             aria-label={labels.previous}
             className={cn(
-              'pointer-events-auto neu-raised flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-all duration-200 touch-manipulation',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2',
+              'pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-all duration-200 touch-manipulation',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-1',
               canPrev
-                ? 'cursor-pointer opacity-95 hover:opacity-100'
-                : 'cursor-not-allowed opacity-30',
+                ? 'cursor-pointer opacity-90 hover:bg-black/65 hover:opacity-100'
+                : 'cursor-not-allowed opacity-0 pointer-events-none',
             )}
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -195,11 +195,11 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({
             disabled={!canNext}
             aria-label={labels.next}
             className={cn(
-              'pointer-events-auto neu-raised flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-all duration-200 touch-manipulation',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2',
+              'pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-all duration-200 touch-manipulation',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-1',
               canNext
-                ? 'cursor-pointer opacity-95 hover:opacity-100'
-                : 'cursor-not-allowed opacity-30',
+                ? 'cursor-pointer opacity-90 hover:bg-black/65 hover:opacity-100'
+                : 'cursor-not-allowed opacity-0 pointer-events-none',
             )}
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
