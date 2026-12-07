@@ -4,7 +4,7 @@ import React from 'react'
 import type { SelectFieldClientProps } from 'payload'
 import { FieldLabel, useField } from '@payloadcms/ui'
 
-type LayoutValue = 'grid' | 'masonry' | 'collage'
+type LayoutValue = 'grid' | 'masonry' | 'collage' | 'carousel'
 
 const LAYOUT_OPTIONS: Array<{
   value: LayoutValue
@@ -54,6 +54,18 @@ const LAYOUT_OPTIONS: Array<{
       </svg>
     ),
   },
+  {
+    value: 'carousel',
+    label: 'Lateral Carousel',
+    hint: 'Horizontal scroll',
+    icon: (
+      <svg width="36" height="28" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+        <rect x="0.5" y="5" width="5" height="18" rx="1.5" fill="currentColor" opacity="0.35" />
+        <rect x="7.5" y="3" width="21" height="22" rx="2.5" fill="currentColor" opacity="0.88" />
+        <rect x="30.5" y="5" width="5" height="18" rx="1.5" fill="currentColor" opacity="0.35" />
+      </svg>
+    ),
+  },
 ]
 
 export const GalleryLayoutSelector: React.FC<SelectFieldClientProps> = ({ field, path }) => {
@@ -68,7 +80,7 @@ export const GalleryLayoutSelector: React.FC<SelectFieldClientProps> = ({ field,
         aria-label="Gallery Layout"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
           gap: '8px',
           marginTop: '6px',
         }}

@@ -16643,7 +16643,7 @@ export interface ImageGalleryBlock {
    * Select or upload multiple images for this gallery. Drag to reorder.
    */
   images: (number | Media)[];
-  layout?: ('grid' | 'masonry' | 'collage') | null;
+  layout?: ('grid' | 'masonry' | 'collage' | 'carousel') | null;
   columns?: ('2' | '3' | '4' | '5') | null;
   aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
   paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;

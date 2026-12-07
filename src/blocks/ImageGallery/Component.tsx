@@ -5,6 +5,7 @@ import NextImage from 'next/image'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '@/utilities/ui'
 import type { Media } from '@/payload-types'
+import { LateralCarousel } from './LateralCarousel'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ type ResolvedItem = {
 
 type Props = {
   images?: (number | Media | LegacyGalleryImage)[] | null
-  layout?: 'grid' | 'masonry' | 'collage' | null
+  layout?: 'grid' | 'masonry' | 'collage' | 'carousel' | null
   columns?: '2' | '3' | '4' | '5' | null
   aspectRatio?: '4/3' | '16/9' | '1/1' | '3/2' | '3/4' | null
   gap?: 'none' | 'sm' | 'md' | 'lg' | null
@@ -409,6 +410,23 @@ export function ImageGalleryBlock({
             )
           })}
         </div>
+      )}
+
+      {/* ── Mode 4: Lateral Carousel ──────────────────────────────────── */}
+      {layout === 'carousel' && (
+        <LateralCarousel
+          gapClass={gapClass}
+          slides={resolved.map((item) => ({
+            index: item.index,
+            caption: item.caption,
+            render: () =>
+              renderTile(
+                item,
+                ASPECT_CLASS[aspectRatio || '4/3'] ?? 'aspect-[4/3]',
+                '(max-width: 640px) 82vw, (max-width: 1024px) 50vw, 38vw',
+              ),
+          }))}
+        />
       )}
 
       {/* ── Fullscreen Lightbox ───────────────────────────────────────── */}
