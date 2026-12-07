@@ -262,7 +262,7 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({
                     'block h-2 rounded-full transition-all duration-200',
                     isActive
                       ? 'w-6 bg-foreground'
-                      : 'w-2 bg-muted-foreground/40 hover:bg-muted-foreground/70',
+                      : 'w-2 bg-foreground/25 hover:bg-foreground/50',
                   )}
                 />
               </button>
