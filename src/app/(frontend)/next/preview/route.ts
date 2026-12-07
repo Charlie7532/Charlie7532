@@ -1,15 +1,17 @@
 import type { PayloadRequest } from 'payload'
 import { getPayload } from 'payload'
 
-import { draftMode } from 'next/headers'
+import { cookies, draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { NextRequest } from 'next/server'
 
 import configPromise from '@payload-config'
+import { isValidLocale, LOCALE_COOKIE } from '@/providers/Locale/shared'
 
 export type PreviewSearchParams = {
   path: string
   previewSecret: string
+  locale?: string
 }
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -19,6 +21,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const path = searchParams.get('path')
   const previewSecret = searchParams.get('previewSecret')
+  const locale = searchParams.get('locale')
 
   if (previewSecret !== process.env.PREVIEW_SECRET) {
     return new Response('You are not allowed to preview this page', { status: 403 })
@@ -54,6 +57,16 @@ export async function GET(req: NextRequest): Promise<Response> {
   // You can add additional checks here to see if the user is allowed to preview this page
 
   draft.enable()
+
+  // Sync the frontend locale cookie to match the Payload Admin locale being previewed
+  if (isValidLocale(locale)) {
+    const cookieStore = await cookies()
+    cookieStore.set(LOCALE_COOKIE, locale, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+    })
+  }
 
   redirect(path)
 }

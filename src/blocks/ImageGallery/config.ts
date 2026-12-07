@@ -50,6 +50,7 @@ export const ImageGalleryBlock: Block = {
                 { label: 'Perfect Grid', value: 'grid' },
                 { label: 'Brick / Masonry', value: 'masonry' },
                 { label: 'Smart Collage (Auto-Fit)', value: 'collage' },
+                { label: 'Lateral Carousel', value: 'carousel' },
               ],
               admin: {
                 components: {
@@ -80,6 +81,20 @@ export const ImageGalleryBlock: Block = {
                   },
                 },
                 {
+                  name: 'masonryOrientation',
+                  type: 'select',
+                  label: 'Brick Orientation',
+                  defaultValue: 'vertical',
+                  options: [
+                    { label: 'Vertical (Columns)', value: 'vertical' },
+                    { label: 'Horizontal (Rows)', value: 'horizontal' },
+                  ],
+                  admin: {
+                    width: '50%',
+                    condition: (_, siblingData) => siblingData?.layout === 'masonry',
+                  },
+                },
+                {
                   name: 'aspectRatio',
                   type: 'select',
                   label: 'Tile Aspect Ratio',
@@ -94,7 +109,9 @@ export const ImageGalleryBlock: Block = {
                   admin: {
                     width: '50%',
                     condition: (_, siblingData) =>
-                      !siblingData?.layout || siblingData.layout === 'grid',
+                      !siblingData?.layout ||
+                      siblingData.layout === 'grid' ||
+                      siblingData.layout === 'carousel',
                   },
                 },
               ],
