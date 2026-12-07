@@ -5,6 +5,7 @@ import { TechStackBlock } from '@/blocks/TechStack/Component'
 import { ImageContentBlock } from '@/blocks/ImageContent/Component'
 import { TextSectionBlock } from '@/blocks/TextSection/Component'
 import { EmbedCodeBlock } from '@/blocks/EmbedCode/Component'
+import { FeatureCards } from '@/blocks/FeatureCards/Component'
 import { ImageGalleryBlock } from '@/blocks/ImageGallery/Component'
 import {
   DefaultNodeTypes,
@@ -62,6 +63,7 @@ const baseBlockConverters = {
   imageContent: ({ node }: { node: any }) => <ImageContentBlock {...node.fields} />,
   textSection: ({ node }: { node: any }) => <TextSectionBlock {...node.fields} />,
   embedCode: ({ node }: { node: any }) => <EmbedCodeBlock {...node.fields} />,
+  featureCards: ({ node }: { node: any }) => <FeatureCards {...node.fields} />,
   imageGallery: ({ node }: { node: any }) => <ImageGalleryBlock {...node.fields} />,
 }
 

@@ -139,79 +139,102 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_17BFECDB".
+ * via the `definition` "LexicalNodes_D67CD960".
  */
-export type LexicalNodes_17BFECDB =
+export type LexicalNodes_D67CD960 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_17BFECDB>
-  | SerializedHeadingNode<LexicalNodes_17BFECDB, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_17BFECDB, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_17BFECDB, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_D67CD960>
+  | SerializedHeadingNode<LexicalNodes_D67CD960, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_D67CD960, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_D67CD960, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_D67CD960>
+  | SerializedListNode<LexicalNodes_D67CD960>
+  | SerializedListItemNode<LexicalNodes_D67CD960>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_556A39AF".
+ * via the `definition` "LexicalNodes_D349595B".
  */
-export type LexicalNodes_556A39AF =
+export type LexicalNodes_D349595B =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_556A39AF>
-  | SerializedHeadingNode<LexicalNodes_556A39AF, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_556A39AF, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_556A39AF, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_D349595B>
+  | SerializedHeadingNode<LexicalNodes_D349595B, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_D349595B, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_D349595B, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_D349595B>
+  | SerializedListNode<LexicalNodes_D349595B>
+  | SerializedListItemNode<LexicalNodes_D349595B>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_0983F9D4".
+ * via the `definition` "LexicalNodes_D4479B58".
  */
-export type LexicalNodes_0983F9D4 =
+export type LexicalNodes_D4479B58 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_0983F9D4>
-  | SerializedHeadingNode<LexicalNodes_0983F9D4, 'h1' | 'h2' | 'h3'>
-  | SerializedAutoLinkNode<LexicalNodes_0983F9D4, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_0983F9D4, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_D4479B58>
+  | SerializedHeadingNode<LexicalNodes_D4479B58, 'h1' | 'h2' | 'h3'>
+  | SerializedAutoLinkNode<LexicalNodes_D4479B58, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_D4479B58, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_D4479B58>
+  | SerializedListNode<LexicalNodes_D4479B58>
+  | SerializedListItemNode<LexicalNodes_D4479B58>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_AD327369".
+ * via the `definition` "LexicalNodes_C5E4B756".
  */
-export type LexicalNodes_AD327369 =
+export type LexicalNodes_C5E4B756 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_AD327369>
-  | SerializedAutoLinkNode<LexicalNodes_AD327369, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_AD327369, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_C5E4B756>
+  | SerializedAutoLinkNode<LexicalNodes_C5E4B756, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_C5E4B756, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_C5E4B756>
+  | SerializedListNode<LexicalNodes_C5E4B756>
+  | SerializedListItemNode<LexicalNodes_C5E4B756>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_7687C1F4".
+ * via the `definition` "LexicalNodes_0D190E3E".
  */
-export type LexicalNodes_7687C1F4 =
+export type LexicalNodes_0D190E3E =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_7687C1F4>
-  | SerializedHorizontalRuleNode
-  | SerializedBlockNode<BannerBlock | CodeBlock | MediaBlock_6FEE7D2D | TwoColumnTextImage_01C14E01>
-  | SerializedHeadingNode<LexicalNodes_7687C1F4, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_7687C1F4, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_7687C1F4, LexicalLinkFields>;
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_BA58660F".
- */
-export type LexicalNodes_BA58660F =
-  | SerializedTextNode
-  | SerializedTabNode
-  | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_BA58660F>
+  | SerializedParagraphNode<LexicalNodes_0D190E3E>
   | SerializedHorizontalRuleNode
   | SerializedBlockNode<
       | BannerBlock
       | CodeBlock
-      | ContentBlock_1A186DBA
+      | FeatureCardsBlock_E47E950A
+      | IconGridBlock
+      | ImageGalleryBlock
+      | MediaBlock_6FEE7D2D
+      | TwoColumnTextImage_8B8A7349
+    >
+  | SerializedHeadingNode<LexicalNodes_0D190E3E, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_0D190E3E, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_0D190E3E, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_0D190E3E>
+  | SerializedListNode<LexicalNodes_0D190E3E>
+  | SerializedListItemNode<LexicalNodes_0D190E3E>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_822E9B9E".
+ */
+export type LexicalNodes_822E9B9E =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_822E9B9E>
+  | SerializedHorizontalRuleNode
+  | SerializedBlockNode<
+      | BannerBlock
+      | CodeBlock
+      | ContentBlock_EA5F3988
       | EmbedCodeBlock_F3149DBB
       | FeatureCardsBlock_E47E950A
       | FeatureHighlightsBlock_F93CBD4F
@@ -221,12 +244,15 @@ export type LexicalNodes_BA58660F =
       | MediaBlock_6FEE7D2D
       | TechStackBlock
       | TextSectionBlock_FA89976F
-      | TwoColumnTextImage_01C14E01
+      | TwoColumnTextImage_8B8A7349
       | VideoEmbedWithHeading_C97EADD3
     >
-  | SerializedHeadingNode<LexicalNodes_BA58660F, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_BA58660F, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_BA58660F, LexicalLinkFields>;
+  | SerializedHeadingNode<LexicalNodes_822E9B9E, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_822E9B9E, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_822E9B9E, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_822E9B9E>
+  | SerializedListNode<LexicalNodes_822E9B9E>
+  | SerializedListItemNode<LexicalNodes_822E9B9E>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -451,7 +477,7 @@ export interface Technology {
 export interface Media {
   id: number;
   alt?: string | null;
-  caption?: LexicalRichText<LexicalNodes_AD327369> | null;
+  caption?: LexicalRichText<LexicalNodes_C5E4B756> | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -691,7 +717,7 @@ export interface Page {
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: LexicalRichText<LexicalNodes_17BFECDB> | null;
+    richText?: LexicalRichText<LexicalNodes_D67CD960> | null;
     links?:
       | {
           link: {
@@ -770,7 +796,7 @@ export interface Post {
   id: number;
   title: string;
   heroImage?: (number | null) | Media;
-  content: LexicalRichText<LexicalNodes_7687C1F4>;
+  content: LexicalRichText<LexicalNodes_0D190E3E>;
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   meta?: {
@@ -936,7 +962,7 @@ export interface UserAvatar {
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
-  richText?: LexicalRichText<LexicalNodes_17BFECDB> | null;
+  richText?: LexicalRichText<LexicalNodes_D67CD960> | null;
   links?:
     | {
         link: {
@@ -973,7 +999,7 @@ export interface ContentBlock {
   columns?:
     | {
         size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: LexicalRichText<LexicalNodes_556A39AF> | null;
+        richText?: LexicalRichText<LexicalNodes_D349595B> | null;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -1153,7 +1179,7 @@ export interface MediaBlock {
  * via the `definition` "ArchiveBlock".
  */
 export interface ArchiveBlock {
-  introContent?: LexicalRichText<LexicalNodes_17BFECDB> | null;
+  introContent?: LexicalRichText<LexicalNodes_D67CD960> | null;
   populateBy?: ('collection' | 'selection') | null;
   relationTo?: ('posts' | 'projects') | null;
   categories?: (number | Category)[] | null;
@@ -1186,7 +1212,7 @@ export interface Project {
    * One or two sentences shown on project cards and the archive page.
    */
   summary?: string | null;
-  content?: LexicalRichText<LexicalNodes_BA58660F> | null;
+  content?: LexicalRichText<LexicalNodes_822E9B9E> | null;
   /**
    * When did this project start?
    */
@@ -1267,7 +1293,7 @@ export interface Client {
 export interface FormBlock {
   form: number | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_17BFECDB> | null;
+  introContent?: LexicalRichText<LexicalNodes_D67CD960> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -1282,7 +1308,7 @@ export interface Form {
   fields?: (Checkbox | Country | Email | Message | Number | Select | State | Text | Textarea)[] | null;
   submitButtonLabel?: string | null;
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_17BFECDB>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_D67CD960>;
   redirect?: {
     url: string;
   };
@@ -1294,7 +1320,7 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        message?: LexicalRichText<LexicalNodes_AD327369> | null;
+        message?: LexicalRichText<LexicalNodes_C5E4B756> | null;
         id?: string | null;
       }[]
     | null;
@@ -1354,7 +1380,7 @@ export interface Email {
  * via the `definition` "Message".
  */
 export interface Message {
-  message?: LexicalRichText<LexicalNodes_AD327369> | null;
+  message?: LexicalRichText<LexicalNodes_C5E4B756> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'message';
@@ -1479,7 +1505,7 @@ export interface SignupCTA {
  * via the `definition` "TwoColumnTextImage".
  */
 export interface TwoColumnTextImage {
-  richText: LexicalRichText<LexicalNodes_0983F9D4>;
+  richText: LexicalRichText<LexicalNodes_D4479B58>;
   media: number | Media;
   /**
    * Choose whether the image appears on the left or right side of the text
@@ -1516,7 +1542,7 @@ export interface ProfileWithImageBlock {
     text?: string | null;
     heighlight?: boolean | null;
   };
-  content: LexicalRichText<LexicalNodes_AD327369>;
+  content: LexicalRichText<LexicalNodes_C5E4B756>;
   media: number | Media;
   mediaDisplayAlignment: 'left' | 'right';
   id?: string | null;
@@ -1559,7 +1585,7 @@ export interface PricingPlanGrid {
   /**
    * Paragraph under the heading
    */
-  description: LexicalRichText<LexicalNodes_AD327369>;
+  description: LexicalRichText<LexicalNodes_C5E4B756>;
   pricingCards: PricingCard[];
   id?: string | null;
   blockName?: string | null;
@@ -7331,7 +7357,7 @@ export interface SectionHeroWithBadge {
   /**
    * Paragraph under the heading
    */
-  description: LexicalRichText<LexicalNodes_AD327369>;
+  description: LexicalRichText<LexicalNodes_C5E4B756>;
   /**
    * Small label above the heading (e.g., 'Our Planning Services')
    */
@@ -16300,7 +16326,7 @@ export interface BannerBlock {
   id: string;
   blockType: 'banner';
   style: 'info' | 'warning' | 'error' | 'success' | 'callout';
-  content: LexicalRichText<LexicalNodes_AD327369>;
+  content: LexicalRichText<LexicalNodes_D349595B>;
   blockName?: string | null;
 }
 /**
@@ -16312,119 +16338,6 @@ export interface CodeBlock {
   blockType: 'code';
   language?: ('typescript' | 'javascript' | 'css') | null;
   code: string;
-  blockName?: string | null;
-}
-/**
- * Multiple blocks resolve to the `MediaBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock_6FEE7D2D".
- */
-export interface MediaBlock_6FEE7D2D {
-  id: string;
-  blockType: 'mediaBlock';
-  media: number | Media;
-  width?: {
-    type?: ('full' | 'max') | null;
-    alignment?: ('left' | 'center' | 'right') | null;
-    preset?: ('custom' | '1/2' | '1/3' | '2/3' | '1/4' | '3/4') | null;
-    maxWidth?: number | null;
-  };
-  aspectRatio?: ('auto' | '16/9' | '4/3' | '1/1' | '3/2' | '2/3' | '21/9') | null;
-  shadow?: ('none' | 'small' | 'medium' | 'large') | null;
-  showBorder?: boolean | null;
-  blockName?: string | null;
-}
-/**
- * Multiple blocks resolve to the `TwoColumnTextImage` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TwoColumnTextImage_01C14E01".
- */
-export interface TwoColumnTextImage_01C14E01 {
-  id: string;
-  blockType: 'twoColumnTextImage';
-  richText: LexicalRichText<LexicalNodes_0983F9D4>;
-  media: number | Media;
-  /**
-   * Choose whether the image appears on the left or right side of the text
-   */
-  imagePosition?: ('left' | 'right') | null;
-  /**
-   * Cover crops/fills the container. Contain shows the full image without cropping (no shadow or border).
-   */
-  imageStyle?: ('cover' | 'contain') | null;
-  links?:
-    | {
-        type?: ('reference' | 'custom') | null;
-        reference?: {
-          relationTo: 'pages';
-          value: number | Page;
-        } | null;
-        url?: string | null;
-        label: string;
-        appearance?: ('default' | 'primary' | 'secondary' | 'outline' | 'link') | null;
-        id?: string | null;
-      }[]
-    | null;
-  blockName?: string | null;
-}
-/**
- * Multiple blocks resolve to the `ContentBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock_1A186DBA".
- */
-export interface ContentBlock_1A186DBA {
-  id: string;
-  blockType: 'content';
-  columns?:
-    | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: LexicalRichText<LexicalNodes_556A39AF> | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  blockName?: string | null;
-}
-/**
- * Multiple blocks resolve to the `EmbedCodeBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmbedCodeBlock_F3149DBB".
- */
-export interface EmbedCodeBlock_F3149DBB {
-  id: string;
-  blockType: 'embedCode';
-  /**
-   * Paste trusted HTML / iframe / script embed code here (for example Dubsado, Calendly, or other form embeds).
-   */
-  embedCode: string;
-  widthMode?: ('content' | 'full' | 'custom') | null;
-  /**
-   * Only used when “Custom width (px)” is selected.
-   */
-  customWidth?: number | null;
   blockName?: string | null;
 }
 /**
@@ -16451,50 +16364,6 @@ export interface FeatureCardsBlock_E47E950A {
     description?: string | null;
     id?: string | null;
   }[];
-  blockName?: string | null;
-}
-/**
- * Multiple blocks resolve to the `FeatureHighlightsBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FeatureHighlightsBlock_F93CBD4F".
- */
-export interface FeatureHighlightsBlock_F93CBD4F {
-  id: string;
-  blockType: 'featureHighlights';
-  /**
-   * Optional badge text displayed above the title
-   */
-  badgeText?: string | null;
-  title: string;
-  /**
-   * Optional subtitle or description
-   */
-  subtitle?: string | null;
-  features: {
-    title: string;
-    /**
-     * Optional detailed description of the feature
-     */
-    description?: string | null;
-    id?: string | null;
-  }[];
-  /**
-   * When an image is added, features will display in a 2-column layout. Without image, features will display in a 3-column grid.
-   */
-  image?: (number | null) | Media;
-  /**
-   * Vertical spacing around the section
-   */
-  spacingPreset?: ('none' | 'small' | 'medium' | 'large') | null;
-  /**
-   * Background color theme for the section
-   */
-  backgroundTheme?: ('default' | 'light' | 'dark' | 'primary') | null;
-  /**
-   * Horizontal alignment of text content
-   */
-  contentAlignment?: ('start' | 'center' | 'end') | null;
   blockName?: string | null;
 }
 /**
@@ -16580,6 +16449,184 @@ export interface IconGridBlock {
   blockName?: string | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageGalleryBlock".
+ */
+export interface ImageGalleryBlock {
+  id: string;
+  blockType: 'imageGallery';
+  /**
+   * Select or upload multiple images for this gallery. Drag to reorder.
+   */
+  images: (number | Media)[];
+  layout?: ('grid' | 'masonry' | 'collage' | 'carousel') | null;
+  columns?: ('2' | '3' | '4' | '5') | null;
+  masonryOrientation?: ('vertical' | 'horizontal') | null;
+  aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
+  paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  paddingBottom?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  gap?: ('none' | 'sm' | 'md' | 'lg') | null;
+  showBorder?: boolean | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `MediaBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock_6FEE7D2D".
+ */
+export interface MediaBlock_6FEE7D2D {
+  id: string;
+  blockType: 'mediaBlock';
+  media: number | Media;
+  width?: {
+    type?: ('full' | 'max') | null;
+    alignment?: ('left' | 'center' | 'right') | null;
+    preset?: ('custom' | '1/2' | '1/3' | '2/3' | '1/4' | '3/4') | null;
+    maxWidth?: number | null;
+  };
+  aspectRatio?: ('auto' | '16/9' | '4/3' | '1/1' | '3/2' | '2/3' | '21/9') | null;
+  shadow?: ('none' | 'small' | 'medium' | 'large') | null;
+  showBorder?: boolean | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `TwoColumnTextImage` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TwoColumnTextImage_8B8A7349".
+ */
+export interface TwoColumnTextImage_8B8A7349 {
+  id: string;
+  blockType: 'twoColumnTextImage';
+  richText: LexicalRichText<LexicalNodes_D4479B58>;
+  media: number | Media;
+  /**
+   * Choose whether the image appears on the left or right side of the text
+   */
+  imagePosition?: ('left' | 'right') | null;
+  /**
+   * Cover crops/fills the container. Contain shows the full image without cropping (no shadow or border).
+   */
+  imageStyle?: ('cover' | 'contain') | null;
+  links?:
+    | {
+        type?: ('reference' | 'custom') | null;
+        reference?: {
+          relationTo: 'pages';
+          value: number | Page;
+        } | null;
+        url?: string | null;
+        label: string;
+        appearance?: ('default' | 'primary' | 'secondary' | 'outline' | 'link') | null;
+        id?: string | null;
+      }[]
+    | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `ContentBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock_EA5F3988".
+ */
+export interface ContentBlock_EA5F3988 {
+  id: string;
+  blockType: 'content';
+  columns?:
+    | {
+        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        richText?: LexicalRichText<LexicalNodes_D349595B> | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `EmbedCodeBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmbedCodeBlock_F3149DBB".
+ */
+export interface EmbedCodeBlock_F3149DBB {
+  id: string;
+  blockType: 'embedCode';
+  /**
+   * Paste trusted HTML / iframe / script embed code here (for example Dubsado, Calendly, or other form embeds).
+   */
+  embedCode: string;
+  widthMode?: ('content' | 'full' | 'custom') | null;
+  /**
+   * Only used when “Custom width (px)” is selected.
+   */
+  customWidth?: number | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `FeatureHighlightsBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureHighlightsBlock_F93CBD4F".
+ */
+export interface FeatureHighlightsBlock_F93CBD4F {
+  id: string;
+  blockType: 'featureHighlights';
+  /**
+   * Optional badge text displayed above the title
+   */
+  badgeText?: string | null;
+  title: string;
+  /**
+   * Optional subtitle or description
+   */
+  subtitle?: string | null;
+  features: {
+    title: string;
+    /**
+     * Optional detailed description of the feature
+     */
+    description?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * When an image is added, features will display in a 2-column layout. Without image, features will display in a 3-column grid.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Vertical spacing around the section
+   */
+  spacingPreset?: ('none' | 'small' | 'medium' | 'large') | null;
+  /**
+   * Background color theme for the section
+   */
+  backgroundTheme?: ('default' | 'light' | 'dark' | 'primary') | null;
+  /**
+   * Horizontal alignment of text content
+   */
+  contentAlignment?: ('start' | 'center' | 'end') | null;
+  blockName?: string | null;
+}
+/**
  * Multiple blocks resolve to the `ImageContentType` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -16630,27 +16677,6 @@ export interface ImageContentType_0B04E887 {
    * Horizontal alignment of text content
    */
   contentAlignment?: ('start' | 'center' | 'end') | null;
-  blockName?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageGalleryBlock".
- */
-export interface ImageGalleryBlock {
-  id: string;
-  blockType: 'imageGallery';
-  /**
-   * Select or upload multiple images for this gallery. Drag to reorder.
-   */
-  images: (number | Media)[];
-  layout?: ('grid' | 'masonry' | 'collage' | 'carousel') | null;
-  columns?: ('2' | '3' | '4' | '5') | null;
-  masonryOrientation?: ('vertical' | 'horizontal') | null;
-  aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
-  paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
-  paddingBottom?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
-  gap?: ('none' | 'sm' | 'md' | 'lg') | null;
-  showBorder?: boolean | null;
   blockName?: string | null;
 }
 /**
@@ -16829,6 +16855,24 @@ export interface SerializedAutoLinkNode<TChildren, TFields = LexicalLinkFields> 
   fields: TFields;
 }
 
+export interface SerializedQuoteNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'quote';
+}
+
+export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'list';
+  checked?: boolean;
+  listType: 'number' | 'bullet' | 'check';
+  start: number;
+  tag: 'ul' | 'ol';
+}
+
+export interface SerializedListItemNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'listitem';
+  checked?: boolean;
+  value: number;
+}
+
 /** Shape of a Lexical `richText` field. */
 export interface LexicalRichText<TNode> {
   root: {
@@ -16861,20 +16905,6 @@ export type SerializedInlineBlockNode<TFields extends { blockType: string }> = T
   version: number;
   fields: { id: string } & Omit<TFields, 'id'>;
 } : never;
-
-export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
-  type: 'list';
-  checked?: boolean;
-  listType: 'number' | 'bullet' | 'check';
-  start: number;
-  tag: 'ul' | 'ol';
-}
-
-export interface SerializedListItemNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
-  type: 'listitem';
-  checked?: boolean;
-  value: number;
-}
 
 
 declare module 'payload' {

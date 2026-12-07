@@ -11,6 +11,9 @@ import {
 
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
+import { FeatureCardsBlock } from '../../blocks/FeatureCards/config'
+import { IconGridBlock } from '../../blocks/IconGrid/config'
+import { ImageGalleryBlock } from '../../blocks/ImageGallery/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { TwoColumnTextImageBlock } from '../../blocks/TwoColumnTextImage/config'
 
@@ -48,7 +51,17 @@ export const postsFields: Field[] = [
                 return [
                   ...rootFeatures,
                   HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-                  BlocksFeature({ blocks: [Banner, Code, MediaBlock, TwoColumnTextImageBlock] }),
+                  BlocksFeature({
+                    blocks: [
+                      Banner,
+                      Code,
+                      FeatureCardsBlock,
+                      IconGridBlock,
+                      ImageGalleryBlock,
+                      MediaBlock,
+                      TwoColumnTextImageBlock,
+                    ],
+                  }),
                   FixedToolbarFeature(),
                   InlineToolbarFeature(),
                   HorizontalRuleFeature(),
