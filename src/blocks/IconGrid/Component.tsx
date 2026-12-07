@@ -108,9 +108,9 @@ export const IconGridBlock: React.FC<Props> = ({
     className,
 }) => {
     return (
-        <div className={cn('py-6', className)}>
+        <div className={cn('not-prose py-6', className)}>
             {sectionHeading && (
-                <h2 className="text-2xl font-bold mb-6">{sectionHeading}</h2>
+                <h3 className="text-2xl font-bold mb-6 text-foreground">{sectionHeading}</h3>
             )}
             <div className={cn('grid gap-6', columnClasses[columns ?? '3'])}>
                 {items?.map((item, index) => {
@@ -130,7 +130,7 @@ export const IconGridBlock: React.FC<Props> = ({
                                 <h3 className="font-semibold text-base leading-snug">{item.title}</h3>
                             )}
                             {item.description && (
-                                <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                                <p className="text-sm text-muted leading-relaxed">{item.description}</p>
                             )}
                         </div>
                     )
