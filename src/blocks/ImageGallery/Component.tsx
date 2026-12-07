@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import NextImage from 'next/image'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '@/utilities/ui'
@@ -225,13 +226,18 @@ export function ImageGalleryBlock({
 
   useEffect(() => {
     if (!isOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') prev()
       else if (e.key === 'ArrowRight') next()
       else if (e.key === 'Escape') close()
     }
     window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handler)
+    }
   }, [isOpen, prev, next, close])
 
   const collageRows = useMemo(
@@ -259,11 +265,12 @@ export function ImageGalleryBlock({
     tileClassName: string,
     sizes: string,
     tileStyle?: React.CSSProperties,
+    onClickOverride?: () => void,
   ) => (
     <button
       key={item.index}
       type="button"
-      onClick={() => setActiveIndex(item.index)}
+      onClick={onClickOverride ?? (() => setActiveIndex(item.index))}
       className={cn(
         'relative block w-full overflow-hidden rounded-xl cursor-zoom-in group p-0 border-0',
         showBorder && 'ring-1 ring-border',
@@ -277,6 +284,7 @@ export function ImageGalleryBlock({
         alt={item.image.alt ?? item.caption ?? ''}
         fill
         sizes={sizes}
+        draggable={false}
         className="!m-0 !p-0 object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
       />
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-300" />
@@ -415,125 +423,138 @@ export function ImageGalleryBlock({
       {/* ── Mode 4: Lateral Carousel ──────────────────────────────────── */}
       {layout === 'carousel' && (
         <LateralCarousel
-          gapClass={gapClass}
+          gap={gap}
+          onSlideClick={(idx) => setActiveIndex(idx)}
           slides={resolved.map((item) => ({
             index: item.index,
             caption: item.caption,
-            render: () =>
+            render: (handleClick) =>
               renderTile(
                 item,
-                ASPECT_CLASS[aspectRatio || '4/3'] ?? 'aspect-[4/3]',
+                cn(ASPECT_CLASS[aspectRatio || '4/3'] ?? 'aspect-[4/3]', 'cursor-grab active:cursor-grabbing'),
                 '(max-width: 640px) 82vw, (max-width: 1024px) 50vw, 38vw',
+                undefined,
+                handleClick,
               ),
           }))}
         />
       )}
 
-      {/* ── Fullscreen Lightbox ───────────────────────────────────────── */}
-      {isOpen && active && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm"
-          onClick={close}
-        >
+      {/* ── Fullscreen Lightbox (portaled to body above header z-index) ── */}
+      {isOpen &&
+        active &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="relative flex flex-col items-center max-w-[90vw] max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/92 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={active.caption ?? `Image ${(activeIndex ?? 0) + 1} of ${resolved.length}`}
+            onClick={close}
           >
-            {/* Counter */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 text-white/70 text-sm tabular-nums z-10 bg-black/40 px-3 py-1 rounded-full">
+            {/* Counter — top center of viewport */}
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white/80 text-sm tabular-nums z-20 bg-black/50 px-3.5 py-1 rounded-full">
               {(activeIndex ?? 0) + 1} / {resolved.length}
             </div>
 
-            {/* Close */}
+            {/* Close — top-right corner of the entire viewport */}
             <button
               type="button"
-              onClick={close}
-              className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/70 transition-colors"
+              onClick={(e) => {
+                e.stopPropagation()
+                close()
+              }}
+              className="absolute top-4 right-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Main image */}
-            <div className="relative w-[85vw] h-[80vh] sm:w-[80vw]">
-              <NextImage
-                src={active.image.url ?? ''}
-                alt={active.image.alt ?? active.caption ?? ''}
-                fill
-                sizes="85vw"
-                className="object-contain"
-                priority
-              />
+            <div
+              className="relative flex flex-col items-center max-w-[90vw] max-h-[85vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Main image */}
+              <div className="relative w-[85vw] h-[76vh] sm:w-[80vw]">
+                <NextImage
+                  src={active.image.url ?? ''}
+                  alt={active.image.alt ?? active.caption ?? ''}
+                  fill
+                  sizes="85vw"
+                  className="object-contain"
+                  priority
+                />
+              </div>
+
+              {/* Caption */}
+              {active.caption && (
+                <p className="mt-3 text-white/80 text-sm text-center max-w-lg px-4">
+                  {active.caption}
+                </p>
+              )}
             </div>
 
-            {/* Caption */}
-            {active.caption && (
-              <p className="mt-3 text-white/80 text-sm text-center max-w-lg px-4">
-                {active.caption}
-              </p>
-            )}
-          </div>
-
-          {/* Prev / Next */}
-          {resolved.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  prev()
-                }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 text-white hover:bg-black/70 transition-colors"
-                aria-label="Previous image"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  next()
-                }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 text-white hover:bg-black/70 transition-colors"
-                aria-label="Next image"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-            </>
-          )}
-
-          {/* Thumbnail strip */}
-          {resolved.length > 1 && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 max-w-[80vw] overflow-x-auto px-3 py-1.5">
-              {resolved.map((item) => (
+            {/* Prev / Next */}
+            {resolved.length > 1 && (
+              <>
                 <button
-                  key={item.index}
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
-                    setActiveIndex(item.index)
+                    prev()
                   }}
-                  className={cn(
-                    'relative flex-shrink-0 w-12 h-8 rounded overflow-hidden transition-all duration-200 border-0 p-0',
-                    item.index === activeIndex
-                      ? 'ring-2 ring-white opacity-100'
-                      : 'opacity-50 hover:opacity-80',
-                  )}
-                  aria-label={`Go to image ${item.index + 1}`}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-3 cursor-pointer rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors"
+                  aria-label="Previous image"
                 >
-                  <NextImage
-                    src={item.image.url ?? ''}
-                    alt=""
-                    fill
-                    sizes="48px"
-                    className="!m-0 !p-0 object-cover"
-                  />
+                  <ChevronLeft className="w-6 h-6" />
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    next()
+                  }}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-3 cursor-pointer rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
+            )}
+
+            {/* Thumbnail strip */}
+            {resolved.length > 1 && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 max-w-[80vw] overflow-x-auto px-3 py-1.5">
+                {resolved.map((item) => (
+                  <button
+                    key={item.index}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setActiveIndex(item.index)
+                    }}
+                    className={cn(
+                      'relative flex-shrink-0 w-12 h-8 cursor-pointer rounded overflow-hidden transition-all duration-200 border-0 p-0',
+                      item.index === activeIndex
+                        ? 'ring-2 ring-white opacity-100'
+                        : 'opacity-50 hover:opacity-80',
+                    )}
+                    aria-label={`Go to image ${item.index + 1}`}
+                  >
+                    <NextImage
+                      src={item.image.url ?? ''}
+                      alt=""
+                      fill
+                      sizes="48px"
+                      className="!m-0 !p-0 object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

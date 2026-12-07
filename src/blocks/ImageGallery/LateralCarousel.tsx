@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import useEmblaCarousel from 'embla-carousel-react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/utilities/ui'
 import { useLocale } from '@/providers/Locale'
@@ -8,40 +9,64 @@ import { useLocale } from '@/providers/Locale'
 export type CarouselSlide = {
   index: number
   caption?: string | null
-  render: () => React.ReactNode
+  render: (onClick: () => void) => React.ReactNode
 }
 
 interface LateralCarouselProps {
   slides: CarouselSlide[]
-  gapClass: string
+  gap?: 'none' | 'sm' | 'md' | 'lg' | null
+  onSlideClick: (index: number) => void
+}
+
+// Embla uses padding on slides + matching negative margin on the track so snap math stays exact
+const TRACK_MARGIN_CLASS: Record<string, string> = {
+  none: 'ml-0',
+  sm: '-ml-1.5',
+  md: '-ml-3',
+  lg: '-ml-5',
+}
+
+const SLIDE_PADDING_CLASS: Record<string, string> = {
+  none: 'pl-0',
+  sm: 'pl-1.5',
+  md: 'pl-3',
+  lg: 'pl-5',
 }
 
 /**
- * Accessible horizontal scroll-snap carousel for ImageGallery.
- * Built on native horizontal scrolling + CSS scroll snap (`overscroll-behavior-x: contain`)
- * with Previous/Next buttons, slide markers, and a polite live status region.
+ * Draggable & touch-swipeable horizontal carousel powered by Embla Carousel.
+ * Supports mouse drag on desktop, touch swipe on mobile, Prev/Next controls,
+ * snap indicator dots, and click-to-lightbox without triggering clicks during drags.
  */
-export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapClass }) => {
+export const LateralCarousel: React.FC<LateralCarouselProps> = ({
+  slides,
+  gap = 'md',
+  onSlideClick,
+}) => {
   const { locale } = useLocale()
   const isEs = locale === 'es'
 
-  const trackRef = useRef<HTMLDivElement>(null)
-  const slideRefs = useRef<(HTMLDivElement | null)[]>([])
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: 'start',
+    dragFree: true,
+    containScroll: 'trimSnaps',
+  })
+
   const prevBtnRef = useRef<HTMLButtonElement>(null)
   const nextBtnRef = useRef<HTMLButtonElement>(null)
+  const settledIndexRef = useRef(0)
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null)
+  const didDragRef = useRef(false)
 
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [selectedSnap, setSelectedSnap] = useState(0)
+  const [snapCount, setSnapCount] = useState(slides.length)
   const [canPrev, setCanPrev] = useState(false)
   const [canNext, setCanNext] = useState(slides.length > 1)
   const [statusMessage, setStatusMessage] = useState('')
 
-  const settledIndexRef = useRef(0)
-  const pendingTargetRef = useRef<number | null>(null)
-  const pendingFromScrollLeftRef = useRef<number | null>(null)
-  const rafRef = useRef<number | null>(null)
-  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
   const total = slides.length
+  const trackMargin = TRACK_MARGIN_CLASS[gap || 'md'] ?? '-ml-3'
+  const slidePadding = SLIDE_PADDING_CLASS[gap || 'md'] ?? 'pl-3'
 
   const labels = isEs
     ? {
@@ -51,8 +76,7 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapCla
         next: 'Siguiente diapositiva',
         chooseSlide: 'Elegir diapositiva',
         slideOf: (n: number, t: number) => `${n} de ${t}`,
-        goToSlide: (n: number) => `Ir a la diapositiva ${n}`,
-        announced: (n: number, t: number) => `Diapositiva ${n} de ${t}`,
+        goToSlide: (n: number) => `Ir a la posición ${n}`,
       }
     : {
         region: 'Image gallery carousel',
@@ -62,169 +86,81 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapCla
         chooseSlide: 'Choose a slide',
         slideOf: (n: number, t: number) => `${n} of ${t}`,
         goToSlide: (n: number) => `Go to slide ${n}`,
-        announced: (n: number, t: number) => `Slide ${n} of ${t}`,
       }
 
-  const getNearestIndex = useCallback((): number => {
-    const track = trackRef.current
-    if (!track || total === 0) return 0
+  const syncFromEmbla = useCallback(
+    (announce: boolean) => {
+      if (!emblaApi) return
+      const nextCanPrev = emblaApi.canScrollPrev()
+      const nextCanNext = emblaApi.canScrollNext()
+      const current = emblaApi.selectedScrollSnap()
+      const count = emblaApi.scrollSnapList().length
 
-    // If scrolled right to the end, snap active index to the last slide
-    const maxScroll = track.scrollWidth - track.clientWidth
-    if (maxScroll > 0 && track.scrollLeft >= maxScroll - 2) {
-      return total - 1
-    }
-
-    const trackRect = track.getBoundingClientRect()
-    let nearest = 0
-    let minDist = Infinity
-
-    for (let i = 0; i < total; i++) {
-      const el = slideRefs.current[i]
-      if (!el) continue
-      const rect = el.getBoundingClientRect()
-      const dist = Math.abs(rect.left - trackRect.left)
-      if (dist < minDist) {
-        minDist = dist
-        nearest = i
-      }
-    }
-
-    return nearest
-  }, [total])
-
-  const syncEdgeButtons = useCallback(() => {
-    const track = trackRef.current
-    if (!track) return
-    const maxScroll = Math.max(track.scrollWidth - track.clientWidth, 0)
-    const nextCanPrev = track.scrollLeft > 2
-    const nextCanNext = maxScroll > 2 && track.scrollLeft < maxScroll - 2
-
-    // Redirect focus if the currently focused button is about to become disabled
-    if (!nextCanPrev && document.activeElement === prevBtnRef.current && nextCanNext) {
-      nextBtnRef.current?.focus()
-    } else if (!nextCanNext && document.activeElement === nextBtnRef.current && nextCanPrev) {
-      prevBtnRef.current?.focus()
-    }
-
-    setCanPrev(nextCanPrev)
-    setCanNext(nextCanNext)
-  }, [])
-
-  const scrollToSlide = useCallback(
-    (targetIndex: number) => {
-      const track = trackRef.current
-      const clamped = Math.max(0, Math.min(targetIndex, total - 1))
-      const slideEl = slideRefs.current[clamped]
-      if (!track || !slideEl) return
-
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-      const trackRect = track.getBoundingClientRect()
-      const slideRect = slideEl.getBoundingClientRect()
-      const delta = slideRect.left - trackRect.left
-
-      pendingTargetRef.current = clamped
-      pendingFromScrollLeftRef.current = track.scrollLeft
-      setActiveIndex(clamped)
-
-      if (Math.abs(delta) < 1) {
-        pendingTargetRef.current = null
-        pendingFromScrollLeftRef.current = null
-        syncEdgeButtons()
-        return
+      // Redirect focus if the currently focused button is about to become disabled
+      if (!nextCanPrev && document.activeElement === prevBtnRef.current && nextCanNext) {
+        nextBtnRef.current?.focus()
+      } else if (!nextCanNext && document.activeElement === nextBtnRef.current && nextCanPrev) {
+        prevBtnRef.current?.focus()
       }
 
-      track.scrollBy({
-        left: delta,
-        behavior: prefersReduced ? 'auto' : 'smooth',
-      })
+      setCanPrev(nextCanPrev)
+      setCanNext(nextCanNext)
+      setSelectedSnap(current)
+      setSnapCount(count)
+
+      if (announce && current !== settledIndexRef.current) {
+        settledIndexRef.current = current
+        setStatusMessage(
+          isEs
+            ? `Diapositiva ${current + 1} de ${count}`
+            : `Slide ${current + 1} of ${count}`,
+        )
+      }
     },
-    [total, syncEdgeButtons],
-  )
-
-  const handleStep = useCallback(
-    (direction: -1 | 1) => {
-      const base = pendingTargetRef.current ?? getNearestIndex()
-      scrollToSlide(base + direction)
-    },
-    [getNearestIndex, scrollToSlide],
+    [emblaApi, isEs],
   )
 
   useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
+    if (!emblaApi) return
 
-    // Initial edge button sync (keep status region silent on initial load)
-    syncEdgeButtons()
+    syncFromEmbla(false)
+    const onSelect = () => syncFromEmbla(true)
+    const onReInit = () => syncFromEmbla(false)
 
-    const handleSettled = () => {
-      // Ignore stale settle at the exact position a scripted scroll just departed from
-      if (
-        pendingTargetRef.current !== null &&
-        pendingFromScrollLeftRef.current !== null &&
-        Math.abs(track.scrollLeft - pendingFromScrollLeftRef.current) < 1
-      ) {
-        return
-      }
-
-      const settled = pendingTargetRef.current ?? getNearestIndex()
-      pendingTargetRef.current = null
-      pendingFromScrollLeftRef.current = null
-
-      setActiveIndex(settled)
-      syncEdgeButtons()
-
-      if (settled !== settledIndexRef.current) {
-        settledIndexRef.current = settled
-        setStatusMessage(
-          isEs
-            ? `Diapositiva ${settled + 1} de ${total}`
-            : `Slide ${settled + 1} of ${total}`,
-        )
-      }
-    }
-
-    const supportsScrollEnd = 'onscrollend' in window
-
-    const handleScroll = () => {
-      if (!supportsScrollEnd) {
-        if (settleTimerRef.current) clearTimeout(settleTimerRef.current)
-        settleTimerRef.current = setTimeout(handleSettled, 140)
-      }
-
-      // Skip live marker updates during scripted smooth scroll to avoid stutter
-      if (pendingTargetRef.current !== null) return
-
-      if (rafRef.current !== null) return
-      rafRef.current = requestAnimationFrame(() => {
-        rafRef.current = null
-        const nearest = getNearestIndex()
-        setActiveIndex((prev) => (prev === nearest ? prev : nearest))
-        syncEdgeButtons()
-      })
-    }
-
-    const handleResize = () => syncEdgeButtons()
-
-    track.addEventListener('scroll', handleScroll, { passive: true })
-    if (supportsScrollEnd) {
-      track.addEventListener('scrollend', handleSettled)
-    }
-    window.addEventListener('resize', handleResize)
+    emblaApi.on('select', onSelect)
+    emblaApi.on('reInit', onReInit)
 
     return () => {
-      track.removeEventListener('scroll', handleScroll)
-      if (supportsScrollEnd) {
-        track.removeEventListener('scrollend', handleSettled)
-      }
-      window.removeEventListener('resize', handleResize)
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-      if (settleTimerRef.current) clearTimeout(settleTimerRef.current)
+      emblaApi.off('select', onSelect)
+      emblaApi.off('reInit', onReInit)
     }
-  }, [getNearestIndex, syncEdgeButtons, total, isEs])
+  }, [emblaApi, syncFromEmbla])
+
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    pointerStartRef.current = { x: e.clientX, y: e.clientY }
+    didDragRef.current = false
+  }, [])
+
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
+    if (!pointerStartRef.current) return
+    const dx = Math.abs(e.clientX - pointerStartRef.current.x)
+    const dy = Math.abs(e.clientY - pointerStartRef.current.y)
+    if (dx > 6 || dy > 6) {
+      didDragRef.current = true
+    }
+  }, [])
+
+  const handleTileClick = useCallback(
+    (index: number) => {
+      // Ignore click if the user just finished dragging the carousel
+      if (didDragRef.current) {
+        didDragRef.current = false
+        return
+      }
+      onSlideClick(index)
+    },
+    [onSlideClick],
+  )
 
   return (
     <section
@@ -233,12 +169,12 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapCla
       aria-label={labels.region}
     >
       {/* Previous / Next controls — before track in DOM order */}
-      {total > 1 && (
+      {total > 1 && (canPrev || canNext) && (
         <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 items-center justify-between px-1 sm:px-2">
           <button
             ref={prevBtnRef}
             type="button"
-            onClick={() => handleStep(-1)}
+            onClick={() => emblaApi?.scrollPrev()}
             disabled={!canPrev}
             aria-label={labels.previous}
             className={cn(
@@ -255,7 +191,7 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapCla
           <button
             ref={nextBtnRef}
             type="button"
-            onClick={() => handleStep(1)}
+            onClick={() => emblaApi?.scrollNext()}
             disabled={!canNext}
             aria-label={labels.next}
             className={cn(
@@ -271,33 +207,31 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapCla
         </div>
       )}
 
-      {/* Horizontally scrollable snap track */}
+      {/* Embla viewport — draggable with mouse on desktop & swipeable on mobile */}
       <div
-        ref={trackRef}
-        tabIndex={0}
+        ref={emblaRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        className="overflow-hidden py-2 cursor-grab active:cursor-grabbing select-none"
         role="group"
         aria-label={labels.slidesGroup}
-        className={cn(
-          'flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain touch-manipulation motion-safe:scroll-smooth',
-          'py-2 scrollbar-hide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:rounded-xl',
-          gapClass,
-        )}
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {slides.map((slide, i) => (
-          <div
-            key={slide.index}
-            ref={(el) => {
-              slideRefs.current[i] = el
-            }}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={labels.slideOf(i + 1, total)}
-            className="w-[82%] shrink-0 snap-start sm:w-[62%] md:w-[46%] lg:w-[38%]"
-          >
-            {slide.render()}
-          </div>
-        ))}
+        <div className={cn('flex', trackMargin)}>
+          {slides.map((slide, i) => (
+            <div
+              key={slide.index}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={labels.slideOf(i + 1, total)}
+              className={cn(
+                'min-w-0 shrink-0 grow-0 basis-[82%] sm:basis-[62%] md:basis-[46%] lg:basis-[38%]',
+                slidePadding,
+              )}
+            >
+              {slide.render(() => handleTileClick(slide.index))}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Visually hidden live status region */}
@@ -305,19 +239,19 @@ export const LateralCarousel: React.FC<LateralCarouselProps> = ({ slides, gapCla
         {statusMessage}
       </p>
 
-      {/* Slide markers (>= 24x24px target size, width + contrast active state) */}
-      {total > 1 && (
+      {/* Snap markers (>= 24x24px target size, width + contrast active state) */}
+      {snapCount > 1 && (
         <nav
           aria-label={labels.chooseSlide}
           className="mt-4 flex flex-wrap items-center justify-center gap-1"
         >
-          {slides.map((slide, i) => {
-            const isActive = i === activeIndex
+          {Array.from({ length: snapCount }, (_, i) => {
+            const isActive = i === selectedSnap
             return (
               <button
-                key={slide.index}
+                key={i}
                 type="button"
-                onClick={() => scrollToSlide(i)}
+                onClick={() => emblaApi?.scrollTo(i)}
                 aria-label={labels.goToSlide(i + 1)}
                 aria-current={isActive ? 'true' : undefined}
                 className="flex min-h-[24px] min-w-[24px] cursor-pointer items-center justify-center rounded-full p-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
