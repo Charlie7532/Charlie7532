@@ -14,15 +14,17 @@ import { DynamicColors } from '@/components/DynamicColors'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { getCachedSiteSettings } from '@/utilities/getSiteSettings'
+import { getLocale } from '@/utilities/getLocale'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { isEnabled } = await draftMode()
-
-  // Get site settings for favicon and theme
-  const siteSettings = await getCachedSiteSettings(1)()
+  const [{ isEnabled }, locale, siteSettings] = await Promise.all([
+    draftMode(),
+    getLocale(),
+    getCachedSiteSettings(1)(),
+  ])
   const customFavicon = siteSettings?.branding?.favicon?.url
 
   // Extract theme settings
@@ -31,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const defaultTheme = themeSettings?.defaultTheme || 'system'
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
+    <html className={cn(GeistSans.variable, GeistMono.variable)} lang={locale} suppressHydrationWarning>
       <head>
         {/* Dynamic color styles from site settings */}
         <DynamicColors siteSettings={siteSettings} />
@@ -51,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers
           themeMode={themeMode as 'light-only' | 'dark-only' | 'both'}
           defaultTheme={defaultTheme as 'light' | 'dark' | 'system'}
+          initialLocale={locale}
         >
           {/* <AdminBar
             adminBarProps={{

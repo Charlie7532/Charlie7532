@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { EnhancedConfigurableLogoClient } from '@/components/ConfigurableLogo/EnhancedConfigurableLogo.client'
 import { HeaderNav } from '../Nav'
 import { HamburgerButton } from '../HamburgerButton'
+import { LanguageSelector } from '@/components/ui/LanguageSelector'
+import { IconThemeSwitch } from '@/components/ui/IconThemeSwitch'
 
 import type { Header } from '@/payload-types'
 import type { SiteSettings } from '@/utilities/getSiteSettings'
@@ -37,6 +39,12 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
             {/* Desktop Navigation */}
             <div className="hidden md:flex flex-1">
                 <HeaderNav data={data} />
+            </div>
+
+            {/* Desktop Actions */}
+            <div className="hidden md:flex items-center gap-2.5 ml-4">
+                <LanguageSelector variant="default" />
+                <IconThemeSwitch />
             </div>
 
             {/* Mobile Hamburger Button - Always on the right */}

@@ -6,6 +6,8 @@ import { EnhancedConfigurableLogoClient } from '@/components/ConfigurableLogo/En
 import { HeaderNav } from '../Nav'
 import { HamburgerButton } from '../HamburgerButton'
 import { useTheme } from '@/providers/Theme'
+import { useLocale } from '@/providers/Locale'
+import { LanguageSelector } from '@/components/ui/LanguageSelector'
 
 import type { Header } from '@/payload-types'
 import type { SiteSettings } from '@/utilities/getSiteSettings'
@@ -24,6 +26,7 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({
     toggleMobileMenu
 }) => {
     const { resolvedTheme, setTheme } = useTheme()
+    const { locale } = useLocale()
     const [mounted, setMounted] = React.useState(false)
     React.useEffect(() => { setMounted(true) }, [])
     const isDark = mounted ? resolvedTheme === 'dark' : false
@@ -74,11 +77,16 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({
 
                 {/* Right Side Actions */}
                 <div className="flex items-center gap-2 ml-auto">
-                    {/* Theme Toggle - Desktop Only */}
-                    <div className="hidden md:block">
+                    {/* Language Selector & Theme Toggle - Desktop Only */}
+                    <div className="hidden md:flex items-center gap-2.5">
+                        <LanguageSelector variant="modern" />
                         <button
                             onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                            aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+                            aria-label={
+                                locale === 'es'
+                                    ? `Cambiar a modo ${isDark ? 'claro' : 'oscuro'}`
+                                    : `Switch to ${isDark ? 'light' : 'dark'} mode`
+                            }
                             data-theme-switch
                             className="flex items-center justify-center w-6 h-6 transition-opacity duration-300 hover:opacity-60 text-current"
                         >

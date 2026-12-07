@@ -6,7 +6,9 @@ import { EnhancedConfigurableLogoClient } from '@/components/ConfigurableLogo/En
 import { HeaderNav } from '../Nav'
 import { HamburgerButton } from '../HamburgerButton'
 import { useTheme } from '@/providers/Theme'
+import { useLocale } from '@/providers/Locale'
 import { NeuButton } from '@/components/ui/neu'
+import { LanguageSelector } from '@/components/ui/LanguageSelector'
 
 import type { Header } from '@/payload-types'
 import type { SiteSettings } from '@/utilities/getSiteSettings'
@@ -31,6 +33,7 @@ export const NeumorphicHeader: React.FC<NeumorphicHeaderProps> = ({
     toggleMobileMenu,
 }) => {
     const { resolvedTheme, setTheme } = useTheme()
+    const { locale } = useLocale()
     const [mounted, setMounted] = React.useState(false)
     React.useEffect(() => {
         setMounted(true)
@@ -70,12 +73,17 @@ export const NeumorphicHeader: React.FC<NeumorphicHeaderProps> = ({
 
                 {/* Right Side Actions */}
                 <div className="ml-auto flex items-center gap-3">
-                    {/* Theme toggle — neumorphic dial with press feedback */}
-                    <div className="hidden md:block">
+                    {/* Language selector + Theme toggle — desktop */}
+                    <div className="hidden items-center gap-2.5 md:flex">
+                        <LanguageSelector variant="neu" />
                         <NeuButton
                             size="icon"
                             onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                            aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+                            aria-label={
+                                locale === 'es'
+                                    ? `Cambiar a modo ${isDark ? 'claro' : 'oscuro'}`
+                                    : `Switch to ${isDark ? 'light' : 'dark'} mode`
+                            }
                             data-theme-switch
                         >
                             {isDark ? (

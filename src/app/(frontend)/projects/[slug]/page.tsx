@@ -7,6 +7,8 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 
 import { generateMeta } from '@/utilities/generateMeta'
+import { getLocale } from '@/utilities/getLocale'
+import type { AppLocale } from '@/providers/Locale/shared'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ProjectHero } from '@/heros/ProjectHero'
 import { ProjectArticle } from '@/components/ProjectArticle'
@@ -30,10 +32,13 @@ type Args = {
 }
 
 export default async function ProjectPage({ params: paramsPromise }: Args) {
-    const { isEnabled: draft } = await draftMode()
-    const { slug = '' } = await paramsPromise
+    const [{ isEnabled: draft }, locale, { slug = '' }] = await Promise.all([
+        draftMode(),
+        getLocale(),
+        paramsPromise,
+    ])
     const url = '/projects/' + slug
-    const project = await queryProjectBySlug({ slug })
+    const project = await queryProjectBySlug({ slug, locale })
 
     if (!project) return <PayloadRedirects url={url} />
 
@@ -42,19 +47,19 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
             <PageClient />
             <PayloadRedirects disableNotFound url={url} />
             {draft && <LivePreviewListener />}
-            <ProjectHero project={project} />
+            <ProjectHero project={project} locale={locale} />
             <ProjectArticle project={project} />
         </article>
     )
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
-    const { slug = '' } = await paramsPromise
-    const project = await queryProjectBySlug({ slug })
+    const [locale, { slug = '' }] = await Promise.all([getLocale(), paramsPromise])
+    const project = await queryProjectBySlug({ slug, locale })
     return generateMeta({ doc: project })
 }
 
-const queryProjectBySlug = cache(async ({ slug }: { slug: string }) => {
+const queryProjectBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
     const { isEnabled: draft } = await draftMode()
     const payload = await getPayload({ config: configPromise })
 
@@ -62,6 +67,8 @@ const queryProjectBySlug = cache(async ({ slug }: { slug: string }) => {
         collection: 'projects',
         draft,
         limit: 1,
+        locale,
+        fallbackLocale: 'en',
         overrideAccess: draft,
         pagination: false,
         depth: 3,

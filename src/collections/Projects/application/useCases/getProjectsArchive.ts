@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import type { AppLocale } from '@/providers/Locale/shared'
 
 import {
     type ProjectArchiveItem,
@@ -21,12 +22,14 @@ import { orderProjectsForArchive } from '../../domain/rules/projectOrderRules'
  * Server-only — imports the Payload config.
  */
 
-export async function getProjectsArchive(): Promise<ProjectArchiveItem[]> {
+export async function getProjectsArchive(locale: AppLocale = 'en'): Promise<ProjectArchiveItem[]> {
     try {
         const payload = await getPayload({ config: configPromise })
         const result = await payload.find({
             collection: 'projects',
             depth: 1,
+            locale,
+            fallbackLocale: 'en',
             pagination: false,
             overrideAccess: false,
             where: { _status: { equals: 'published' } },

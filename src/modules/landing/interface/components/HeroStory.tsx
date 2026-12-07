@@ -11,7 +11,8 @@ import {
     useScroll,
     useTransform,
 } from 'framer-motion'
-import { heroContent, heroStoryStages, statsContent } from '@/modules/landing/domain/content'
+import { getLandingContent, type StoryStage } from '@/modules/landing/domain/content'
+import { useLocale } from '@/providers/Locale'
 
 const ROTATE_MS = 3200
 
@@ -19,8 +20,7 @@ const ROTATE_MS = 3200
 /*  Rotating headline                                                  */
 /* ------------------------------------------------------------------ */
 
-const RotatingPhrase: React.FC = () => {
-    const { phrases } = heroContent.headline
+const RotatingPhrase: React.FC<{ phrases: string[] }> = ({ phrases }) => {
     const [index, setIndex] = useState(0)
     const reduce = useReducedMotion()
 
@@ -34,7 +34,7 @@ const RotatingPhrase: React.FC = () => {
         <span className="relative block h-[2.6em] overflow-hidden sm:h-[1.3em]">
             <AnimatePresence mode="wait">
                 <motion.span
-                    key={index}
+                    key={`${index}-${phrases[index]}`}
                     className="absolute inset-0 font-semibold text-accent dark:brightness-[1.9] dark:saturate-[0.85]"
                     initial={{ y: '100%', opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -90,10 +90,7 @@ const CountUp: React.FC<{ value: number; suffix: string; run: boolean }> = ({
 /*  Story stage terminal panel                                         */
 /* ------------------------------------------------------------------ */
 
-const StagePanel: React.FC<{ stageIndex: number }> = ({ stageIndex }) => {
-    const stage = heroStoryStages[stageIndex]
-    if (!stage) return null
-
+const StagePanel: React.FC<{ stage: StoryStage }> = ({ stage }) => {
     return (
         <div className="neu-inset rounded-2xl p-5 font-mono text-xs leading-relaxed md:text-sm">
             {stage.panelLines.map((line, i) => (
@@ -119,6 +116,9 @@ const StagePanel: React.FC<{ stageIndex: number }> = ({ stageIndex }) => {
 /* ------------------------------------------------------------------ */
 
 export const HeroStory: React.FC = () => {
+    const { locale } = useLocale()
+    const { hero: heroContent, storyStages: heroStoryStages, stats: statsContent } =
+        getLandingContent(locale)
     const reduce = useReducedMotion()
     const trackRef = useRef<HTMLDivElement>(null)
     const [stageIndex, setStageIndex] = useState(-1) // -1 = intro
@@ -182,13 +182,14 @@ export const HeroStory: React.FC = () => {
                                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
                                                 <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
                                             </span>
-                                            Available for ambitious builds
+                                            {heroContent.availability}
                                         </span>
 
                                         <h1 className="mt-6 text-4xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
                                             {heroContent.greeting}.
                                             <span className="mt-3 block text-3xl font-semibold sm:text-4xl md:text-5xl">
-                                                {heroContent.headline.prefix} <RotatingPhrase />
+                                                {heroContent.headline.prefix}{' '}
+                                                <RotatingPhrase phrases={heroContent.headline.phrases} />
                                             </span>
                                         </h1>
 
@@ -216,7 +217,7 @@ export const HeroStory: React.FC = () => {
                                                 <span className="neu-dial flex h-8 w-8 animate-bounce items-center justify-center">
                                                     ↓
                                                 </span>
-                                                Scroll — from idea to production
+                                                {heroContent.scrollHint}
                                             </p>
                                         )}
                                     </motion.div>
@@ -241,7 +242,7 @@ export const HeroStory: React.FC = () => {
                                                     {s.description}
                                                 </p>
                                                 <div className="mt-8 max-w-md">
-                                                    <StagePanel stageIndex={stageIndex} />
+                                                    <StagePanel stage={s} />
                                                 </div>
                                             </motion.div>
                                         )

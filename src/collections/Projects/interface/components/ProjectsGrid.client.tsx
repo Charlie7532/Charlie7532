@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Media } from '@/components/Media'
 import { NeuDivider } from '@/components/ui/neu'
 import { Reveal } from '@/components/ui/reveal'
+import { useLocale } from '@/providers/Locale'
 import { GRID_OFFSET, type ProjectArchiveItem } from '../../domain/models/archive'
 
 type Props = {
@@ -89,7 +90,10 @@ const ProjectTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
 }
 
 export const ProjectsGrid: React.FC<Props> = ({ items }) => {
+    const { locale } = useLocale()
     if (!items.length) return null
+
+    const total = items.length + GRID_OFFSET
 
     return (
         <div>
@@ -102,7 +106,9 @@ export const ProjectsGrid: React.FC<Props> = ({ items }) => {
             <Reveal className="mt-20 flex flex-col items-center gap-4">
                 <NeuDivider className="w-24" />
                 <p className="font-mono text-[11px] uppercase tracking-widest text-muted">
-                    End of the archive · {items.length + GRID_OFFSET} projects
+                    {locale === 'es'
+                        ? `Fin del archivo · ${total} proyectos`
+                        : `End of the archive · ${total} projects`}
                 </p>
             </Reveal>
         </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react'
 import { motion, useAnimationControls } from 'framer-motion'
 import { cn } from '@/utilities/ui'
 import { toKebabCase } from '@/utilities/toKebabCase'
+import { useLocale } from '@/providers/Locale'
 
 export type TocPosition = 'left' | 'right' | 'none'
 
@@ -28,6 +29,8 @@ const LED_COLOR = 'oklch(70% 0.15 238.89)'
 const LED_GLOW = 'oklch(70% 0.15 238.89 / 0.55)'
 
 export default function TableOfContents({ className, position = 'right' }: TableOfContentsProps) {
+    const { locale } = useLocale()
+    const isEs = locale === 'es'
     const [headings, setHeadings] = useState<HeadingItem[]>([])
     const [activeId, setActiveId] = useState<string>('')
     const [readProgress, setReadProgress] = useState<number>(0) // 0..1 through the article
@@ -111,7 +114,7 @@ export default function TableOfContents({ className, position = 'right' }: Table
             clearTimeout(timer2)
             window.removeEventListener('load', onLoad)
         }
-    }, [])
+    }, [locale])
 
     // Handle scroll to update active heading + reading progress
     const handleScroll = useCallback(() => {
@@ -196,13 +199,16 @@ export default function TableOfContents({ className, position = 'right' }: Table
                 position === 'left' ? 'lg:order-1' : 'lg:order-2',
                 className
             )}
-            aria-label="Table of contents"
+            aria-label={isEs ? 'Tabla de contenidos' : 'Table of contents'}
         >
             <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Contents
+                    {isEs ? 'Contenido' : 'Contents'}
                 </h3>
-                <div className="relative h-8 w-8" title={`${Math.round(readProgress * 100)}% read`}>
+                <div
+                    className="relative h-8 w-8"
+                    title={`${Math.round(readProgress * 100)}% ${isEs ? 'leído' : 'read'}`}
+                >
                     {/* LED progress dots — light up clockwise as you read (ref: knob w/ lit dots) */}
                     {Array.from({ length: PROGRESS_DOTS }, (_, i) => {
                         const lit = readProgress >= (i + 1) / PROGRESS_DOTS - 0.001
@@ -272,7 +278,7 @@ export default function TableOfContents({ className, position = 'right' }: Table
                 </ul>
             ) : (
                 <div className="text-sm text-muted-foreground">
-                    No headings found
+                    {isEs ? 'No se encontraron encabezados' : 'No headings found'}
                 </div>
             )}
         </nav>

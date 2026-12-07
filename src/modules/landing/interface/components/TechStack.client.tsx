@@ -2,8 +2,9 @@
 
 import React from 'react'
 import { useTheme } from '@/providers/Theme'
+import { useLocale } from '@/providers/Locale'
 import { Media } from '@/components/Media'
-import { techStackContent } from '@/modules/landing/domain/content'
+import { getLandingContent } from '@/modules/landing/domain/content'
 import { Reveal, SectionHeading } from './primitives'
 import type { TechCategoryGroup } from '@/modules/landing/application/getLandingData'
 
@@ -12,6 +13,8 @@ type Props = {
 }
 
 export const TechStackClient: React.FC<Props> = ({ groups }) => {
+    const { locale } = useLocale()
+    const { techStack: techStackContent } = getLandingContent(locale)
     const { resolvedTheme } = useTheme()
     const [mounted, setMounted] = React.useState(false)
     React.useEffect(() => setMounted(true), [])
@@ -23,7 +26,7 @@ export const TechStackClient: React.FC<Props> = ({ groups }) => {
         <section id="capabilities" className="py-20 md:py-28">
             <div className="container">
                 <SectionHeading
-                    eyebrow="Toolbox"
+                    eyebrow={techStackContent.eyebrow}
                     title={techStackContent.title}
                     subtitle={techStackContent.subtitle}
                 />

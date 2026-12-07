@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Project } from '@/payload-types'
 import { Media } from '@/components/Media'
+import { getLandingContent } from '@/modules/landing/domain/content'
+import { useLocale } from '@/providers/Locale'
 import { Reveal, SectionHeading } from './primitives'
 
 export type FeaturedProjectItem = Pick<
@@ -17,20 +19,26 @@ type Props = {
 }
 
 /** No completedAt ⇒ still in development */
-const StatusPill: React.FC<{ completedAt?: string | null }> = ({ completedAt }) => {
+const StatusPill: React.FC<{
+    completedAt?: string | null
+    liveLabel: string
+    inDevLabel: string
+}> = ({ completedAt, liveLabel, inDevLabel }) => {
     const live = Boolean(completedAt)
     return (
         <span className="neu-chip absolute top-3 right-3 z-10 inline-flex items-center gap-2 px-3 py-1 text-[11px] font-medium text-muted">
             <span className={`h-1.5 w-1.5 rounded-full ${live ? 'bg-success' : 'bg-warning'}`} />
-            {live ? 'Live' : 'In development'}
+            {live ? liveLabel : inDevLabel}
         </span>
     )
 }
 
-const ProjectTile: React.FC<{ project: FeaturedProjectItem; index: number }> = ({
-    project,
-    index,
-}) => {
+const ProjectTile: React.FC<{
+    project: FeaturedProjectItem
+    index: number
+    liveLabel: string
+    inDevLabel: string
+}> = ({ project, index, liveLabel, inDevLabel }) => {
     const reduce = useReducedMotion()
     const image =
         project.meta?.image && typeof project.meta.image !== 'number'
@@ -53,7 +61,11 @@ const ProjectTile: React.FC<{ project: FeaturedProjectItem; index: number }> = (
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     <div className="neu-inset relative aspect-[16/10] overflow-hidden rounded-2xl">
-                        <StatusPill completedAt={project.completedAt} />
+                        <StatusPill
+                            completedAt={project.completedAt}
+                            liveLabel={liveLabel}
+                            inDevLabel={inDevLabel}
+                        />
                         {image ? (
                             <Media
                                 resource={image}
@@ -97,19 +109,28 @@ const ProjectTile: React.FC<{ project: FeaturedProjectItem; index: number }> = (
 }
 
 export const FeaturedProjectsClient: React.FC<Props> = ({ projects }) => {
+    const { locale } = useLocale()
+    const { featuredProjects } = getLandingContent(locale)
+
     if (!projects.length) return null
 
     return (
         <section id="recent-work" className="py-20 md:py-28">
             <div className="container">
                 <SectionHeading
-                    eyebrow="Work"
-                    title="Recent Work"
-                    subtitle="Agentic systems and platforms that ship — not just prototype."
+                    eyebrow={featuredProjects.eyebrow}
+                    title={featuredProjects.title}
+                    subtitle={featuredProjects.subtitle}
                 />
                 <ul className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
                     {projects.map((project, i) => (
-                        <ProjectTile key={project.id} project={project} index={i} />
+                        <ProjectTile
+                            key={project.id}
+                            project={project}
+                            index={i}
+                            liveLabel={featuredProjects.statusLive}
+                            inDevLabel={featuredProjects.statusInDev}
+                        />
                     ))}
                 </ul>
                 <Reveal className="mt-12 text-center">
@@ -117,7 +138,7 @@ export const FeaturedProjectsClient: React.FC<Props> = ({ projects }) => {
                         href="/projects"
                         className="neu-button inline-block rounded-full px-7 py-3 text-sm font-semibold text-foreground"
                     >
-                        All projects →
+                        {featuredProjects.allProjectsLabel}
                     </Link>
                 </Reveal>
             </div>
