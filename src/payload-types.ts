@@ -16645,6 +16645,7 @@ export interface ImageGalleryBlock {
   images: (number | Media)[];
   layout?: ('grid' | 'masonry' | 'collage' | 'carousel') | null;
   columns?: ('2' | '3' | '4' | '5') | null;
+  masonryOrientation?: ('vertical' | 'horizontal') | null;
   aspectRatio?: ('4/3' | '16/9' | '1/1' | '3/2' | '3/4') | null;
   paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
   paddingBottom?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;

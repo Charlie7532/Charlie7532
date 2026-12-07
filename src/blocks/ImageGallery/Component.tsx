@@ -26,6 +26,7 @@ type Props = {
   images?: (number | Media | LegacyGalleryImage)[] | null
   layout?: 'grid' | 'masonry' | 'collage' | 'carousel' | null
   columns?: '2' | '3' | '4' | '5' | null
+  masonryOrientation?: 'vertical' | 'horizontal' | null
   aspectRatio?: '4/3' | '16/9' | '1/1' | '3/2' | '3/4' | null
   gap?: 'none' | 'sm' | 'md' | 'lg' | null
   paddingTop?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | null
@@ -168,12 +169,49 @@ function distributeMasonryColumns(items: ResolvedItem[], colCount: number): Reso
   return cols
 }
 
+// ─── Horizontal Brick (Justified Rows) ────────────────────────────────────────
+// Groups images into horizontal rows where every image in a row shares the same
+// height and takes width proportional to its natural aspect ratio, creating a
+// staggered horizontal brick pattern with zero awkward cropping.
+
+function buildHorizontalBrickRows(items: ResolvedItem[], targetPerRow: number): ResolvedItem[][] {
+  if (items.length === 0) return []
+  const targetRatio = Math.max(targetPerRow, 2) * 1.25
+  const rows: ResolvedItem[][] = []
+  let current: ResolvedItem[] = []
+  let currentRatio = 0
+
+  for (const item of items) {
+    const safeRatio = Math.min(Math.max(item.ratio, 0.5), 2.5)
+    current.push(item)
+    currentRatio += safeRatio
+
+    if (currentRatio >= targetRatio) {
+      rows.push(current)
+      current = []
+      currentRatio = 0
+    }
+  }
+
+  if (current.length > 0) {
+    // Avoid a tiny 1-item orphan last row when the previous row can share an item
+    if (current.length === 1 && rows.length > 0 && rows[rows.length - 1]!.length >= 3) {
+      const prev = rows[rows.length - 1]!
+      current.unshift(prev.pop()!)
+    }
+    rows.push(current)
+  }
+
+  return rows
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function ImageGalleryBlock({
   images,
   layout = 'grid',
   columns = '3',
+  masonryOrientation = 'vertical',
   aspectRatio = '4/3',
   gap = 'md',
   paddingTop = 'md',
@@ -246,9 +284,16 @@ export function ImageGalleryBlock({
   )
 
   const colCount = Math.min(Math.max(Number(columns || '3'), 2), 5)
+  const isHorizontalMasonry = layout === 'masonry' && masonryOrientation === 'horizontal'
+
   const masonryCols = useMemo(
-    () => (layout === 'masonry' ? distributeMasonryColumns(resolved, colCount) : []),
-    [layout, resolved, colCount],
+    () => (layout === 'masonry' && !isHorizontalMasonry ? distributeMasonryColumns(resolved, colCount) : []),
+    [layout, isHorizontalMasonry, resolved, colCount],
+  )
+
+  const horizontalBrickRows = useMemo(
+    () => (isHorizontalMasonry ? buildHorizontalBrickRows(resolved, colCount) : []),
+    [isHorizontalMasonry, resolved, colCount],
   )
 
   if (resolved.length === 0) return null
@@ -312,8 +357,8 @@ export function ImageGalleryBlock({
         </div>
       )}
 
-      {/* ── Mode 2: Brick / Masonry ───────────────────────────────────── */}
-      {layout === 'masonry' && (
+      {/* ── Mode 2: Brick / Masonry (Vertical Columns or Horizontal Rows) ── */}
+      {layout === 'masonry' && !isHorizontalMasonry && (
         <div
           className={cn('grid w-full items-start', gapClass)}
           style={{
@@ -332,6 +377,31 @@ export function ImageGalleryBlock({
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {isHorizontalMasonry && (
+        <div className={cn('flex flex-col w-full', gapClass)}>
+          {horizontalBrickRows.map((row, rowIdx) => {
+            const totalRatio = row.reduce((sum, it) => sum + Math.max(it.ratio, 0.5), 0)
+            return (
+              <div key={rowIdx} className={cn('flex w-full', gapClass)}>
+                {row.map((item) => {
+                  const safeRatio = Math.max(item.ratio, 0.5)
+                  return renderTile(
+                    item,
+                    'min-w-0',
+                    `${Math.round((safeRatio / totalRatio) * 100)}vw`,
+                    {
+                      flex: `${safeRatio} 1 0%`,
+                      aspectRatio: `${item.image.width ?? 4} / ${item.image.height ?? 3}`,
+                      maxHeight: row.length === 1 ? '480px' : undefined,
+                    },
+                  )
+                })}
+              </div>
+            )
+          })}
         </div>
       )}
 

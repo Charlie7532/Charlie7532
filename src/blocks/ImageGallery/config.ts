@@ -81,6 +81,20 @@ export const ImageGalleryBlock: Block = {
                   },
                 },
                 {
+                  name: 'masonryOrientation',
+                  type: 'select',
+                  label: 'Brick Orientation',
+                  defaultValue: 'vertical',
+                  options: [
+                    { label: 'Vertical (Columns)', value: 'vertical' },
+                    { label: 'Horizontal (Rows)', value: 'horizontal' },
+                  ],
+                  admin: {
+                    width: '50%',
+                    condition: (_, siblingData) => siblingData?.layout === 'masonry',
+                  },
+                },
+                {
                   name: 'aspectRatio',
                   type: 'select',
                   label: 'Tile Aspect Ratio',
