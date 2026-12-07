@@ -1,5 +1,6 @@
 import { PreviewSearchParams } from '@/app/(frontend)/next/preview/route'
-import { PayloadRequest, CollectionSlug } from 'payload'
+import { isValidLocale } from '@/providers/Locale/shared'
+import { PayloadRequest, CollectionSlug, Locale } from 'payload'
 
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
   posts: '/posts',
@@ -10,22 +11,30 @@ const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
 type Props = {
   collection: keyof typeof collectionPrefixMap
   slug: string
+  locale?: string | Locale | null
   req: PayloadRequest
 }
 
-export const generatePreviewPath = ({ collection, slug }: Props) => {
+export const generatePreviewPath = ({ collection, slug, locale, req }: Props) => {
   if (slug === undefined || slug === null) {
     return null
   }
 
   const encodedSlug = encodeURIComponent(slug)
+  const rawLocale =
+    typeof locale === 'string'
+      ? locale
+      : locale && typeof locale === 'object' && 'code' in locale
+        ? locale.code
+        : req?.locale
 
-  const encodedParams = new URLSearchParams({
+  const params: PreviewSearchParams = {
     path: `${collectionPrefixMap[collection]}/${encodedSlug}`,
     previewSecret: process.env.PREVIEW_SECRET || '',
-  } satisfies PreviewSearchParams)
+    ...(isValidLocale(rawLocale) ? { locale: rawLocale } : {}),
+  }
 
-  const url = `/next/preview?${encodedParams.toString()}`
+  const encodedParams = new URLSearchParams(params)
 
-  return url
+  return `/next/preview?${encodedParams.toString()}`
 }
