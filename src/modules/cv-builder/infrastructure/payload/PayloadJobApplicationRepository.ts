@@ -78,6 +78,7 @@ function toPayloadData(payload: JobApplicationSavePayload): Record<string, unkno
       proficiency: lang.proficiency ?? '',
     })),
     recruiterReply: payload.recruiterReply,
+    coverLetter: payload.coverLetter,
     tailoredDescription: payload.tailoredCv,
     aiStatus: 'completed',
     aiModel: payload.aiModel,

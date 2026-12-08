@@ -52,6 +52,9 @@ export interface CvRenderData {
   language: 'en' | 'es'
   atsScore?: number | null
   targetRoleLabel?: string
+  company?: string
+  recruiterName?: string
+  coverLetter?: string
 }
 
 const PROFICIENCY_MAP: Record<string, { label: string; percent: number }> = {
@@ -242,5 +245,8 @@ export function jobApplicationToRenderData(
     language: snapshot?.language || (appDoc.targetLanguage === 'es' ? 'es' : 'en'),
     atsScore: typeof appDoc.atsScore === 'number' ? appDoc.atsScore : null,
     targetRoleLabel: [appDoc.jobTitle, appDoc.company].filter(Boolean).join(' — ') || undefined,
+    company: appDoc.company || undefined,
+    recruiterName: appDoc.recruiterName || undefined,
+    coverLetter: appDoc.coverLetter || undefined,
   }
 }

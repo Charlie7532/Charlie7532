@@ -51,8 +51,16 @@ export const CvPreviewActions: React.FC = () => {
   const handleDownloadPdf = useCallback(() => {
     if (isLivePreviewing && iframeRef?.current?.contentWindow) {
       try {
+        const iframeTitle = iframeRef.current.contentDocument?.title
+        const previousParentTitle = document.title
+        if (iframeTitle) {
+          document.title = iframeTitle
+        }
         iframeRef.current.contentWindow.focus()
         iframeRef.current.contentWindow.print()
+        window.setTimeout(() => {
+          document.title = previousParentTitle
+        }, 1000)
         return
       } catch {
         // Fallback to opening in a new tab with auto-print

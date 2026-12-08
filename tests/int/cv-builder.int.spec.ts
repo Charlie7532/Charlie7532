@@ -207,6 +207,8 @@ const SAMPLE_AI_OUTPUT: AiTailoringOutput = {
   },
   recruiterReply:
     'Hi Fred, thanks for reaching out! My background aligns closely with AI-driven workflows, business process automation, and CRM/enterprise integrations. I have attached my updated resume tailored to this role and would love to connect to learn more about the team and stack.',
+  coverLetter:
+    'I am excited to express my interest in the AI Automation & Enterprise Integrations role. Over the past 6+ years, I have architected data-first platforms and AI-driven workflows that connect enterprise systems and automate complex operational bottlenecks.\n\nMost recently, I led the consolidation of 230+ legacy spreadsheets into a governed, MCP-ready central data platform and shipped PaintPulse, reducing quoting turnaround from 2 days to 20 seconds.\n\nI would welcome the opportunity to discuss how my experience with AI workflow automation, CRM integrations, and clean enterprise architecture can deliver immediate impact for your client.',
 }
 
 describe('cv-builder domain rules', () => {

@@ -597,14 +597,28 @@ export const jobApplicationsFields: Field[] = [
             ],
           },
           {
-            name: 'recruiterReply',
-            type: 'textarea',
-            label: 'Suggested Recruiter Reply / Cover Note',
-          },
-          {
             name: 'tailoredDescription',
             type: 'json',
             label: 'Canonical Tailored CV JSON',
+          },
+        ],
+      },
+      {
+        label: 'Cover Letter & Outreach',
+        fields: [
+          {
+            name: 'recruiterReply',
+            type: 'textarea',
+            label: 'Short Recruiter Reply / LinkedIn DM',
+          },
+          {
+            name: 'coverLetter',
+            type: 'textarea',
+            label: 'Formal Cover Letter (1-Page PDF)',
+            admin: {
+              description:
+                'Auto-generated alongside your tailored CV. View/download as PDF at /apply/{slug}?view=cover-letter or /apply/doc/{slug}?view=cover-letter.',
+            },
           },
         ],
       },

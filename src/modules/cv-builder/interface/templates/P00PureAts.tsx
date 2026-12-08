@@ -4,8 +4,8 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import type { CvRenderData } from './cvDataMapper'
 
-// US Letter at 96 DPI: 816px x 1056px, 48px padding top/bottom + 28px page number -> 932px body
-const MAX_ATS_PAGE_CONTENT_PX = 930
+// US Letter at 96 DPI: 816px x 1056px, 40px top/bottom padding + 24px page number -> 952px body
+const MAX_ATS_PAGE_CONTENT_PX = 952
 
 const ATS_LABELS = {
   en: {
@@ -43,6 +43,8 @@ function resolveFullUrl(url?: string, baseWebsite?: string): string {
 interface AtsBlock {
   key: string
   keepWithNext?: boolean
+  sectionStart?: string
+  sectionGroup?: string
   node: React.ReactNode
 }
 
@@ -77,19 +79,19 @@ export function P00PureAtsTemplate({
     items.push({
       key: 'header',
       node: (
-        <header className="pb-4 mb-4 border-b border-neutral-900">
-          <h1 className="text-[22px] font-bold tracking-wide text-black uppercase leading-tight">
+        <div className="pb-3 mb-3 border-b border-neutral-900">
+          <h1 className="text-[21px] font-bold tracking-wide text-black uppercase leading-tight">
             {data.fullName}
           </h1>
           {data.headline && (
-            <p className="text-[13px] font-medium text-neutral-800 mt-0.5">{data.headline}</p>
+            <p className="text-[12.5px] font-medium text-neutral-800 mt-0.5">{data.headline}</p>
           )}
           {contactParts.length > 0 && (
-            <p className="text-[11.5px] text-neutral-800 mt-1.5 leading-snug">
+            <p className="text-[11px] text-neutral-800 mt-1 leading-snug">
               {contactParts.join('  |  ')}
             </p>
           )}
-        </header>
+        </div>
       ),
     })
 
@@ -98,11 +100,11 @@ export function P00PureAtsTemplate({
       items.push({
         key: 'summary',
         node: (
-          <div className="pb-4">
-            <h2 className="text-[11.5px] font-bold tracking-[0.12em] text-black uppercase border-b border-neutral-400 pb-0.5 mb-2">
+          <div className="pb-3">
+            <h2 className="text-[11px] font-bold tracking-[0.12em] text-black uppercase border-b border-neutral-400 pb-0.5 mb-1.5">
               {t.summary}
             </h2>
-            <p className="text-[12px] leading-[1.48] text-neutral-900">{data.summary}</p>
+            <p className="text-[11.5px] leading-[1.42] text-neutral-900">{data.summary}</p>
           </div>
         ),
       })
@@ -114,7 +116,7 @@ export function P00PureAtsTemplate({
         key: 'exp-heading',
         keepWithNext: true,
         node: (
-          <h2 className="text-[11.5px] font-bold tracking-[0.12em] text-black uppercase border-b border-neutral-400 pb-0.5 mb-2.5">
+          <h2 className="text-[11px] font-bold tracking-[0.12em] text-black uppercase border-b border-neutral-400 pb-0.5 mb-2">
             {t.experience}
           </h2>
         ),
@@ -124,24 +126,24 @@ export function P00PureAtsTemplate({
         items.push({
           key: `exp-${idx}`,
           node: (
-            <div className="pb-3.5">
+            <div className="pb-2.5">
               <div className="flex items-baseline justify-between gap-4">
-                <div className="text-[13px] font-bold text-black">{exp.title}</div>
+                <div className="text-[12.5px] font-bold text-black">{exp.title}</div>
                 {exp.period && (
-                  <div className="text-[11.5px] font-medium text-neutral-800 shrink-0">
+                  <div className="text-[11px] font-medium text-neutral-800 shrink-0">
                     {exp.period}
                   </div>
                 )}
               </div>
-              <div className="text-[12px] italic text-neutral-800 mb-1.5">
+              <div className="text-[11.5px] italic text-neutral-800 mb-1">
                 {exp.company}
                 {exp.location ? ` — ${exp.location}` : ''}
               </div>
               {exp.summary && (
-                <p className="text-[12px] leading-[1.45] text-neutral-900 mb-1.5">{exp.summary}</p>
+                <p className="text-[11.5px] leading-[1.4] text-neutral-900 mb-1">{exp.summary}</p>
               )}
               {exp.highlights.length > 0 && (
-                <ul className="list-disc pl-5 space-y-1 text-[12px] leading-[1.45] text-neutral-900">
+                <ul className="list-disc pl-5 space-y-0.5 text-[11.5px] leading-[1.4] text-neutral-900">
                   {exp.highlights.map((h, hIdx) => (
                     <li key={hIdx}>{h}</li>
                   ))}
@@ -158,6 +160,8 @@ export function P00PureAtsTemplate({
       items.push({
         key: 'proj-heading',
         keepWithNext: true,
+        sectionStart: 'projects',
+        sectionGroup: 'projects',
         node: (
           <h2 className="text-[11.5px] font-bold tracking-[0.12em] text-black uppercase border-b border-neutral-400 pb-0.5 mb-2.5 mt-1">
             {t.projects}
@@ -169,6 +173,7 @@ export function P00PureAtsTemplate({
         const fullUrl = resolveFullUrl(proj.url, data.website)
         items.push({
           key: `proj-${idx}`,
+          sectionGroup: 'projects',
           node: (
             <div className="pb-3">
               <div className="flex items-baseline justify-between gap-4">
@@ -232,6 +237,8 @@ export function P00PureAtsTemplate({
       items.push({
         key: 'edu-heading',
         keepWithNext: true,
+        sectionStart: 'education',
+        sectionGroup: 'education',
         node: (
           <h2 className="text-[11.5px] font-bold tracking-[0.12em] text-black uppercase border-b border-neutral-400 pb-0.5 mb-2.5 mt-1">
             {t.education}
@@ -242,6 +249,7 @@ export function P00PureAtsTemplate({
       data.education.forEach((edu, idx) => {
         items.push({
           key: `edu-${idx}`,
+          sectionGroup: 'education',
           node: (
             <div className="pb-3">
               <div className="flex items-baseline justify-between gap-4">
@@ -306,7 +314,18 @@ export function P00PureAtsTemplate({
       const block = blocks[i]!
       const h = heights[i] ?? 0
       const nextH = block.keepWithNext && i + 1 < blocks.length ? (heights[i + 1] ?? 0) : 0
-      const requiredHeight = h + nextH
+      let requiredHeight = h + nextH
+
+      // Section cohesion: if a whole section fits on one page, don't split a small sliver onto the current page
+      if (block.sectionStart && currentPage.length > 0) {
+        let sectionHeight = 0
+        for (let j = i; j < blocks.length && blocks[j]?.sectionGroup === block.sectionStart; j++) {
+          sectionHeight += heights[j] ?? 0
+        }
+        if (sectionHeight <= MAX_ATS_PAGE_CONTENT_PX) {
+          requiredHeight = sectionHeight
+        }
+      }
 
       if (currentPage.length > 0 && currentHeight + requiredHeight > MAX_ATS_PAGE_CONTENT_PX) {
         pages.push(currentPage)
@@ -346,7 +365,7 @@ export function P00PureAtsTemplate({
       {pageBuckets.map((indices, pageIdx) => (
         <div
           key={pageIdx}
-          className="cv-page bg-white text-black shadow-2xl ring-1 ring-black/10 print:ring-0 print:shadow-none w-[816px] max-w-full min-h-[1056px] px-12 py-12 flex flex-col justify-between"
+          className="cv-page bg-white text-black shadow-2xl ring-1 ring-black/10 print:ring-0 print:shadow-none w-[816px] max-w-full min-h-[1056px] px-12 py-10 flex flex-col justify-between"
         >
           <div>
             {indices.map((blockIdx) => {

@@ -405,12 +405,10 @@ html[data-theme='light'] {
     print-color-adjust: exact !important;
   }
 
-  /* Hide site chrome (Header, Footer, AdminBar, Next.js dev overlay, floating toolbar) */
-  body:has(.cv-print-sheet) > header,
-  body:has(.cv-print-sheet) > footer,
-  body:has(.cv-print-sheet) header,
-  body:has(.cv-print-sheet) footer,
-  body:has(.cv-print-sheet) nav,
+  /* Hide site chrome (Header, Footer, AdminBar, Next.js dev overlay) without affecting anything inside .cv-print-sheet */
+  body:has(.cv-print-sheet) header:not(.cv-print-sheet header),
+  body:has(.cv-print-sheet) footer:not(.cv-print-sheet footer),
+  body:has(.cv-print-sheet) nav:not(.cv-print-sheet nav),
   body:has(.cv-print-sheet) [data-payload-admin-bar],
   body:has(.cv-print-sheet) nextjs-portal {
     display: none !important;
@@ -440,7 +438,7 @@ html[data-theme='light'] {
     min-height: 11in !important;
     box-sizing: border-box !important;
     margin: 0 !important;
-    padding: 0.48in 0.5in !important;
+    padding: 0.42in 0.5in !important;
     box-shadow: none !important;
     border: none !important;
     break-after: page;

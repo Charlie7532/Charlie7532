@@ -136,7 +136,9 @@ function buildUserPrompt(params: {
           languages: [{ language: 'string', proficiency: 'string' }],
         },
         recruiterReply:
-          'string (brief, professional 3-5 sentence reply/cover note tailored to the role and recruiter if mentioned)',
+          'string (brief, professional 3-5 sentence reply/DM tailored to the role and recruiter if mentioned)',
+        coverLetter:
+          'string (3 concise, high-impact paragraphs separated by blank lines for a formal 1-page cover letter strictly grounded in Master CV achievements — no greeting/signature header needed, just the body paragraphs)',
       },
     },
     null,
