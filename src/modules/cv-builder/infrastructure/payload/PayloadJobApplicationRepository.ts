@@ -114,10 +114,40 @@ export class PayloadJobApplicationRepository implements JobApplicationRepository
         rawJobDescription: doc.rawJobDescription || undefined,
         targetLanguage: (doc.targetLanguage || 'auto') as TargetLanguage,
         customInstructions: doc.customInstructions || undefined,
+        template: doc.template || undefined,
+        atsScore: typeof doc.atsScore === 'number' ? doc.atsScore : undefined,
+        matchedKeywords: Array.isArray(doc.matchedKeywords)
+          ? doc.matchedKeywords
+              .map((k: AnyDoc) => String(k?.keyword || '').trim())
+              .filter(Boolean)
+          : undefined,
+        missingKeywords: Array.isArray(doc.missingKeywords)
+          ? doc.missingKeywords
+              .map((k: AnyDoc) => String(k?.keyword || '').trim())
+              .filter(Boolean)
+          : undefined,
       }
     } catch {
       return null
     }
+  }
+
+  async countByParentCvId(
+    cvId: string | number,
+    excludeJobApplicationId?: string | number,
+  ): Promise<number> {
+    const where: AnyDoc = {
+      parentCv: { equals: cvId },
+    }
+    if (excludeJobApplicationId !== undefined) {
+      where.id = { not_equals: excludeJobApplicationId }
+    }
+    const result = await this.payload.count({
+      collection: 'job-applications',
+      where,
+      overrideAccess: true,
+    })
+    return result.totalDocs
   }
 
   async markStatus(

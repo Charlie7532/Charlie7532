@@ -7,6 +7,7 @@ import React from 'react'
 import configPromise from '@payload-config'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { CvDocumentView } from '@/modules/cv-builder/interface/templates/CvDocumentView'
+import { formatDocumentFilename } from '@/modules/cv-builder/interface/templates/cvDataMapper'
 import { resolveCvBySlug } from '@/modules/cv-builder/interface/templates/resolveCvDocument'
 import { getLocale } from '@/utilities/getLocale'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -16,10 +17,30 @@ type Args = {
   searchParams: Promise<{ template?: string }>
 }
 
-export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const { slug = '' } = await params
+export async function generateMetadata({ params, searchParams }: Args): Promise<Metadata> {
+  const [{ isEnabled: draft }, locale, { slug = '' }, resolvedSearch] = await Promise.all([
+    draftMode(),
+    getLocale(),
+    params,
+    searchParams,
+  ])
+  const payload = await getPayload({ config: configPromise })
+  const resolved = await resolveCvBySlug({
+    payload,
+    slug,
+    draft,
+    locale,
+    templateParam: resolvedSearch.template,
+  })
+  const title = resolved
+    ? formatDocumentFilename({
+        kind: 'cv',
+        fullName: resolved.renderData.fullName,
+        codeSlug: resolved.canonicalSlug,
+      })
+    : `CV [${slug}]`
   return {
-    title: `CV ${slug}`,
+    title,
     robots: { index: false, follow: false },
   }
 }

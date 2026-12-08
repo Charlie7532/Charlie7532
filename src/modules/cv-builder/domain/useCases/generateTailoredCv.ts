@@ -112,8 +112,13 @@ export class GenerateTailoredCvUseCase {
       await this.deps.jobApplicationRepo.markStatus(existingApp.id, 'generating')
     }
 
+    const previousScore =
+      typeof existingApp?.atsScore === 'number' ? existingApp.atsScore : undefined
+    const previousMatched = existingApp?.matchedKeywords ?? []
+    const previousMissing = existingApp?.missingKeywords ?? []
+
     try {
-      const { output, modelUsed } = await this.deps.cvAiEngine.tailorCv({
+      const initialRun = await this.deps.cvAiEngine.tailorCv({
         masterCv,
         rawJobDescription,
         jobUrl,
@@ -121,10 +126,60 @@ export class GenerateTailoredCvUseCase {
         hintCompany,
         targetLanguage,
         customInstructions,
+        ...(previousScore !== undefined
+          ? {
+              previousAts: {
+                score: previousScore,
+                matchedKeywords: previousMatched,
+                missingKeywords: previousMissing,
+              },
+            }
+          : {}),
         settings,
       })
 
-      const ats = computeDeterministicAtsReport(output)
+      let output = initialRun.output
+      let modelUsed = initialRun.modelUsed
+      let ats = computeDeterministicAtsReport(output)
+
+      // Regression guard: if re-optimizing scored lower than the current ATS score, retry once with dropped keywords
+      if (previousScore !== undefined && ats.score < previousScore) {
+        const currentMatchedLower = new Set(ats.matchedKeywords.map((k) => k.toLowerCase()))
+        const droppedKeywords = previousMatched.filter(
+          (k) => !currentMatchedLower.has(k.toLowerCase()),
+        )
+
+        try {
+          const retryRun = await this.deps.cvAiEngine.tailorCv({
+            masterCv,
+            rawJobDescription,
+            jobUrl,
+            hintJobTitle,
+            hintCompany,
+            targetLanguage,
+            customInstructions,
+            previousAts: {
+              score: previousScore,
+              matchedKeywords: previousMatched,
+              missingKeywords: [
+                ...previousMissing,
+                ...ats.missingKeywords.map((m) => m.keyword),
+              ],
+              droppedKeywords,
+            },
+            settings,
+          })
+          const retryAts = computeDeterministicAtsReport(retryRun.output)
+          if (retryAts.score > ats.score) {
+            output = retryRun.output
+            modelUsed = retryRun.modelUsed
+            ats = retryAts
+          }
+        } catch {
+          // Keep initial run result if retry fails
+        }
+      }
+
       const generatedAt = new Date().toISOString()
       const resolvedLang = resolveOutputLanguage(
         targetLanguage,
@@ -141,8 +196,54 @@ export class GenerateTailoredCvUseCase {
         generatedAt,
       })
 
+      // Never downgrade an existing higher-scoring CV on re-optimization
+      if (existingApp && previousScore !== undefined && ats.score < previousScore) {
+        await this.deps.jobApplicationRepo.markStatus(existingApp.id, 'completed')
+        warnings.push(
+          `Kept existing CV (${previousScore}/100) because the new optimization candidate scored ${ats.score}/100. Add missing skills to your CV or refine Custom Tailoring Instructions to push past ${previousScore}%.`,
+        )
+
+        return {
+          jobApplicationId: existingApp.id,
+          linkedCvId: masterCv.id,
+          linkedCvSlug: masterCv.slug,
+          cvAction: 'kept',
+          jobTitle: existingApp.jobTitle || output.jobAnalysis.jobTitle,
+          company: existingApp.company || output.jobAnalysis.company,
+          modelUsed,
+          ats: {
+            ...ats,
+            score: previousScore,
+          },
+          tailoredCv,
+          recruiterReply: output.recruiterReply || '',
+          coverLetter: output.coverLetter || '',
+          warnings,
+        }
+      }
+
+      // Copy-on-Optimize: if the linked CV is a baseline/default CV or shared with another job application,
+      // clone it into a new CV in the CV's collection and optimize the copy; otherwise optimize it in place.
+      const otherLinkedApps = await this.deps.jobApplicationRepo.countByParentCvId(
+        masterCv.id,
+        existingApp?.id,
+      )
+      const shouldClone = masterCv.isDefault || otherLinkedApps > 0
+      const cvTitle = [output.jobAnalysis.jobTitle, output.jobAnalysis.company]
+        .filter(Boolean)
+        .join(' — ') || masterCv.title
+
+      const savedCv = await this.deps.masterCvRepo.saveTailoredCv({
+        sourceCvId: masterCv.id,
+        mode: shouldClone ? 'clone' : 'update',
+        title: cvTitle,
+        template: existingApp?.template || masterCv.template,
+        locale: resolvedLang,
+        tailoredCv,
+      })
+
       const savePayload = {
-        parentCvId: masterCv.id,
+        parentCvId: savedCv.id,
         jobTitle: output.jobAnalysis.jobTitle,
         company: output.jobAnalysis.company,
         recruiterName: output.jobAnalysis.recruiterName || undefined,
@@ -171,6 +272,9 @@ export class GenerateTailoredCvUseCase {
 
       return {
         jobApplicationId: saved.id,
+        linkedCvId: savedCv.id,
+        linkedCvSlug: savedCv.slug,
+        cvAction: shouldClone ? 'cloned' : 'updated',
         jobTitle: savePayload.jobTitle,
         company: savePayload.company,
         modelUsed,

@@ -8,7 +8,11 @@ import type {
   MasterCvProject,
   MasterCvSkillGroup,
 } from '../../domain/models/cvModels'
-import type { MasterCvRepository } from '../../domain/ports'
+import type {
+  MasterCvRepository,
+  SaveTailoredCvParams,
+  SavedCvReference,
+} from '../../domain/ports'
 import { deduplicateStrings } from '../../domain/rules/atsScoringRules'
 
 type AnyDoc = Record<string, any>
@@ -85,6 +89,99 @@ function parseCommaSkills(raw: unknown): string[] {
     .filter(Boolean)
 }
 
+function parseYearMonthToIso(raw?: string): string | undefined {
+  if (!raw) return undefined
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed.toLowerCase() === 'present') return undefined
+  if (/^\d{4}-\d{2}$/.test(trimmed)) return `${trimmed}-01T00:00:00.000Z`
+  const parsed = new Date(trimmed)
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString()
+  return undefined
+}
+
+function buildLexicalExperienceDetails(summary: string | undefined, highlights: string[]): AnyDoc {
+  const children: AnyDoc[] = []
+  if (summary?.trim()) {
+    children.push({
+      type: 'paragraph',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      textFormat: 0,
+      textStyle: '',
+      children: [
+        {
+          type: 'text',
+          version: 1,
+          detail: 0,
+          format: 0,
+          mode: 'normal',
+          style: '',
+          text: summary.trim(),
+        },
+      ],
+    })
+  }
+
+  const cleanHighlights = highlights.map((h) => h.trim()).filter(Boolean)
+  if (cleanHighlights.length > 0) {
+    children.push({
+      type: 'list',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      listType: 'bullet',
+      start: 1,
+      tag: 'ul',
+      children: cleanHighlights.map((text, idx) => ({
+        type: 'listitem',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        value: idx + 1,
+        children: [
+          {
+            type: 'text',
+            version: 1,
+            detail: 0,
+            format: 0,
+            mode: 'normal',
+            style: '',
+            text,
+          },
+        ],
+      })),
+    })
+  }
+
+  if (children.length === 0) {
+    children.push({
+      type: 'paragraph',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      textFormat: 0,
+      textStyle: '',
+      children: [],
+    })
+  }
+
+  return {
+    root: {
+      type: 'root',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      children,
+    },
+  }
+}
+
 export class PayloadMasterCvRepository implements MasterCvRepository {
   constructor(private readonly payload: Payload) {}
 
@@ -149,6 +246,159 @@ export class PayloadMasterCvRepository implements MasterCvRepository {
     })
 
     return latest.docs[0] ? this.mapToMasterCv(latest.docs[0] as AnyDoc, locale) : null
+  }
+
+  async saveTailoredCv(params: SaveTailoredCvParams): Promise<SavedCvReference> {
+    const sourceDoc = (await this.payload.findByID({
+      collection: 'cvs',
+      id: params.sourceCvId,
+      depth: 0,
+      draft: true,
+      locale: params.locale,
+      fallbackLocale: 'en',
+      overrideAccess: true,
+    })) as AnyDoc
+
+    const sourceExperiences: AnyDoc[] = Array.isArray(sourceDoc?.experiences)
+      ? sourceDoc.experiences
+      : []
+
+    const mappedExperiences = params.tailoredCv.experiences.map((exp) => {
+      const matchedSource =
+        sourceExperiences.find((s) => exp.sourceExperienceId && String(s.id) === String(exp.sourceExperienceId)) ||
+        sourceExperiences.find(
+          (s) =>
+            String(s.company || '').toLowerCase() === exp.company.toLowerCase() &&
+            String(s.title || '').toLowerCase() === exp.title.toLowerCase(),
+        ) ||
+        sourceExperiences.find(
+          (s) => String(s.company || '').toLowerCase() === exp.company.toLowerCase(),
+        )
+
+      const isCurrent =
+        !exp.endDate ||
+        exp.endDate.toLowerCase() === 'present' ||
+        (matchedSource ? Boolean(matchedSource.isCurrent) && !parseYearMonthToIso(exp.endDate) : false)
+
+      const startDate =
+        parseYearMonthToIso(exp.startDate) ||
+        matchedSource?.startDate ||
+        new Date().toISOString()
+
+      const endDate = isCurrent
+        ? undefined
+        : parseYearMonthToIso(exp.endDate) || matchedSource?.endDate
+
+      return {
+        title: exp.title,
+        company: exp.company,
+        location: exp.location || matchedSource?.location || '',
+        employmentType: matchedSource?.employmentType || 'full-time',
+        companyUrl: matchedSource?.companyUrl || '',
+        startDate,
+        ...(endDate ? { endDate } : {}),
+        isCurrent,
+        details: buildLexicalExperienceDetails(exp.summary, exp.highlights),
+        technologies: Array.isArray(matchedSource?.technologies) ? matchedSource.technologies : [],
+      }
+    })
+
+    const includeSkills = sourceDoc?.includeSkills !== false
+    const mappedSkillGroups =
+      includeSkills && params.tailoredCv.skills.length > 0
+        ? params.tailoredCv.skills.map((group) => ({
+            category: group.category,
+            technologies: [],
+            additionalSkills: group.skills.map((s) => s.name).join(', '),
+          }))
+        : Array.isArray(sourceDoc?.skillGroups)
+          ? sourceDoc.skillGroups.map((g: AnyDoc) => ({
+              category: g.category,
+              technologies: Array.isArray(g.technologies) ? g.technologies : [],
+              additionalSkills: g.additionalSkills || '',
+            }))
+          : []
+
+    const baseData: Record<string, unknown> = {
+      headline: params.tailoredCv.headline,
+      summary: params.tailoredCv.summary,
+      experiences: mappedExperiences,
+      includeSkills,
+      skillGroups: mappedSkillGroups,
+      includeProjects: sourceDoc?.includeProjects !== false,
+      featuredProjects: Array.isArray(sourceDoc?.featuredProjects) ? sourceDoc.featuredProjects : [],
+      customProjects: Array.isArray(sourceDoc?.customProjects)
+        ? sourceDoc.customProjects.map((p: AnyDoc) => ({
+            name: p.name,
+            role: p.role || '',
+            url: p.url || '',
+            summary: p.summary || '',
+            impact: p.impact || '',
+            technologies: Array.isArray(p.technologies) ? p.technologies : [],
+          }))
+        : [],
+      education: Array.isArray(sourceDoc?.education)
+        ? sourceDoc.education.map((e: AnyDoc) => ({
+            institute: e.institute ?? undefined,
+            institutionName: e.institutionName || '',
+            credential: e.credential,
+            type: e.type || 'degree',
+            startDate: e.startDate ?? undefined,
+            endDate: e.endDate ?? undefined,
+            location: e.location || '',
+            credentialUrl: e.credentialUrl || '',
+            highlights: e.highlights || '',
+          }))
+        : [],
+      languages: Array.isArray(sourceDoc?.languages)
+        ? sourceDoc.languages.map((l: AnyDoc) => ({
+            language: l.language,
+            proficiency: l.proficiency || 'professional',
+          }))
+        : [],
+      additionalInfo: sourceDoc?.additionalInfo || '',
+    }
+
+    if (params.mode === 'clone') {
+      const created = (await this.payload.create({
+        collection: 'cvs',
+        locale: params.locale,
+        draft: false,
+        data: {
+          ...baseData,
+          title: params.title,
+          template: params.template || sourceDoc?.template || 'P00',
+          isDefault: false,
+          _status: 'published',
+        } as any,
+        overrideAccess: true,
+      })) as AnyDoc
+
+      return {
+        id: created.id,
+        slug: created.slug || undefined,
+        versionCode: created.versionCode || undefined,
+        template: created.template || undefined,
+      }
+    }
+
+    const updated = (await this.payload.update({
+      collection: 'cvs',
+      id: params.sourceCvId,
+      locale: params.locale,
+      data: {
+        ...baseData,
+        _status: 'published',
+      } as AnyDoc,
+      overrideAccess: true,
+    })) as AnyDoc
+
+    return {
+      id: updated.id,
+      slug: updated.slug || undefined,
+      versionCode: updated.versionCode || undefined,
+      template: updated.template || undefined,
+    }
   }
 
   private mergeBaselineCvs(cvs: MasterCv[]): MasterCv {
@@ -371,6 +621,9 @@ export class PayloadMasterCvRepository implements MasterCvRepository {
     return {
       id: doc.id,
       title: String(doc.title || 'Master CV'),
+      slug: doc.slug || undefined,
+      versionCode: doc.versionCode || undefined,
+      template: doc.template || undefined,
       language: locale,
       isDefault: Boolean(doc.isDefault),
       candidate: {

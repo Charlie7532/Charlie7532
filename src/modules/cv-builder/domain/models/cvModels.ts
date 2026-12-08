@@ -6,6 +6,7 @@ export type TargetLanguage = z.infer<typeof TargetLanguageSchema>
 export const JobSourceSchema = z.enum([
   'manual',
   'linkedin_url',
+  'linkedin_dm',
   'job_url',
   'recruiter_message',
   'other',
@@ -77,6 +78,9 @@ export interface MasterCvLanguage {
 export interface MasterCv {
   id: string | number
   title: string
+  slug?: string
+  versionCode?: string
+  template?: string
   language: 'en' | 'es'
   isDefault: boolean
   candidate: CandidateProfile
@@ -315,10 +319,17 @@ export interface StoredJobApplicationRecord {
   rawJobDescription?: string
   targetLanguage?: TargetLanguage
   customInstructions?: string
+  template?: string
+  atsScore?: number
+  matchedKeywords?: string[]
+  missingKeywords?: string[]
 }
 
 export interface GenerateTailoredCvResult {
   jobApplicationId: string | number
+  linkedCvId: string | number
+  linkedCvSlug?: string
+  cvAction: 'cloned' | 'updated' | 'kept'
   jobTitle: string
   company: string
   modelUsed: string

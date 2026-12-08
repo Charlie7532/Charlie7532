@@ -3,7 +3,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Download, Globe, Home, Linkedin, Mail, Phone } from 'lucide-react'
 
-import type { CvRenderData, CvTemplateId } from './cvDataMapper'
+import { formatDocumentFilename, type CvRenderData, type CvTemplateId } from './cvDataMapper'
 import { CoverLetterDocument } from './CoverLetterDocument'
 import { P00PureAtsTemplate } from './P00PureAts'
 import { CV_TEMPLATE_LIST } from './templateConfig'
@@ -863,7 +863,12 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
     }
   }, [isDocOnly])
 
-  const pdfFilename = `${docCode} - ${data.fullName}`
+  const codeSlug = `${template}-${data.versionCode}`
+  const pdfFilename = formatDocumentFilename({
+    kind: view,
+    fullName: data.fullName,
+    codeSlug,
+  })
 
   const handleDownloadPdf = () => {
     const previousTitle = document.title
@@ -895,6 +900,36 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
           : 'cv-page-wrapper min-h-screen py-8 px-4 print:min-h-0 print:bg-white print:p-0'
       }
     >
+      {/* Compact CV / Cover Letter switcher in doc preview (Job Applications only, hidden in PDF) */}
+      {isDocOnly && data.coverLetter !== undefined && (
+        <div className="print:hidden mx-auto max-w-[816px] mb-4 flex items-center justify-center">
+          <div className="inline-flex items-center rounded-lg bg-black/30 backdrop-blur-sm p-1 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setView('cv')}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
+                view === 'cv'
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-300 hover:text-white'
+              }`}
+            >
+              CV
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('cover-letter')}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
+                view === 'cover-letter'
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-300 hover:text-white'
+              }`}
+            >
+              Cover Letter
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Controls Bar (shown only on public web visualizer; doc preview stays pure floating pages) */}
       {!isDocOnly && (
         <div className="print:hidden mx-auto max-w-[816px] mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/95 dark:bg-neutral-900/90 px-4 py-3 shadow-sm border border-neutral-200 dark:border-neutral-800">

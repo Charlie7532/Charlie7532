@@ -239,10 +239,17 @@ describe('GenerateTailoredCvUseCase', () => {
     const masterCvRepo: MasterCvRepository = {
       findById: vi.fn(async () => SAMPLE_MASTER_CV),
       findDefault: vi.fn(async () => SAMPLE_MASTER_CV),
+      saveTailoredCv: vi.fn(async (params) => ({
+        id: params.mode === 'clone' ? 99 : params.sourceCvId,
+        slug: params.mode === 'clone' ? 'P00-122603' : 'P00-122601',
+        versionCode: params.mode === 'clone' ? '122603' : '122601',
+        template: params.template || 'P00',
+      })),
     }
 
     const jobApplicationRepo: JobApplicationRepository = {
       findById: vi.fn(async () => null),
+      countByParentCvId: vi.fn(async () => 0),
       markStatus: vi.fn(async () => undefined),
       createTailored: vi.fn(async (payload) => {
         savedPayloads.push(payload)
@@ -357,5 +364,86 @@ describe('GenerateTailoredCvUseCase', () => {
         refetchUrl: false,
       }),
     ).rejects.toBeInstanceOf(BaseCvNotFoundError)
+  })
+
+  it('clones the CV when it is shared with another job application', async () => {
+    const { deps, savedPayloads } = createMocks()
+    deps.masterCvRepo.findById = vi.fn(async () => ({
+      ...SAMPLE_MASTER_CV,
+      id: 6,
+      slug: 'P00-122601',
+      isDefault: false,
+    }))
+    deps.jobApplicationRepo.findById = vi.fn(async () => ({
+      id: 2,
+      parentCvId: 6,
+      rawJobDescription: FRED_ENGEL_MESSAGE,
+    }))
+    deps.jobApplicationRepo.countByParentCvId = vi.fn(async () => 1)
+
+    const useCase = new GenerateTailoredCvUseCase(deps)
+    const result = await useCase.execute({ jobApplicationId: 2, refetchUrl: false })
+
+    expect(result.cvAction).toBe('cloned')
+    expect(result.linkedCvId).toBe(99)
+    expect(deps.masterCvRepo.saveTailoredCv).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceCvId: 6, mode: 'clone' }),
+    )
+    expect(savedPayloads[0]?.parentCvId).toBe(99)
+  })
+
+  it('updates the linked CV in place when it is exclusive to this job application', async () => {
+    const { deps, savedPayloads } = createMocks()
+    deps.masterCvRepo.findById = vi.fn(async () => ({
+      ...SAMPLE_MASTER_CV,
+      id: 6,
+      slug: 'P00-122601',
+      isDefault: false,
+    }))
+    deps.jobApplicationRepo.findById = vi.fn(async () => ({
+      id: 2,
+      parentCvId: 6,
+      rawJobDescription: FRED_ENGEL_MESSAGE,
+    }))
+    deps.jobApplicationRepo.countByParentCvId = vi.fn(async () => 0)
+
+    const useCase = new GenerateTailoredCvUseCase(deps)
+    const result = await useCase.execute({ jobApplicationId: 2, refetchUrl: false })
+
+    expect(result.cvAction).toBe('updated')
+    expect(result.linkedCvId).toBe(6)
+    expect(deps.masterCvRepo.saveTailoredCv).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceCvId: 6, mode: 'update' }),
+    )
+    expect(savedPayloads[0]?.parentCvId).toBe(6)
+  })
+
+  it('keeps existing CV and prevents ATS score downgrade when regeneration scores lower', async () => {
+    const { deps } = createMocks()
+    deps.masterCvRepo.findById = vi.fn(async () => ({
+      ...SAMPLE_MASTER_CV,
+      id: 6,
+      slug: 'P00-122601',
+      isDefault: false,
+    }))
+    deps.jobApplicationRepo.findById = vi.fn(async () => ({
+      id: 2,
+      parentCvId: 6,
+      jobTitle: 'AI Automation Engineer',
+      company: 'Tews Company',
+      rawJobDescription: FRED_ENGEL_MESSAGE,
+      atsScore: 98,
+      matchedKeywords: ['AI automation', 'AI-driven workflows'],
+    }))
+
+    const useCase = new GenerateTailoredCvUseCase(deps)
+    const result = await useCase.execute({ jobApplicationId: 2, refetchUrl: false })
+
+    expect(result.cvAction).toBe('kept')
+    expect(result.ats.score).toBe(98)
+    expect(result.warnings[0]).toContain('Kept existing CV (98/100)')
+    expect(deps.masterCvRepo.saveTailoredCv).not.toHaveBeenCalled()
+    expect(deps.jobApplicationRepo.updateTailored).not.toHaveBeenCalled()
+    expect(deps.cvAiEngine.tailorCv).toHaveBeenCalledTimes(2)
   })
 })

@@ -17,6 +17,9 @@ import { SlugComponent as SlugComponent_92cc057d0a2abb4f6cf0307edf59f986 } from 
 import { LLMInstructionsMenuItem as LLMInstructionsMenuItem_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { CvPreviewActions as CvPreviewActions_35c929b453894648217b3fe6be4fa3a0 } from '@/modules/cv-builder/interface/components/CvPreviewActions'
 import { CvGeneratorPanel as CvGeneratorPanel_f004c4b824523f5203b02685007cb532 } from '@/modules/cv-builder/interface/components/CvGeneratorPanel'
+import { KeywordRowLabel as KeywordRowLabel_0602d8a5521c3e21c586de9c830fc525 } from '@/modules/cv-builder/interface/components/CvRowLabels'
+import { RecommendationRowLabel as RecommendationRowLabel_0602d8a5521c3e21c586de9c830fc525 } from '@/modules/cv-builder/interface/components/CvRowLabels'
+import { ExtractedItemRowLabel as ExtractedItemRowLabel_0602d8a5521c3e21c586de9c830fc525 } from '@/modules/cv-builder/interface/components/CvRowLabels'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { LinkFeatureClient as LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -92,6 +95,9 @@ export const importMap = {
   "@payloadcms/ui#LLMInstructionsMenuItem": LLMInstructionsMenuItem_3817bf644402e67bfe6577f60ef982de,
   "@/modules/cv-builder/interface/components/CvPreviewActions#CvPreviewActions": CvPreviewActions_35c929b453894648217b3fe6be4fa3a0,
   "@/modules/cv-builder/interface/components/CvGeneratorPanel#CvGeneratorPanel": CvGeneratorPanel_f004c4b824523f5203b02685007cb532,
+  "@/modules/cv-builder/interface/components/CvRowLabels#KeywordRowLabel": KeywordRowLabel_0602d8a5521c3e21c586de9c830fc525,
+  "@/modules/cv-builder/interface/components/CvRowLabels#RecommendationRowLabel": RecommendationRowLabel_0602d8a5521c3e21c586de9c830fc525,
+  "@/modules/cv-builder/interface/components/CvRowLabels#ExtractedItemRowLabel": ExtractedItemRowLabel_0602d8a5521c3e21c586de9c830fc525,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#LinkFeatureClient": LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,

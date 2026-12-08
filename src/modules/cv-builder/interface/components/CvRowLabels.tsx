@@ -44,3 +44,28 @@ export const LanguageRowLabel: React.FC<RowLabelProps> = () => {
     : ''
   return <span>{label || formatFallback('Language', rowNumber)}</span>
 }
+
+export const KeywordRowLabel: React.FC<RowLabelProps> = () => {
+  const { data, rowNumber } = useRowLabel<{ keyword?: string; importance?: string }>()
+  const label = data?.keyword
+    ? data.importance
+      ? `${data.keyword} · ${data.importance}`
+      : data.keyword
+    : ''
+  return <span>{label || formatFallback('Keyword', rowNumber)}</span>
+}
+
+export const RecommendationRowLabel: React.FC<RowLabelProps> = () => {
+  const { data, rowNumber } = useRowLabel<{ recommendation?: string }>()
+  return <span>{data?.recommendation || formatFallback('Recommendation', rowNumber)}</span>
+}
+
+export const ExtractedItemRowLabel: React.FC<RowLabelProps> = () => {
+  const { data, rowNumber } = useRowLabel<{
+    requirement?: string
+    responsibility?: string
+    skill?: string
+  }>()
+  const text = data?.requirement || data?.responsibility || data?.skill
+  return <span>{text || formatFallback('Item', rowNumber)}</span>
+}

@@ -76,13 +76,20 @@ export function P00PureAtsTemplate({
       data.githubUrl ? cleanUrl(data.githubUrl) : '',
     ].filter(Boolean)
 
+    const cvCode = `P00-${data.versionCode}`
+
     items.push({
       key: 'header',
       node: (
         <div className="pb-3 mb-3 border-b border-neutral-900">
-          <h1 className="text-[21px] font-bold tracking-wide text-black uppercase leading-tight">
-            {data.fullName}
-          </h1>
+          <div className="flex items-baseline justify-between gap-4">
+            <h1 className="text-[21px] font-bold tracking-wide text-black uppercase leading-tight">
+              {data.fullName}
+            </h1>
+            <span className="text-[10.5px] font-semibold tracking-[0.12em] text-neutral-500 uppercase shrink-0">
+              {cvCode}
+            </span>
+          </div>
           {data.headline && (
             <p className="text-[12.5px] font-medium text-neutral-800 mt-0.5">{data.headline}</p>
           )}
