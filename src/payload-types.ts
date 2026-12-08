@@ -947,7 +947,6 @@ export interface JobApplication {
         id?: string | null;
       }[]
     | null;
-  recruiterReply?: string | null;
   tailoredDescription?:
     | {
         [k: string]: unknown;
@@ -957,6 +956,11 @@ export interface JobApplication {
     | number
     | boolean
     | null;
+  recruiterReply?: string | null;
+  /**
+   * Auto-generated alongside your tailored CV. View/download as PDF at /apply/{slug}?view=cover-letter or /apply/doc/{slug}?view=cover-letter.
+   */
+  coverLetter?: string | null;
   template?: ('P00' | 'P01' | 'P02' | 'P03') | null;
   versionCode?: string | null;
   status?: ('draft' | 'ready' | 'submitted' | 'interviewing' | 'offer' | 'rejected') | null;
@@ -14483,8 +14487,9 @@ export interface JobApplicationsSelect<T extends boolean = true> {
         proficiency?: T;
         id?: T;
       };
-  recruiterReply?: T;
   tailoredDescription?: T;
+  recruiterReply?: T;
+  coverLetter?: T;
   template?: T;
   versionCode?: T;
   status?: T;

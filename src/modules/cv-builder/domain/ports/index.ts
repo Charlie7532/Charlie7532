@@ -38,6 +38,7 @@ export interface JobApplicationSavePayload {
   ats: AtsReport
   tailoredCv: TailoredCvDocument
   recruiterReply: string
+  coverLetter: string
   aiModel: string
   aiGeneratedAt: string
 }

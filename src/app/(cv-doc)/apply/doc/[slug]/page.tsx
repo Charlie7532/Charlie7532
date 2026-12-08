@@ -12,7 +12,7 @@ import { getServerSideURL } from '@/utilities/getURL'
 
 type Args = {
   params: Promise<{ slug?: string }>
-  searchParams: Promise<{ template?: string }>
+  searchParams: Promise<{ template?: string; view?: string }>
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -41,6 +41,7 @@ export default async function JobApplicationDocOnlyPage({ params, searchParams }
   if (!resolved) return notFound()
 
   const publicUrl = `${getServerSideURL()}/apply/${encodeURIComponent(resolved.canonicalSlug)}`
+  const initialView = resolvedSearch.view === 'cover-letter' ? 'cover-letter' : 'cv'
 
   return (
     <>
@@ -48,6 +49,7 @@ export default async function JobApplicationDocOnlyPage({ params, searchParams }
       <CvDocumentView
         data={resolved.renderData}
         initialTemplate={resolved.initialTemplate}
+        initialView={initialView}
         publicUrl={publicUrl}
         mode="doc"
       />

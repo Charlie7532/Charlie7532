@@ -160,6 +160,7 @@ export class GenerateTailoredCvUseCase {
         ats,
         tailoredCv,
         recruiterReply: output.recruiterReply || '',
+        coverLetter: output.coverLetter || '',
         aiModel: modelUsed,
         aiGeneratedAt: generatedAt,
       }
@@ -176,6 +177,7 @@ export class GenerateTailoredCvUseCase {
         ats,
         tailoredCv,
         recruiterReply: savePayload.recruiterReply,
+        coverLetter: savePayload.coverLetter,
         warnings,
       }
     } catch (err) {

@@ -4,12 +4,14 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { ArrowRight, Download, Globe, Home, Linkedin, Mail, Phone } from 'lucide-react'
 
 import type { CvRenderData, CvTemplateId } from './cvDataMapper'
+import { CoverLetterDocument } from './CoverLetterDocument'
 import { P00PureAtsTemplate } from './P00PureAts'
 import { CV_TEMPLATE_LIST } from './templateConfig'
 
 interface CvDocumentViewProps {
   data: CvRenderData
   initialTemplate?: CvTemplateId
+  initialView?: 'cv' | 'cover-letter'
   publicUrl: string
   mode?: 'web' | 'doc'
 }
@@ -124,6 +126,8 @@ function ProficiencyBars({ percent }: { percent: number }) {
 interface FlowBlock {
   key: string
   keepWithNext?: boolean
+  sectionStart?: string
+  sectionGroup?: string
   node: React.ReactNode
 }
 
@@ -316,6 +320,8 @@ function buildClassicBlocks(params: {
     blocks.push({
       key: 'proj-heading',
       keepWithNext: true,
+      sectionStart: 'projects',
+      sectionGroup: 'projects',
       node: (
         <h2 className="text-xs font-bold tracking-[0.18em] text-neutral-800 uppercase border-b border-neutral-400 pb-1.5 mb-4 mt-2">
           {t.projects}
@@ -326,6 +332,7 @@ function buildClassicBlocks(params: {
       const fullUrl = resolveFullUrl(proj.url, data.website)
       blocks.push({
         key: `proj-${idx}`,
+        sectionGroup: 'projects',
         node: (
           <div className="pb-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -376,6 +383,8 @@ function buildClassicBlocks(params: {
     blocks.push({
       key: 'edu-heading',
       keepWithNext: true,
+      sectionStart: 'education',
+      sectionGroup: 'education',
       node: (
         <h2 className="text-xs font-bold tracking-[0.18em] text-neutral-800 uppercase border-b border-neutral-400 pb-1.5 mb-4 mt-2">
           {t.education}
@@ -385,6 +394,7 @@ function buildClassicBlocks(params: {
     data.education.forEach((edu, idx) => {
       blocks.push({
         key: `edu-${idx}`,
+        sectionGroup: 'education',
         node: (
           <div className="grid grid-cols-[150px_1fr] gap-0 pb-4">
             <div className="text-sm text-neutral-600 pr-4 pt-0.5 border-r border-neutral-300">
@@ -512,7 +522,17 @@ function PaginatedClassicTimelineTemplate({
       const block = blocks[i]!
       const h = heights[i] ?? 0
       const nextH = block.keepWithNext && i + 1 < blocks.length ? (heights[i + 1] ?? 0) : 0
-      const requiredHeight = h + nextH
+      let requiredHeight = h + nextH
+
+      if (block.sectionStart && currentPage.length > 0) {
+        let sectionHeight = 0
+        for (let j = i; j < blocks.length && blocks[j]?.sectionGroup === block.sectionStart; j++) {
+          sectionHeight += heights[j] ?? 0
+        }
+        if (sectionHeight <= MAX_PAGE_CONTENT_PX) {
+          requiredHeight = sectionHeight
+        }
+      }
 
       if (currentPage.length > 0 && currentHeight + requiredHeight > MAX_PAGE_CONTENT_PX) {
         pages.push(currentPage)
@@ -802,13 +822,16 @@ function ModernCompactTemplate({
 export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
   data,
   initialTemplate,
+  initialView = 'cv',
   publicUrl,
   mode = 'web',
 }) => {
   const [template, setTemplate] = useState<CvTemplateId>(initialTemplate || data.template || 'P01')
+  const [view, setView] = useState<'cv' | 'cover-letter'>(initialView)
   const [pageCount, setPageCount] = useState<number>(1)
   const [docCanvasBg, setDocCanvasBg] = useState<string>('#2C2C2C')
   const cvBadge = `CV ${template}-${data.versionCode}`
+  const docCode = view === 'cover-letter' ? `CL ${template}-${data.versionCode}` : cvBadge
   const isDocOnly = mode === 'doc'
 
   useEffect(() => {
@@ -840,9 +863,11 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
     }
   }, [isDocOnly])
 
+  const pdfFilename = `${docCode} - ${data.fullName}`
+
   const handleDownloadPdf = () => {
     const previousTitle = document.title
-    document.title = `${data.fullName} - ${cvBadge}`
+    document.title = pdfFilename
     window.print()
     window.setTimeout(() => {
       document.title = previousTitle
@@ -851,7 +876,7 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    document.title = `${data.fullName} - ${cvBadge}`
+    document.title = pdfFilename
     const params = new URLSearchParams(window.location.search)
     if (params.get('print') === '1') {
       const timer = window.setTimeout(() => {
@@ -859,7 +884,7 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
       }, 350)
       return () => window.clearTimeout(timer)
     }
-  }, [data.fullName, cvBadge])
+  }, [pdfFilename])
 
   return (
     <div
@@ -874,23 +899,53 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
       {!isDocOnly && (
         <div className="print:hidden mx-auto max-w-[816px] mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/95 dark:bg-neutral-900/90 px-4 py-3 shadow-sm border border-neutral-200 dark:border-neutral-800">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mr-1">
-              Template:
-            </span>
-            {TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTemplate(t.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  template === t.id
-                    ? 'bg-[#0d5c86] text-white'
-                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700'
-                }`}
-              >
-                {t.label} · {t.subtitle}
-              </button>
-            ))}
+            {data.coverLetter && (
+              <div className="flex items-center rounded-lg bg-neutral-100 dark:bg-neutral-800 p-0.5 mr-2">
+                <button
+                  type="button"
+                  onClick={() => setView('cv')}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                    view === 'cv'
+                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                      : 'text-neutral-600 dark:text-neutral-300'
+                  }`}
+                >
+                  CV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('cover-letter')}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                    view === 'cover-letter'
+                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
+                      : 'text-neutral-600 dark:text-neutral-300'
+                  }`}
+                >
+                  Cover Letter
+                </button>
+              </div>
+            )}
+            {view === 'cv' && (
+              <>
+                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mr-1">
+                  Template:
+                </span>
+                {TEMPLATES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTemplate(t.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      template === t.id
+                        ? 'bg-[#0d5c86] text-white'
+                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                    }`}
+                  >
+                    {t.label} · {t.subtitle}
+                  </button>
+                ))}
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -900,7 +955,7 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
               </span>
             )}
             <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
-              {cvBadge} ({pageCount}p)
+              {docCode} {view === 'cv' ? `(${pageCount}p)` : '(1p)'}
             </span>
             <button
               type="button"
@@ -914,8 +969,10 @@ export const CvDocumentView: React.FC<CvDocumentViewProps> = ({
         </div>
       )}
 
-      {/* Rendered Paginated CV Sheets */}
-      {template === 'P00' ? (
+      {/* Rendered Paginated CV or Cover Letter Sheet */}
+      {view === 'cover-letter' ? (
+        <CoverLetterDocument data={data} />
+      ) : template === 'P00' ? (
         <P00PureAtsTemplate data={data} onPageCountChange={setPageCount} />
       ) : template === 'P03' ? (
         <ModernCompactTemplate

@@ -182,6 +182,7 @@ export const AiTailoringOutputSchema = z.object({
       .default([]),
   }),
   recruiterReply: z.string().optional().default(''),
+  coverLetter: z.string().optional().default(''),
 })
 
 export type AiTailoringOutput = z.infer<typeof AiTailoringOutputSchema>
@@ -324,5 +325,6 @@ export interface GenerateTailoredCvResult {
   ats: AtsReport
   tailoredCv: TailoredCvDocument
   recruiterReply: string
+  coverLetter: string
   warnings: string[]
 }
