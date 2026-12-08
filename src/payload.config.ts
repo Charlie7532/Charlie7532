@@ -19,6 +19,7 @@ import { TechCategories } from './collections/TechCategories'
 import { Technologies } from './collections/Technologies'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
+import { CvProfile } from './globals/CvProfile'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { SiteSettings } from './globals/SiteSettings'
@@ -87,7 +88,7 @@ export default buildConfig({
   db: vercelPostgresAdapter({ pool: { connectionString: process.env.DATABASE_URL || '', }, }),
   collections: [CVs, JobApplications, Pages, Posts, Projects, Media, Categories, Clients, Institutes, TechCategories, Technologies, Testimonials, Users, UserAvatar],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, SiteSettings],
+  globals: [Header, Footer, SiteSettings, CvProfile],
   plugins,
   storage: [
     vercelBlobStorage({

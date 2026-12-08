@@ -10,12 +10,16 @@ import './index.scss'
 type SlugComponentProps = {
   fieldToUse: string
   checkboxFieldPath: string
+  prefixFieldToUse?: string
+  preserveCase?: boolean
 } & TextFieldClientProps
 
 export const SlugComponent: React.FC<SlugComponentProps> = ({
   field,
   fieldToUse,
   checkboxFieldPath: checkboxFieldPathFromProps,
+  prefixFieldToUse,
+  preserveCase = false,
   path,
   readOnly: readOnlyFromProps,
 }) => {
@@ -40,17 +44,25 @@ export const SlugComponent: React.FC<SlugComponentProps> = ({
     return fields[fieldToUse]?.value as string
   })
 
+  const prefixFieldValue = useFormFields(([fields]) => {
+    return prefixFieldToUse ? (fields[prefixFieldToUse]?.value as string) : undefined
+  })
+
   useEffect(() => {
     if (checkboxValue) {
       if (targetFieldValue) {
-        const formattedSlug = formatSlug(targetFieldValue)
+        const rawCombined =
+          prefixFieldToUse && prefixFieldValue
+            ? `${prefixFieldValue}-${targetFieldValue}`
+            : targetFieldValue
+        const formattedSlug = formatSlug(rawCombined, preserveCase)
 
         if (value !== formattedSlug) setValue(formattedSlug)
       } else {
         if (value !== '') setValue('')
       }
     }
-  }, [targetFieldValue, checkboxValue, setValue, value])
+  }, [targetFieldValue, prefixFieldToUse, prefixFieldValue, preserveCase, checkboxValue, setValue, value])
 
   const handleLock = useCallback(
     (e: React.MouseEvent<Element>) => {

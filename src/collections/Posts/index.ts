@@ -27,6 +27,11 @@ export const Posts: CollectionConfig = {
   admin: {
     group: 'Website',
     defaultColumns: ['title', 'slug', 'updatedAt'],
+    components: {
+      edit: {
+        PreviewButton: '@/components/Admin/OpenPreviewButton#OpenPreviewButton',
+      },
+    },
     livePreview: createLivePreview('posts'),
     preview: createPreviewURL('posts'),
     useAsTitle: 'title',

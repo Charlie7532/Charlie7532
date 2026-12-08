@@ -21,6 +21,11 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'Website',
     defaultColumns: ['title', 'slug', 'updatedAt'],
+    components: {
+      edit: {
+        PreviewButton: '@/components/Admin/OpenPreviewButton#OpenPreviewButton',
+      },
+    },
     livePreview: createLivePreview('pages'),
     preview: createPreviewURL('pages'),
     useAsTitle: 'title',
