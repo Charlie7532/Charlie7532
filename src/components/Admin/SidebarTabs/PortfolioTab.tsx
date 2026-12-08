@@ -11,6 +11,7 @@ const portfolioGroups: NavTabGroup[] = [
   },
   {
     label: 'CV Builder',
+    globals: ['cv-profile'],
     collections: ['cvs', 'job-applications'],
   },
 ]

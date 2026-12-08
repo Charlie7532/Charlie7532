@@ -31,6 +31,11 @@ export const Projects: CollectionConfig = {
     admin: {
         group: 'Portfolio',
         defaultColumns: ['title', 'clients', 'featured', 'completedAt', 'slug'],
+        components: {
+            edit: {
+                PreviewButton: '@/components/Admin/OpenPreviewButton#OpenPreviewButton',
+            },
+        },
         livePreview: createLivePreview('projects'),
         preview: createPreviewURL('projects'),
         useAsThumbnail: 'heroImage',

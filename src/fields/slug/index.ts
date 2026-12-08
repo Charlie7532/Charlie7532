@@ -5,12 +5,14 @@ import { formatSlugHook } from './formatSlug'
 type Overrides = {
   slugOverrides?: Partial<TextField>
   checkboxOverrides?: Partial<CheckboxField>
+  prefixFieldToUse?: string
+  preserveCase?: boolean
 }
 
 type Slug = (fieldToUse?: string, overrides?: Overrides) => [TextField, CheckboxField]
 
 export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
-  const { slugOverrides, checkboxOverrides } = overrides
+  const { slugOverrides, checkboxOverrides, prefixFieldToUse, preserveCase } = overrides
 
   const checkBoxField: CheckboxField = {
     name: 'slugLock',
@@ -32,7 +34,12 @@ export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
     ...(slugOverrides || {}),
     hooks: {
       // Kept this in for hook or API based updates
-      beforeValidate: [formatSlugHook(fieldToUse)],
+      beforeValidate: [
+        formatSlugHook(fieldToUse, {
+          prefixField: prefixFieldToUse,
+          preserveCase,
+        }),
+      ],
     },
     admin: {
       position: 'sidebar',
@@ -43,6 +50,8 @@ export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
           clientProps: {
             fieldToUse,
             checkboxFieldPath: checkBoxField.name,
+            ...(prefixFieldToUse ? { prefixFieldToUse } : {}),
+            ...(preserveCase ? { preserveCase } : {}),
           },
         },
       },

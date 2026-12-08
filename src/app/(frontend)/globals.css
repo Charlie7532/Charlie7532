@@ -383,3 +383,91 @@ html[data-theme='light'] {
     min-height: calc(100vh - var(--payload-admin-bar-height, 0px));
   }
 }
+
+/* ============================================================
+   Dedicated CV PDF / Print Export Styling
+   Strips site header, footer, admin bar, and screen chrome so
+   only the clean CV sheet is exported to PDF.
+   ============================================================ */
+@page {
+  size: letter portrait;
+  margin: 0;
+}
+
+@media print {
+  html:has(.cv-print-sheet),
+  body:has(.cv-print-sheet) {
+    background: #ffffff !important;
+    color: #171717 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide site chrome (Header, Footer, AdminBar, Next.js dev overlay, floating toolbar) */
+  body:has(.cv-print-sheet) > header,
+  body:has(.cv-print-sheet) > footer,
+  body:has(.cv-print-sheet) header,
+  body:has(.cv-print-sheet) footer,
+  body:has(.cv-print-sheet) nav,
+  body:has(.cv-print-sheet) [data-payload-admin-bar],
+  body:has(.cv-print-sheet) nextjs-portal {
+    display: none !important;
+  }
+
+  .cv-page-wrapper {
+    background: #ffffff !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .cv-print-sheet {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    gap: 0 !important;
+  }
+
+  .cv-page {
+    width: 8.5in !important;
+    max-width: 100% !important;
+    min-height: 11in !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0.48in 0.5in !important;
+    box-shadow: none !important;
+    border: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cv-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .cv-print-sheet h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .cv-print-sheet section {
+    break-inside: auto;
+  }
+
+  .cv-print-sheet .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Ensure two-column layouts stay side-by-side in PDF print */
+  .cv-print-sheet[data-cv-template='P03'] {
+    font-size: 92%;
+  }
+}

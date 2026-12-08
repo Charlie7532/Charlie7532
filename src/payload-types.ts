@@ -139,6 +139,17 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_0D0FC62B".
+ */
+export type LexicalNodes_0D0FC62B =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_0D0FC62B>
+  | SerializedListNode<LexicalNodes_0D0FC62B>
+  | SerializedListItemNode<LexicalNodes_0D0FC62B>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_D67CD960".
  */
 export type LexicalNodes_D67CD960 =
@@ -333,12 +344,14 @@ export interface Config {
     header: Header;
     footer: Footer;
     'site-settings': SiteSetting;
+    'cv-profile': CvProfile;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'cv-profile': CvProfileSelect<false> | CvProfileSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'en' | 'es';
@@ -394,48 +407,79 @@ export interface UserAuthOperations {
  */
 export interface Cv {
   id: number;
-  /**
-   * e.g. "Main CV — Full Stack Developer"
-   */
   title: string;
-  /**
-   * Short headline or professional summary that appears at the top of the CV
-   */
+  headline?: string | null;
   summary?: string | null;
-  /**
-   * Each position / role you want on this CV
-   */
   experiences?:
     | {
         title: string;
         company: string;
         location?: string | null;
-        startDate: string;
-        /**
-         * Leave empty if this is your current role
-         */
-        endDate?: string | null;
         employmentType?: ('full-time' | 'contract' | 'freelance' | 'internship') | null;
-        /**
-         * Your own description of this role — the source of truth used when tailoring CVs
-         */
-        description?: string | null;
-        highlights?:
-          | {
-              highlight?: string | null;
-              id?: string | null;
-            }[]
-          | null;
+        companyUrl?: string | null;
+        startDate: string;
+        endDate?: string | null;
+        isCurrent?: boolean | null;
+        details?: LexicalRichText<LexicalNodes_0D0FC62B> | null;
+        technologies?: (number | Technology)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  includeSkills?: boolean | null;
+  skillGroups?:
+    | {
+        category: string;
+        technologies?: (number | Technology)[] | null;
+        additionalSkills?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  includeProjects?: boolean | null;
+  featuredProjects?: (number | Project)[] | null;
+  customProjects?:
+    | {
+        name: string;
+        role?: string | null;
+        url?: string | null;
+        summary?: string | null;
+        impact?: string | null;
         technologies?: (number | Technology)[] | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Mark this CV as the source of truth for new job applications
+   * Leave empty to inherit automatically from CV Builder → CV Profile. Add rows only if this CV needs custom education entries.
    */
+  education?:
+    | {
+        institute?: (number | null) | Institute;
+        institutionName?: string | null;
+        credential: string;
+        type?: ('degree' | 'certification' | 'bootcamp' | 'course') | null;
+        startDate?: string | null;
+        endDate?: string | null;
+        location?: string | null;
+        credentialUrl?: string | null;
+        highlights?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to inherit automatically from CV Builder → CV Profile.
+   */
+  languages?:
+    | {
+        language: string;
+        proficiency?: ('native' | 'fluent' | 'professional' | 'conversational' | 'basic') | null;
+        id?: string | null;
+      }[]
+    | null;
+  additionalInfo?: string | null;
+  template?: ('P00' | 'P01' | 'P02' | 'P03') | null;
+  versionCode?: string | null;
   isDefault?: boolean | null;
   /**
-   * Used for QR tracking URLs — e.g. /cv/{slug}
+   * /cv/{slug} · /cv/doc/{slug}
    */
   slug?: string | null;
   slugLock?: boolean | null;
@@ -624,34 +668,195 @@ export interface TechCategory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  heroImage?: (number | null) | Media;
+  /**
+   * One or two sentences shown on project cards and the archive page.
+   */
+  summary?: string | null;
+  content?: LexicalRichText<LexicalNodes_C4E0A4A6> | null;
+  /**
+   * When did this project start?
+   */
+  startDate?: string | null;
+  /**
+   * How long did the project take?
+   */
+  duration?: string | null;
+  difficulty?: ('1' | '2' | '3' | '4' | '5') | null;
+  role?: string | null;
+  liveUrl?: string | null;
+  repoUrl?: string | null;
+  /**
+   * Link one or more clients/brands this project was built for
+   */
+  clients?: (number | Client)[] | null;
+  populatedClients?:
+    | {
+        id?: string | null;
+        name?: string | null;
+      }[]
+    | null;
+  /**
+   * Link the technologies / tools used in this project
+   */
+  technologies?: (number | Technology)[] | null;
+  populatedTechnologies?:
+    | {
+        id?: string | null;
+        name?: string | null;
+      }[]
+    | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Show this project in the Featured Projects block
+   */
+  featured?: boolean | null;
+  completedAt?: string | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: number;
+  name: string;
+  logo?: (number | null) | Media;
+  /**
+   * Optional alternate logo for dark backgrounds
+   */
+  logoDark?: (number | null) | Media;
+  website?: string | null;
+  industry?: string | null;
+  description?: string | null;
+  /**
+   * Include this client in the featured clients carousel block
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  title: string;
+  slug: string;
+  parent?: (number | null) | Category;
+  breadcrumbs?:
+    | {
+        doc?: (number | null) | Category;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "institutes".
+ */
+export interface Institute {
+  id: number;
+  name: string;
+  logo?: (number | null) | Media;
+  /**
+   * Optional alternate logo for dark backgrounds
+   */
+  logoDark?: (number | null) | Media;
+  website?: string | null;
+  type?: ('university' | 'certification' | 'bootcamp' | 'other') | null;
+  credential?: string | null;
+  /**
+   * Include this institute in logo carousels
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "job-applications".
  */
 export interface JobApplication {
   id: number;
-  jobTitle: string;
-  company: string;
-  jobUrl?: string | null;
-  source?: ('manual' | 'linkedin_url' | 'other') | null;
   /**
-   * Full job posting text (pasted or auto-extracted)
-   */
-  rawJobDescription?: string | null;
-  /**
-   * Which CV was used as the source of truth for this tailored version
+   * Leave empty to automatically use your Default CV.
    */
   parentCv?: (number | null) | Cv;
+  source?: ('manual' | 'linkedin_url' | 'job_url' | 'recruiter_message' | 'other') | null;
+  jobUrl?: string | null;
+  rawJobDescription?: string | null;
+  targetLanguage?: ('auto' | 'en' | 'es') | null;
+  customInstructions?: string | null;
   /**
-   * Key requirements extracted from the job posting
+   * Auto-extracted by AI if left blank.
    */
+  jobTitle?: string | null;
+  /**
+   * Auto-extracted by AI if left blank.
+   */
+  company?: string | null;
+  recruiterName?: string | null;
+  recruiterCompany?: string | null;
+  workMode?: ('unspecified' | 'remote' | 'hybrid' | 'onsite') | null;
+  location?: string | null;
+  atsScore?: number | null;
+  atsBreakdown?: {
+    keywordMatch?: number | null;
+    experienceAlignment?: number | null;
+    skillsCoverage?: number | null;
+    impactAndClarity?: number | null;
+  };
+  matchedKeywords?:
+    | {
+        keyword: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Keywords requested by the role that were NOT found in your base CV. Review and add to your Master CV if you actually have them.
+   */
+  missingKeywords?:
+    | {
+        keyword: string;
+        importance?: ('required' | 'preferred') | null;
+        suggestion?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  atsRecommendations?:
+    | {
+        recommendation?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   extractedRequirements?:
     | {
         requirement?: string | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Key responsibilities extracted from the job posting
-   */
   extractedResponsibilities?:
     | {
         responsibility?: string | null;
@@ -664,22 +869,85 @@ export interface JobApplication {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Which experiences from the base CV were selected for this tailored version (store the experience array IDs)
-   */
-  selectedExperiences?:
+  tailoredHeadline?: string | null;
+  tailoredSummary?: string | null;
+  tailoredSkills?:
     | {
-        experienceId?: string | null;
+        category: string;
+        skills?:
+          | {
+              name: string;
+              matched?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Professional summary rewritten for this specific job
-   */
-  tailoredSummary?: string | null;
-  /**
-   * Structured CV content tailored to this job — can hold sections, rewritten descriptions, etc. Easier to export to PDF than rich text.
-   */
+  tailoredExperiences?:
+    | {
+        title: string;
+        company: string;
+        relevanceScore?: number | null;
+        location?: string | null;
+        startDate?: string | null;
+        endDate?: string | null;
+        sourceExperienceId?: string | null;
+        summary?: string | null;
+        highlights?:
+          | {
+              highlight: string;
+              id?: string | null;
+            }[]
+          | null;
+        technologies?:
+          | {
+              name: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  tailoredProjects?:
+    | {
+        name: string;
+        role?: string | null;
+        url?: string | null;
+        summary?: string | null;
+        highlights?:
+          | {
+              highlight: string;
+              id?: string | null;
+            }[]
+          | null;
+        technologies?:
+          | {
+              name: string;
+              id?: string | null;
+            }[]
+          | null;
+        sourceProjectId?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  tailoredEducation?:
+    | {
+        credential: string;
+        institution: string;
+        period?: string | null;
+        details?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  tailoredLanguages?:
+    | {
+        language: string;
+        proficiency?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  recruiterReply?: string | null;
   tailoredDescription?:
     | {
         [k: string]: unknown;
@@ -689,19 +957,16 @@ export interface JobApplication {
     | number
     | boolean
     | null;
-  tailoredHighlights?:
-    | {
-        highlight?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  status?: ('draft' | 'ready' | 'submitted') | null;
-  /**
-   * Your personal notes about this application
-   */
+  template?: ('P00' | 'P01' | 'P02' | 'P03') | null;
+  versionCode?: string | null;
+  status?: ('draft' | 'ready' | 'submitted' | 'interviewing' | 'offer' | 'rejected') | null;
+  aiStatus?: ('idle' | 'fetching' | 'generating' | 'completed' | 'failed') | null;
+  aiModel?: string | null;
+  aiGeneratedAt?: string | null;
+  aiError?: string | null;
   notes?: string | null;
   /**
-   * Auto-generated from job title — used for tracking (e.g. /apply/{slug})
+   * /apply/{slug} · /apply/doc/{slug}
    */
   slug?: string | null;
   slugLock?: boolean | null;
@@ -820,26 +1085,6 @@ export interface Post {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  title: string;
-  slug: string;
-  parent?: (number | null) | Category;
-  breadcrumbs?:
-    | {
-        doc?: (number | null) | Category;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1200,92 +1445,6 @@ export interface ArchiveBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'archive';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects".
- */
-export interface Project {
-  id: number;
-  title: string;
-  heroImage?: (number | null) | Media;
-  /**
-   * One or two sentences shown on project cards and the archive page.
-   */
-  summary?: string | null;
-  content?: LexicalRichText<LexicalNodes_C4E0A4A6> | null;
-  /**
-   * When did this project start?
-   */
-  startDate?: string | null;
-  /**
-   * How long did the project take?
-   */
-  duration?: string | null;
-  difficulty?: ('1' | '2' | '3' | '4' | '5') | null;
-  role?: string | null;
-  liveUrl?: string | null;
-  repoUrl?: string | null;
-  /**
-   * Link one or more clients/brands this project was built for
-   */
-  clients?: (number | Client)[] | null;
-  populatedClients?:
-    | {
-        id?: string | null;
-        name?: string | null;
-      }[]
-    | null;
-  /**
-   * Link the technologies / tools used in this project
-   */
-  technologies?: (number | Technology)[] | null;
-  populatedTechnologies?:
-    | {
-        id?: string | null;
-        name?: string | null;
-      }[]
-    | null;
-  categories?: (number | Category)[] | null;
-  /**
-   * Show this project in the Featured Projects block
-   */
-  featured?: boolean | null;
-  completedAt?: string | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "clients".
- */
-export interface Client {
-  id: number;
-  name: string;
-  logo?: (number | null) | Media;
-  /**
-   * Optional alternate logo for dark backgrounds
-   */
-  logoDark?: (number | null) | Media;
-  website?: string | null;
-  industry?: string | null;
-  description?: string | null;
-  /**
-   * Include this client in the featured clients carousel block
-   */
-  featured?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -13749,28 +13908,6 @@ export interface LogoCarouselBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "institutes".
- */
-export interface Institute {
-  id: number;
-  name: string;
-  logo?: (number | null) | Media;
-  /**
-   * Optional alternate logo for dark backgrounds
-   */
-  logoDark?: (number | null) | Media;
-  website?: string | null;
-  type?: ('university' | 'certification' | 'bootcamp' | 'other') | null;
-  credential?: string | null;
-  /**
-   * Include this institute in logo carousels
-   */
-  featured?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -14134,6 +14271,7 @@ export interface PayloadLlmInstruction {
  */
 export interface CvsSelect<T extends boolean = true> {
   title?: T;
+  headline?: T;
   summary?: T;
   experiences?:
     | T
@@ -14141,19 +14279,61 @@ export interface CvsSelect<T extends boolean = true> {
         title?: T;
         company?: T;
         location?: T;
+        employmentType?: T;
+        companyUrl?: T;
         startDate?: T;
         endDate?: T;
-        employmentType?: T;
-        description?: T;
-        highlights?:
-          | T
-          | {
-              highlight?: T;
-              id?: T;
-            };
+        isCurrent?: T;
+        details?: T;
         technologies?: T;
         id?: T;
       };
+  includeSkills?: T;
+  skillGroups?:
+    | T
+    | {
+        category?: T;
+        technologies?: T;
+        additionalSkills?: T;
+        id?: T;
+      };
+  includeProjects?: T;
+  featuredProjects?: T;
+  customProjects?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        url?: T;
+        summary?: T;
+        impact?: T;
+        technologies?: T;
+        id?: T;
+      };
+  education?:
+    | T
+    | {
+        institute?: T;
+        institutionName?: T;
+        credential?: T;
+        type?: T;
+        startDate?: T;
+        endDate?: T;
+        location?: T;
+        credentialUrl?: T;
+        highlights?: T;
+        id?: T;
+      };
+  languages?:
+    | T
+    | {
+        language?: T;
+        proficiency?: T;
+        id?: T;
+      };
+  additionalInfo?: T;
+  template?: T;
+  versionCode?: T;
   isDefault?: T;
   slug?: T;
   slugLock?: T;
@@ -14166,12 +14346,47 @@ export interface CvsSelect<T extends boolean = true> {
  * via the `definition` "job-applications_select".
  */
 export interface JobApplicationsSelect<T extends boolean = true> {
+  parentCv?: T;
+  source?: T;
+  jobUrl?: T;
+  rawJobDescription?: T;
+  targetLanguage?: T;
+  customInstructions?: T;
   jobTitle?: T;
   company?: T;
-  jobUrl?: T;
-  source?: T;
-  rawJobDescription?: T;
-  parentCv?: T;
+  recruiterName?: T;
+  recruiterCompany?: T;
+  workMode?: T;
+  location?: T;
+  atsScore?: T;
+  atsBreakdown?:
+    | T
+    | {
+        keywordMatch?: T;
+        experienceAlignment?: T;
+        skillsCoverage?: T;
+        impactAndClarity?: T;
+      };
+  matchedKeywords?:
+    | T
+    | {
+        keyword?: T;
+        id?: T;
+      };
+  missingKeywords?:
+    | T
+    | {
+        keyword?: T;
+        importance?: T;
+        suggestion?: T;
+        id?: T;
+      };
+  atsRecommendations?:
+    | T
+    | {
+        recommendation?: T;
+        id?: T;
+      };
   extractedRequirements?:
     | T
     | {
@@ -14190,21 +14405,93 @@ export interface JobApplicationsSelect<T extends boolean = true> {
         skill?: T;
         id?: T;
       };
-  selectedExperiences?:
-    | T
-    | {
-        experienceId?: T;
-        id?: T;
-      };
+  tailoredHeadline?: T;
   tailoredSummary?: T;
-  tailoredDescription?: T;
-  tailoredHighlights?:
+  tailoredSkills?:
     | T
     | {
-        highlight?: T;
+        category?: T;
+        skills?:
+          | T
+          | {
+              name?: T;
+              matched?: T;
+              id?: T;
+            };
         id?: T;
       };
+  tailoredExperiences?:
+    | T
+    | {
+        title?: T;
+        company?: T;
+        relevanceScore?: T;
+        location?: T;
+        startDate?: T;
+        endDate?: T;
+        sourceExperienceId?: T;
+        summary?: T;
+        highlights?:
+          | T
+          | {
+              highlight?: T;
+              id?: T;
+            };
+        technologies?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  tailoredProjects?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        url?: T;
+        summary?: T;
+        highlights?:
+          | T
+          | {
+              highlight?: T;
+              id?: T;
+            };
+        technologies?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+        sourceProjectId?: T;
+        id?: T;
+      };
+  tailoredEducation?:
+    | T
+    | {
+        credential?: T;
+        institution?: T;
+        period?: T;
+        details?: T;
+        id?: T;
+      };
+  tailoredLanguages?:
+    | T
+    | {
+        language?: T;
+        proficiency?: T;
+        id?: T;
+      };
+  recruiterReply?: T;
+  tailoredDescription?: T;
+  template?: T;
+  versionCode?: T;
   status?: T;
+  aiStatus?: T;
+  aiModel?: T;
+  aiGeneratedAt?: T;
+  aiError?: T;
   notes?: T;
   slug?: T;
   slugLock?: T;
@@ -15887,6 +16174,27 @@ export interface SiteSetting {
         }[]
       | null;
   };
+  /**
+   * Configure the OpenRouter model and defaults used for CV tailoring and ATS analysis. Set OPENROUTER_API_KEY in .env.local.
+   */
+  openRouter?: {
+    /**
+     * OpenRouter model slug (e.g. google/gemini-2.5-flash, anthropic/claude-3.7-sonnet, openai/gpt-4o-mini).
+     */
+    defaultModel?: string | null;
+    /**
+     * Optional fallback model if the primary model fails or is rate-limited.
+     */
+    fallbackModel?: string | null;
+    /**
+     * Lower values (0.1–0.3) produce more factual, deterministic ATS-tailored CVs.
+     */
+    temperature?: number | null;
+    /**
+     * Optional persistent instructions appended to every CV tailoring prompt (e.g. preferred tone, metric style, spelling variant).
+     */
+    cvSystemInstructions?: string | null;
+  };
   seo?: {
     /**
      * Default meta description for pages that don't have one set
@@ -15897,6 +16205,47 @@ export interface SiteSetting {
      */
     keywords?: string | null;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Your personal identity, contact details, profile photo, default education, and languages shared across all CVs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cv-profile".
+ */
+export interface CvProfile {
+  id: number;
+  fullName: string;
+  email?: string | null;
+  phone?: string | null;
+  location?: string | null;
+  website?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  photo?: (number | null) | Media;
+  education?:
+    | {
+        institute?: (number | null) | Institute;
+        institutionName?: string | null;
+        credential: string;
+        type?: ('degree' | 'certification' | 'bootcamp' | 'course') | null;
+        startDate?: string | null;
+        endDate?: string | null;
+        location?: string | null;
+        credentialUrl?: string | null;
+        highlights?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  languages?:
+    | {
+        language: string;
+        proficiency?: ('native' | 'fluent' | 'professional' | 'conversational' | 'basic') | null;
+        id?: string | null;
+      }[]
+    | null;
+  additionalInfo?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -16070,12 +16419,59 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  openRouter?:
+    | T
+    | {
+        defaultModel?: T;
+        fallbackModel?: T;
+        temperature?: T;
+        cvSystemInstructions?: T;
+      };
   seo?:
     | T
     | {
         siteDescription?: T;
         keywords?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cv-profile_select".
+ */
+export interface CvProfileSelect<T extends boolean = true> {
+  fullName?: T;
+  email?: T;
+  phone?: T;
+  location?: T;
+  website?: T;
+  linkedinUrl?: T;
+  githubUrl?: T;
+  photo?: T;
+  education?:
+    | T
+    | {
+        institute?: T;
+        institutionName?: T;
+        credential?: T;
+        type?: T;
+        startDate?: T;
+        endDate?: T;
+        location?: T;
+        credentialUrl?: T;
+        highlights?: T;
+        id?: T;
+      };
+  languages?:
+    | T
+    | {
+        language?: T;
+        proficiency?: T;
+        id?: T;
+      };
+  additionalInfo?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -16289,14 +16685,6 @@ export interface TaskSchedulePublish {
     type?: ('publish' | 'unpublish') | null;
     locale?: string | null;
     doc?:
-      | ({
-          relationTo: 'cvs';
-          value: number | Cv;
-        } | null)
-      | ({
-          relationTo: 'job-applications';
-          value: number | JobApplication;
-        } | null)
       | ({
           relationTo: 'pages';
           value: number | Page;
@@ -16822,6 +17210,33 @@ export interface SerializedParagraphNode<TChildren> extends SerializedLexicalEle
   textStyle: string;
 }
 
+export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'list';
+  checked?: boolean;
+  listType: 'number' | 'bullet' | 'check';
+  start: number;
+  tag: 'ul' | 'ol';
+}
+
+export interface SerializedListItemNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'listitem';
+  checked?: boolean;
+  value: number;
+}
+
+/** Shape of a Lexical `richText` field. */
+export interface LexicalRichText<TNode> {
+  root: {
+    children: TNode[];
+    direction: LexicalElementDirection;
+    format: LexicalElementFormat;
+    indent: number;
+    type: 'root';
+    /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+    version: number;
+  };
+}
+
 export interface SerializedHeadingNode<
   TChildren,
   TTag extends 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
@@ -16852,33 +17267,6 @@ export interface SerializedAutoLinkNode<TChildren, TFields = LexicalLinkFields> 
 
 export interface SerializedQuoteNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
   type: 'quote';
-}
-
-export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
-  type: 'list';
-  checked?: boolean;
-  listType: 'number' | 'bullet' | 'check';
-  start: number;
-  tag: 'ul' | 'ol';
-}
-
-export interface SerializedListItemNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
-  type: 'listitem';
-  checked?: boolean;
-  value: number;
-}
-
-/** Shape of a Lexical `richText` field. */
-export interface LexicalRichText<TNode> {
-  root: {
-    children: TNode[];
-    direction: LexicalElementDirection;
-    format: LexicalElementFormat;
-    indent: number;
-    type: 'root';
-    /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
-    version: number;
-  };
 }
 
 export interface SerializedHorizontalRuleNode {

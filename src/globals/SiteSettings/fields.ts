@@ -461,6 +461,67 @@ const legalPolicies: Field = {
     }
 }
 
+const openRouterSettings: Field = {
+    name: 'openRouter',
+    type: 'group',
+    label: 'OpenRouter AI (CV Builder)',
+    admin: {
+        description:
+            'Configure the OpenRouter model and defaults used for CV tailoring and ATS analysis. Set OPENROUTER_API_KEY in .env.local.',
+    },
+    fields: [
+        {
+            type: 'row',
+            fields: [
+                {
+                    name: 'defaultModel',
+                    type: 'text',
+                    label: 'Default Model',
+                    defaultValue: 'google/gemini-2.5-flash',
+                    admin: {
+                        width: '50%',
+                        placeholder: 'google/gemini-2.5-flash',
+                        description:
+                            'OpenRouter model slug (e.g. google/gemini-2.5-flash, anthropic/claude-3.7-sonnet, openai/gpt-4o-mini).',
+                    },
+                },
+                {
+                    name: 'fallbackModel',
+                    type: 'text',
+                    label: 'Fallback Model',
+                    defaultValue: 'openai/gpt-4o-mini',
+                    admin: {
+                        width: '50%',
+                        placeholder: 'openai/gpt-4o-mini',
+                        description: 'Optional fallback model if the primary model fails or is rate-limited.',
+                    },
+                },
+            ],
+        },
+        {
+            name: 'temperature',
+            type: 'number',
+            label: 'Temperature',
+            defaultValue: 0.25,
+            min: 0,
+            max: 1,
+            admin: {
+                step: 0.05,
+                description: 'Lower values (0.1–0.3) produce more factual, deterministic ATS-tailored CVs.',
+            },
+        },
+        {
+            name: 'cvSystemInstructions',
+            type: 'textarea',
+            label: 'Global CV Tailoring Instructions',
+            admin: {
+                description:
+                    'Optional persistent instructions appended to every CV tailoring prompt (e.g. preferred tone, metric style, spelling variant).',
+            },
+        },
+    ],
+}
+
 export const siteSettingsFields: Field[] = [
     {
         type: 'tabs',
@@ -482,7 +543,9 @@ export const siteSettingsFields: Field[] = [
             },
             {
                 label: 'Integrations',
-                fields: [],
+                fields: [
+                    openRouterSettings,
+                ],
             },
             {
                 label: 'Advance Settings',

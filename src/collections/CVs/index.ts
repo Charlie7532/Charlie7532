@@ -1,20 +1,33 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '../../access/authenticated'
+import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { createLivePreview, createPreviewURL } from '@/shared/infrastructure/payload/preview/createPreview'
 import { cvsFields } from './fields'
 import { cvsLifecycle } from './lifecycle'
 
 export const CVs: CollectionConfig = {
   slug: 'cvs',
+  labels: {
+    singular: 'CV',
+    plural: "CV's",
+  },
   access: {
     create: authenticated,
     delete: authenticated,
-    read: authenticated,
+    read: authenticatedOrPublished,
     update: authenticated,
   },
   admin: {
     group: 'CV Builder',
-    defaultColumns: ['title', 'slug', 'isDefault', 'updatedAt'],
+    defaultColumns: ['title', 'template', 'slug', 'isDefault', 'updatedAt'],
+    components: {
+      edit: {
+        PreviewButton: '@/modules/cv-builder/interface/components/CvPreviewActions#CvPreviewActions',
+      },
+    },
+    livePreview: createLivePreview('cvs'),
+    preview: createPreviewURL('cvs'),
     useAsTitle: 'title',
   },
   fields: cvsFields,
@@ -24,7 +37,7 @@ export const CVs: CollectionConfig = {
       autosave: {
         interval: 100,
       },
-      schedulePublish: true,
+      schedulePublish: false,
     },
     maxPerDoc: 50,
   },
