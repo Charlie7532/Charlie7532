@@ -3,6 +3,18 @@ import { normalizeTemplateId, type CvTemplateId } from './templateConfig'
 
 export { normalizeTemplateId, type CvTemplateId }
 
+export function formatDocumentFilename(params: {
+  kind: 'cv' | 'cover-letter'
+  fullName?: string
+  codeSlug: string
+}): string {
+  const prefix = params.kind === 'cover-letter' ? 'Cover Letter' : 'CV'
+  const cleanName = params.fullName?.trim()
+  return cleanName
+    ? `${prefix} ${cleanName} [${params.codeSlug}]`
+    : `${prefix} [${params.codeSlug}]`
+}
+
 export interface CvRenderData {
   fullName: string
   headline: string
@@ -151,78 +163,111 @@ export function masterCvToRenderData(
 
 export function jobApplicationToRenderData(
   appDoc: Record<string, any>,
-  fallbackMasterCv?: MasterCv | null,
+  linkedMasterCv?: MasterCv | null,
 ): CvRenderData {
+  // Primary source of truth: the linked CV document in the `cvs` collection.
+  if (linkedMasterCv) {
+    const base = masterCvToRenderData(linkedMasterCv, {
+      template: linkedMasterCv.template || appDoc.template,
+      versionCode: linkedMasterCv.versionCode || appDoc.versionCode,
+    })
+
+    return {
+      ...base,
+      atsScore: typeof appDoc.atsScore === 'number' ? appDoc.atsScore : null,
+      targetRoleLabel: [appDoc.jobTitle, appDoc.company].filter(Boolean).join(' — ') || undefined,
+      company: appDoc.company || undefined,
+      recruiterName: appDoc.recruiterName || undefined,
+      coverLetter: typeof appDoc.coverLetter === 'string' ? appDoc.coverLetter : '',
+    }
+  }
+
+  // Fallback for legacy job applications that have no linked CV yet
   const snapshot = appDoc.tailoredDescription as TailoredCvDocument | undefined
-  const candidate = snapshot?.candidate || fallbackMasterCv?.candidate || { fullName: '' }
+  const candidate = snapshot?.candidate || { fullName: '' }
 
-  const experiences = Array.isArray(appDoc.tailoredExperiences) && appDoc.tailoredExperiences.length > 0
-    ? appDoc.tailoredExperiences.map((e: Record<string, any>) => ({
-        title: String(e.title || ''),
-        company: String(e.company || ''),
-        location: e.location || undefined,
-        period: formatPeriod(e.startDate, e.endDate, false),
-        summary: e.summary || undefined,
-        highlights: Array.isArray(e.highlights)
-          ? e.highlights.map((h: any) => String(h?.highlight || '')).filter(Boolean)
-          : [],
-        technologies: Array.isArray(e.technologies)
-          ? e.technologies.map((t: any) => String(t?.name || '')).filter(Boolean)
-          : [],
-      }))
-    : (snapshot?.experiences || []).map((e) => ({
-        title: e.title,
-        company: e.company,
-        location: e.location,
-        period: formatPeriod(e.startDate, e.endDate, false),
-        summary: e.summary,
-        highlights: e.highlights,
-        technologies: e.technologies,
-      }))
+  const experiences =
+    Array.isArray(appDoc.tailoredExperiences) && appDoc.tailoredExperiences.length > 0
+      ? appDoc.tailoredExperiences.map((e: Record<string, any>) => ({
+          title: String(e.title || ''),
+          company: String(e.company || ''),
+          location: e.location || undefined,
+          period: formatPeriod(e.startDate, e.endDate, false),
+          summary: e.summary || undefined,
+          highlights: Array.isArray(e.highlights)
+            ? e.highlights.map((h: any) => String(h?.highlight || '')).filter(Boolean)
+            : [],
+          technologies: Array.isArray(e.technologies)
+            ? e.technologies.map((t: any) => String(t?.name || '')).filter(Boolean)
+            : [],
+        }))
+      : snapshot?.experiences?.length
+        ? snapshot.experiences.map((e) => ({
+            title: e.title,
+            company: e.company,
+            location: e.location,
+            period: formatPeriod(e.startDate, e.endDate, false),
+            summary: e.summary,
+            highlights: e.highlights,
+            technologies: e.technologies,
+          }))
+        : []
 
-  const projects = Array.isArray(appDoc.tailoredProjects) && appDoc.tailoredProjects.length > 0
-    ? appDoc.tailoredProjects.map((p: Record<string, any>) => ({
-        name: String(p.name || ''),
-        role: p.role || undefined,
-        url: p.url || undefined,
-        summary: p.summary || undefined,
-        highlights: Array.isArray(p.highlights)
-          ? p.highlights.map((h: any) => String(h?.highlight || '')).filter(Boolean)
-          : [],
-        technologies: Array.isArray(p.technologies)
-          ? p.technologies.map((t: any) => String(t?.name || '')).filter(Boolean)
-          : [],
-      }))
-    : snapshot?.projects || []
+  const projects =
+    Array.isArray(appDoc.tailoredProjects) && appDoc.tailoredProjects.length > 0
+      ? appDoc.tailoredProjects.map((p: Record<string, any>) => ({
+          name: String(p.name || ''),
+          role: p.role || undefined,
+          url: p.url || undefined,
+          summary: p.summary || undefined,
+          highlights: Array.isArray(p.highlights)
+            ? p.highlights.map((h: any) => String(h?.highlight || '')).filter(Boolean)
+            : [],
+          technologies: Array.isArray(p.technologies)
+            ? p.technologies.map((t: any) => String(t?.name || '')).filter(Boolean)
+            : [],
+        }))
+      : snapshot?.projects?.length
+        ? snapshot.projects
+        : []
 
-  const education = Array.isArray(appDoc.tailoredEducation) && appDoc.tailoredEducation.length > 0
-    ? appDoc.tailoredEducation.map((edu: Record<string, any>) => ({
-        credential: String(edu.credential || ''),
-        institution: String(edu.institution || ''),
-        period: String(edu.period || ''),
-        details: edu.details || undefined,
-      }))
-    : (snapshot?.education || []).map((edu) => ({
-        credential: edu.credential,
-        institution: edu.institution,
-        period: edu.period || '',
-        details: edu.details,
-      }))
+  const education =
+    Array.isArray(appDoc.tailoredEducation) && appDoc.tailoredEducation.length > 0
+      ? appDoc.tailoredEducation.map((edu: Record<string, any>) => ({
+          credential: String(edu.credential || ''),
+          institution: String(edu.institution || ''),
+          period: String(edu.period || ''),
+          details: edu.details || undefined,
+        }))
+      : snapshot?.education?.length
+        ? snapshot.education.map((edu) => ({
+            credential: edu.credential,
+            institution: edu.institution,
+            period: edu.period || '',
+            details: edu.details,
+          }))
+        : []
 
-  const skillGroups = Array.isArray(appDoc.tailoredSkills) && appDoc.tailoredSkills.length > 0
-    ? appDoc.tailoredSkills.map((g: Record<string, any>) => ({
-        category: String(g.category || 'Skills'),
-        skills: Array.isArray(g.skills)
-          ? g.skills.map((s: any) => ({ name: String(s?.name || ''), matched: Boolean(s?.matched) }))
-          : [],
-      }))
-    : snapshot?.skills || []
+  const skillGroups =
+    Array.isArray(appDoc.tailoredSkills) && appDoc.tailoredSkills.length > 0
+      ? appDoc.tailoredSkills.map((g: Record<string, any>) => ({
+          category: String(g.category || 'Skills'),
+          skills: Array.isArray(g.skills)
+            ? g.skills.map((s: any) => ({ name: String(s?.name || ''), matched: Boolean(s?.matched) }))
+            : [],
+        }))
+      : snapshot?.skills?.length
+        ? snapshot.skills
+        : []
 
-  const languages = Array.isArray(appDoc.tailoredLanguages) && appDoc.tailoredLanguages.length > 0
-    ? appDoc.tailoredLanguages.map((l: Record<string, any>) =>
-        mapLanguage(String(l.language || ''), l.proficiency),
-      )
-    : (snapshot?.languages || []).map((l) => mapLanguage(l.language, l.proficiency))
+  const languages =
+    Array.isArray(appDoc.tailoredLanguages) && appDoc.tailoredLanguages.length > 0
+      ? appDoc.tailoredLanguages.map((l: Record<string, any>) =>
+          mapLanguage(String(l.language || ''), l.proficiency),
+        )
+      : snapshot?.languages?.length
+        ? snapshot.languages.map((l) => mapLanguage(l.language, l.proficiency))
+        : []
 
   return {
     fullName: candidate.fullName || 'Candidate CV',
@@ -234,7 +279,7 @@ export function jobApplicationToRenderData(
     linkedinUrl: candidate.linkedinUrl,
     githubUrl: candidate.githubUrl,
     photoUrl: candidate.photoUrl,
-    summary: appDoc.tailoredSummary || snapshot?.summary || fallbackMasterCv?.summary || '',
+    summary: appDoc.tailoredSummary || snapshot?.summary || '',
     experiences,
     projects,
     education,
@@ -247,6 +292,6 @@ export function jobApplicationToRenderData(
     targetRoleLabel: [appDoc.jobTitle, appDoc.company].filter(Boolean).join(' — ') || undefined,
     company: appDoc.company || undefined,
     recruiterName: appDoc.recruiterName || undefined,
-    coverLetter: appDoc.coverLetter || undefined,
+    coverLetter: typeof appDoc.coverLetter === 'string' ? appDoc.coverLetter : '',
   }
 }

@@ -7,6 +7,7 @@ import React from 'react'
 import configPromise from '@payload-config'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { CvDocumentView } from '@/modules/cv-builder/interface/templates/CvDocumentView'
+import { formatDocumentFilename } from '@/modules/cv-builder/interface/templates/cvDataMapper'
 import { resolveJobApplicationBySlug } from '@/modules/cv-builder/interface/templates/resolveCvDocument'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -15,10 +16,29 @@ type Args = {
   searchParams: Promise<{ template?: string; view?: string }>
 }
 
-export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const { slug = '' } = await params
+export async function generateMetadata({ params, searchParams }: Args): Promise<Metadata> {
+  const [{ isEnabled: draft }, { slug = '' }, resolvedSearch] = await Promise.all([
+    draftMode(),
+    params,
+    searchParams,
+  ])
+  const payload = await getPayload({ config: configPromise })
+  const resolved = await resolveJobApplicationBySlug({
+    payload,
+    slug,
+    draft,
+    templateParam: resolvedSearch.template,
+  })
+  const kind = resolvedSearch.view === 'cover-letter' ? 'cover-letter' : 'cv'
+  const title = resolved
+    ? formatDocumentFilename({
+        kind,
+        fullName: resolved.renderData.fullName,
+        codeSlug: resolved.canonicalSlug,
+      })
+    : `${kind === 'cover-letter' ? 'Cover Letter' : 'CV'} [${slug}]`
   return {
-    title: `Tailored CV ${slug}`,
+    title,
     robots: { index: false, follow: false },
   }
 }

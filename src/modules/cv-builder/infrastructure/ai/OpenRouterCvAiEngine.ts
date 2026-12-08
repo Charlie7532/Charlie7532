@@ -6,7 +6,7 @@ import {
   type MasterCv,
   type TargetLanguage,
 } from '../../domain/models/cvModels'
-import type { CvAiEngine } from '../../domain/ports'
+import type { CvAiEngine, PreviousAtsContext } from '../../domain/ports'
 
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
 
@@ -47,6 +47,7 @@ function buildUserPrompt(params: {
   hintCompany?: string
   targetLanguage: TargetLanguage
   customInstructions?: string
+  previousAts?: PreviousAtsContext
 }): string {
   const languageDirective =
     params.targetLanguage === 'auto'
@@ -55,9 +56,21 @@ function buildUserPrompt(params: {
 
   return JSON.stringify(
     {
-      task: 'Analyze the job description and produce a strictly grounded, ATS-optimized tailored CV.',
+      task: params.previousAts
+        ? `RE-OPTIMIZE the CV to IMPROVE upon the current ATS score of ${params.previousAts.score}/100. You MUST preserve all previously matched keywords and quantified metrics from the CV while naturally weaving in any genuine missing or dropped keywords backed by the candidate's real experience. Never degrade keyword coverage or omit metrics.`
+        : 'Analyze the job description and produce a strictly grounded, ATS-optimized tailored CV.',
       languageDirective,
       customInstructions: params.customInstructions || null,
+      previousAtsOptimizationContext: params.previousAts
+        ? {
+            currentScore: params.previousAts.score,
+            mustPreserveMatchedKeywords: params.previousAts.matchedKeywords,
+            targetMissingKeywordsToAddressIfGrounded: params.previousAts.missingKeywords,
+            ...(params.previousAts.droppedKeywords?.length
+              ? { droppedKeywordsToRestore: params.previousAts.droppedKeywords }
+              : {}),
+          }
+        : null,
       hints: {
         jobUrl: params.jobUrl || null,
         jobTitle: params.hintJobTitle || null,
@@ -161,6 +174,7 @@ export class OpenRouterCvAiEngine implements CvAiEngine {
     hintCompany?: string
     targetLanguage: TargetLanguage
     customInstructions?: string
+    previousAts?: PreviousAtsContext
     settings: AiEngineSettings
   }): Promise<{ output: AiTailoringOutput; modelUsed: string }> {
     if (!this.apiKey?.trim()) {
@@ -205,6 +219,7 @@ export class OpenRouterCvAiEngine implements CvAiEngine {
       hintCompany?: string
       targetLanguage: TargetLanguage
       customInstructions?: string
+      previousAts?: PreviousAtsContext
       settings: AiEngineSettings
     },
   ): Promise<AiTailoringOutput> {
@@ -274,5 +289,114 @@ export class OpenRouterCvAiEngine implements CvAiEngine {
     }
 
     return validated.data
+  }
+
+  async generateCoverLetterOnly(params: {
+    masterCv: MasterCv
+    rawJobDescription: string
+    jobTitle?: string
+    company?: string
+    recruiterName?: string
+    targetLanguage: TargetLanguage
+    customInstructions?: string
+    settings: AiEngineSettings
+  }): Promise<{ coverLetter: string; recruiterReply: string; modelUsed: string }> {
+    if (!this.apiKey?.trim()) {
+      throw new AiProviderError(
+        'OPENROUTER_API_KEY is not configured. Add OPENROUTER_API_KEY to your .env.local file and restart the server.',
+        500,
+      )
+    }
+
+    const modelsToTry = [params.settings.model, params.settings.fallbackModel].filter(
+      (m, idx, arr): m is string => Boolean(m?.trim()) && arr.indexOf(m) === idx,
+    )
+    if (modelsToTry.length === 0) modelsToTry.push('openai/gpt-4o-mini')
+
+    const languageDirective =
+      params.targetLanguage === 'auto'
+        ? 'Match the primary language of the job description (English or Spanish).'
+        : `Write strictly in ${params.targetLanguage === 'es' ? 'Spanish' : 'English'}.`
+
+    let lastError: Error | null = null
+    for (const model of modelsToTry) {
+      try {
+        const response = await fetch(OPENROUTER_API_URL, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${this.apiKey}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': this.siteUrl,
+            'X-Title': this.appName,
+          },
+          body: JSON.stringify({
+            model,
+            temperature: params.settings.temperature,
+            response_format: { type: 'json_object' },
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are an executive technical resume and cover letter writer. Write strictly grounded, high-impact cover letters using ONLY real facts and metrics from the candidate Master CV. Never fabricate employers, metrics, or skills. Output ONLY valid JSON: { "coverLetter": string, "recruiterReply": string }.',
+              },
+              {
+                role: 'user',
+                content: JSON.stringify(
+                  {
+                    task: 'Write a formal 3-paragraph cover letter body (separated by blank lines, no greeting/signature header) and a brief 3-4 sentence recruiter reply/DM.',
+                    languageDirective,
+                    customInstructions: params.customInstructions || null,
+                    roleContext: {
+                      jobTitle: params.jobTitle || null,
+                      company: params.company || null,
+                      recruiterName: params.recruiterName || null,
+                    },
+                    jobDescription: params.rawJobDescription,
+                    masterCv: params.masterCv,
+                  },
+                  null,
+                  2,
+                ),
+              },
+            ],
+          }),
+        })
+
+        if (!response.ok) {
+          const errText = await response.text().catch(() => '')
+          throw new AiProviderError(`OpenRouter HTTP ${response.status}: ${errText.slice(0, 200)}`, 502)
+        }
+
+        const data = (await response.json()) as {
+          choices?: Array<{ message?: { content?: string } }>
+          error?: { message?: string }
+        }
+        if (data.error?.message) throw new AiProviderError(data.error.message, 502)
+
+        const rawContent = data.choices?.[0]?.message?.content
+        if (!rawContent) throw new AiProviderError('Empty OpenRouter response.', 502)
+
+        const parsed = JSON.parse(stripCodeFences(rawContent)) as {
+          coverLetter?: unknown
+          recruiterReply?: unknown
+        }
+        const coverLetter = typeof parsed.coverLetter === 'string' ? parsed.coverLetter.trim() : ''
+        const recruiterReply =
+          typeof parsed.recruiterReply === 'string' ? parsed.recruiterReply.trim() : ''
+
+        if (!coverLetter) {
+          throw new AiProviderError('OpenRouter returned an empty coverLetter.', 502)
+        }
+
+        return { coverLetter, recruiterReply, modelUsed: model }
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err))
+      }
+    }
+
+    throw new AiProviderError(
+      `OpenRouter cover letter generation failed: ${lastError?.message || 'Unknown error'}`,
+      502,
+    )
   }
 }

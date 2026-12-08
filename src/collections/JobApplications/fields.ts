@@ -25,12 +25,9 @@ export const jobApplicationsFields: Field[] = [
               {
                 name: 'parentCv',
                 type: 'relationship',
-                label: 'Base CV Used',
+                label: 'Linked CV',
                 relationTo: 'cvs',
-                admin: {
-                  width: '50%',
-                  description: 'Leave empty to automatically use your Default CV.',
-                },
+                admin: { width: '50%' },
               },
               {
                 name: 'source',
@@ -40,6 +37,7 @@ export const jobApplicationsFields: Field[] = [
                 options: [
                   { label: 'Manual — Paste Description', value: 'manual' },
                   { label: 'LinkedIn — URL Import', value: 'linkedin_url' },
+                  { label: 'LinkedIn DM', value: 'linkedin_dm' },
                   { label: 'Other Job Board URL', value: 'job_url' },
                   { label: 'Recruiter Message / Email', value: 'recruiter_message' },
                   { label: 'Other', value: 'other' },
@@ -49,43 +47,35 @@ export const jobApplicationsFields: Field[] = [
             ],
           },
           {
-            name: 'jobUrl',
-            type: 'text',
-            label: 'Job Posting URL',
-            admin: {
-              placeholder: 'https://www.linkedin.com/jobs/view/...',
-            },
-          },
-          {
-            name: 'rawJobDescription',
-            type: 'textarea',
-            label: 'Raw Job Description / Recruiter Message',
-          },
-          {
             type: 'row',
             fields: [
               {
+                name: 'jobUrl',
+                type: 'text',
+                label: 'Job Posting URL',
+                admin: {
+                  width: '65%',
+                  placeholder: 'https://www.linkedin.com/jobs/view/...',
+                },
+              },
+              {
                 name: 'targetLanguage',
                 type: 'select',
-                label: 'Target CV Language',
+                label: 'Target Language',
                 defaultValue: 'auto',
                 options: [
-                  { label: 'Auto (Match Job Description)', value: 'auto' },
+                  { label: 'Auto', value: 'auto' },
                   { label: 'English', value: 'en' },
                   { label: 'Spanish', value: 'es' },
                 ],
                 admin: { width: '35%' },
               },
-              {
-                name: 'customInstructions',
-                type: 'textarea',
-                label: 'Custom Tailoring Instructions (Optional)',
-                admin: {
-                  width: '65%',
-                  placeholder: 'e.g. Emphasize CRM integrations and AI agent workflows; keep concise for 1-page PDF.',
-                },
-              },
             ],
+          },
+          {
+            name: 'rawJobDescription',
+            type: 'textarea',
+            label: 'Job Description / Recruiter Message',
           },
           {
             type: 'row',
@@ -94,19 +84,13 @@ export const jobApplicationsFields: Field[] = [
                 name: 'jobTitle',
                 type: 'text',
                 label: 'Job Title',
-                admin: {
-                  width: '50%',
-                  description: 'Auto-extracted by AI if left blank.',
-                },
+                admin: { width: '50%' },
               },
               {
                 name: 'company',
                 type: 'text',
-                label: 'Company / Client',
-                admin: {
-                  width: '50%',
-                  description: 'Auto-extracted by AI if left blank.',
-                },
+                label: 'Company',
+                admin: { width: '50%' },
               },
             ],
           },
@@ -116,15 +100,20 @@ export const jobApplicationsFields: Field[] = [
               {
                 name: 'recruiterName',
                 type: 'text',
-                label: 'Recruiter / Contact Name',
-                admin: { width: '33%' },
+                label: 'Recruiter',
+                admin: { width: '50%' },
               },
               {
                 name: 'recruiterCompany',
                 type: 'text',
-                label: 'Staffing Agency / Recruiter Org',
-                admin: { width: '33%' },
+                label: 'Agency',
+                admin: { width: '50%' },
               },
+            ],
+          },
+          {
+            type: 'row',
+            fields: [
               {
                 name: 'workMode',
                 type: 'select',
@@ -136,15 +125,18 @@ export const jobApplicationsFields: Field[] = [
                   { label: 'Hybrid', value: 'hybrid' },
                   { label: 'On-Site', value: 'onsite' },
                 ],
-                admin: { width: '34%' },
+                admin: { width: '50%' },
+              },
+              {
+                name: 'location',
+                type: 'text',
+                label: 'Job Location',
+                admin: {
+                  width: '50%',
+                  placeholder: 'e.g. Remote (US / LATAM)',
+                },
               },
             ],
-          },
-          {
-            name: 'location',
-            type: 'text',
-            label: 'Job Location',
-            admin: { placeholder: 'e.g. Remote (US / LATAM)' },
           },
         ],
       },
@@ -152,60 +144,56 @@ export const jobApplicationsFields: Field[] = [
         label: 'ATS Analysis',
         fields: [
           {
-            type: 'row',
+            name: 'atsScore',
+            type: 'number',
+            label: 'Overall ATS Score (0–100)',
+            min: 0,
+            max: 100,
+          },
+          {
+            name: 'atsBreakdown',
+            type: 'group',
+            label: 'ATS Score Breakdown',
             fields: [
               {
-                name: 'atsScore',
-                type: 'number',
-                label: 'Overall ATS Score (0–100)',
-                min: 0,
-                max: 100,
-                admin: {
-                  width: '25%',
-                },
-              },
-              {
-                name: 'atsBreakdown',
-                type: 'group',
-                label: 'ATS Score Breakdown',
-                admin: { width: '75%' },
+                type: 'row',
                 fields: [
                   {
-                    type: 'row',
-                    fields: [
-                      {
-                        name: 'keywordMatch',
-                        type: 'number',
-                        label: 'Keyword Match %',
-                        min: 0,
-                        max: 100,
-                        admin: { width: '25%' },
-                      },
-                      {
-                        name: 'experienceAlignment',
-                        type: 'number',
-                        label: 'Experience Fit %',
-                        min: 0,
-                        max: 100,
-                        admin: { width: '25%' },
-                      },
-                      {
-                        name: 'skillsCoverage',
-                        type: 'number',
-                        label: 'Skills Coverage %',
-                        min: 0,
-                        max: 100,
-                        admin: { width: '25%' },
-                      },
-                      {
-                        name: 'impactAndClarity',
-                        type: 'number',
-                        label: 'Impact & Clarity %',
-                        min: 0,
-                        max: 100,
-                        admin: { width: '25%' },
-                      },
-                    ],
+                    name: 'keywordMatch',
+                    type: 'number',
+                    label: 'Keyword Match %',
+                    min: 0,
+                    max: 100,
+                    admin: { width: '50%' },
+                  },
+                  {
+                    name: 'experienceAlignment',
+                    type: 'number',
+                    label: 'Experience Fit %',
+                    min: 0,
+                    max: 100,
+                    admin: { width: '50%' },
+                  },
+                ],
+              },
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'skillsCoverage',
+                    type: 'number',
+                    label: 'Skills Coverage %',
+                    min: 0,
+                    max: 100,
+                    admin: { width: '50%' },
+                  },
+                  {
+                    name: 'impactAndClarity',
+                    type: 'number',
+                    label: 'Impact & Clarity %',
+                    min: 0,
+                    max: 100,
+                    admin: { width: '50%' },
                   },
                 ],
               },
@@ -215,6 +203,12 @@ export const jobApplicationsFields: Field[] = [
             name: 'matchedKeywords',
             type: 'array',
             label: 'Matched ATS Keywords',
+            admin: {
+              initCollapsed: true,
+              components: {
+                RowLabel: '@/modules/cv-builder/interface/components/CvRowLabels#KeywordRowLabel',
+              },
+            },
             fields: [
               {
                 name: 'keyword',
@@ -227,10 +221,12 @@ export const jobApplicationsFields: Field[] = [
           {
             name: 'missingKeywords',
             type: 'array',
-            label: 'Missing / Gap Keywords (Not Fabricated)',
+            label: 'Missing Keywords',
             admin: {
-              description:
-                'Keywords requested by the role that were NOT found in your base CV. Review and add to your Master CV if you actually have them.',
+              initCollapsed: true,
+              components: {
+                RowLabel: '@/modules/cv-builder/interface/components/CvRowLabels#KeywordRowLabel',
+              },
             },
             fields: [
               {
@@ -241,7 +237,7 @@ export const jobApplicationsFields: Field[] = [
                     type: 'text',
                     required: true,
                     label: 'Keyword',
-                    admin: { width: '35%' },
+                    admin: { width: '50%' },
                   },
                   {
                     name: 'importance',
@@ -250,24 +246,30 @@ export const jobApplicationsFields: Field[] = [
                     defaultValue: 'preferred',
                     options: [
                       { label: 'Required', value: 'required' },
-                      { label: 'Preferred / Nice-to-Have', value: 'preferred' },
+                      { label: 'Preferred', value: 'preferred' },
                     ],
-                    admin: { width: '25%' },
-                  },
-                  {
-                    name: 'suggestion',
-                    type: 'text',
-                    label: 'Actionable Suggestion',
-                    admin: { width: '40%' },
+                    admin: { width: '50%' },
                   },
                 ],
+              },
+              {
+                name: 'suggestion',
+                type: 'text',
+                label: 'Suggestion',
               },
             ],
           },
           {
             name: 'atsRecommendations',
             type: 'array',
-            label: 'ATS Optimization Recommendations',
+            label: 'ATS Recommendations',
+            admin: {
+              initCollapsed: true,
+              components: {
+                RowLabel:
+                  '@/modules/cv-builder/interface/components/CvRowLabels#RecommendationRowLabel',
+              },
+            },
             fields: [
               {
                 name: 'recommendation',
@@ -280,6 +282,13 @@ export const jobApplicationsFields: Field[] = [
             name: 'extractedRequirements',
             type: 'array',
             label: 'Extracted Requirements',
+            admin: {
+              initCollapsed: true,
+              components: {
+                RowLabel:
+                  '@/modules/cv-builder/interface/components/CvRowLabels#ExtractedItemRowLabel',
+              },
+            },
             fields: [
               {
                 name: 'requirement',
@@ -292,6 +301,13 @@ export const jobApplicationsFields: Field[] = [
             name: 'extractedResponsibilities',
             type: 'array',
             label: 'Extracted Responsibilities',
+            admin: {
+              initCollapsed: true,
+              components: {
+                RowLabel:
+                  '@/modules/cv-builder/interface/components/CvRowLabels#ExtractedItemRowLabel',
+              },
+            },
             fields: [
               {
                 name: 'responsibility',
@@ -304,6 +320,13 @@ export const jobApplicationsFields: Field[] = [
             name: 'extractedNiceToHave',
             type: 'array',
             label: 'Nice-to-Have Skills',
+            admin: {
+              initCollapsed: true,
+              components: {
+                RowLabel:
+                  '@/modules/cv-builder/interface/components/CvRowLabels#ExtractedItemRowLabel',
+              },
+            },
             fields: [
               {
                 name: 'skill',
@@ -311,295 +334,6 @@ export const jobApplicationsFields: Field[] = [
                 label: 'Skill',
               },
             ],
-          },
-        ],
-      },
-      {
-        label: 'Tailored CV',
-        fields: [
-          {
-            name: 'tailoredHeadline',
-            type: 'text',
-            label: 'Tailored Headline',
-          },
-          {
-            name: 'tailoredSummary',
-            type: 'textarea',
-            label: 'Tailored Professional Summary',
-          },
-          {
-            name: 'tailoredSkills',
-            type: 'array',
-            label: 'Tailored Skills (Grouped & Prioritized)',
-            fields: [
-              {
-                name: 'category',
-                type: 'text',
-                required: true,
-                label: 'Category',
-              },
-              {
-                name: 'skills',
-                type: 'array',
-                label: 'Skills',
-                fields: [
-                  {
-                    type: 'row',
-                    fields: [
-                      {
-                        name: 'name',
-                        type: 'text',
-                        required: true,
-                        label: 'Skill',
-                        admin: { width: '70%' },
-                      },
-                      {
-                        name: 'matched',
-                        type: 'checkbox',
-                        label: 'JD Match',
-                        defaultValue: false,
-                        admin: { width: '30%' },
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            name: 'tailoredExperiences',
-            type: 'array',
-            label: 'Tailored Work Experiences',
-            admin: {
-              initCollapsed: true,
-              components: {
-                RowLabel: '@/modules/cv-builder/interface/components/CvRowLabels#ExperienceRowLabel',
-              },
-            },
-            fields: [
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'title',
-                    type: 'text',
-                    required: true,
-                    label: 'Role Title',
-                    admin: { width: '40%' },
-                  },
-                  {
-                    name: 'company',
-                    type: 'text',
-                    required: true,
-                    label: 'Company',
-                    admin: { width: '40%' },
-                  },
-                  {
-                    name: 'relevanceScore',
-                    type: 'number',
-                    label: 'Relevance (0–100)',
-                    min: 0,
-                    max: 100,
-                    admin: { width: '20%' },
-                  },
-                ],
-              },
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'location',
-                    type: 'text',
-                    label: 'Location',
-                    admin: { width: '34%' },
-                  },
-                  {
-                    name: 'startDate',
-                    type: 'text',
-                    label: 'Start Date (YYYY-MM)',
-                    admin: { width: '23%' },
-                  },
-                  {
-                    name: 'endDate',
-                    type: 'text',
-                    label: 'End Date (or Present)',
-                    admin: { width: '23%' },
-                  },
-                  {
-                    name: 'sourceExperienceId',
-                    type: 'text',
-                    label: 'Source ID',
-                    admin: { width: '20%', readOnly: true },
-                  },
-                ],
-              },
-              {
-                name: 'summary',
-                type: 'textarea',
-                label: 'Tailored Role Summary',
-              },
-              {
-                name: 'highlights',
-                type: 'array',
-                label: 'Tailored Bullet Points',
-                fields: [
-                  {
-                    name: 'highlight',
-                    type: 'text',
-                    required: true,
-                    label: 'Bullet',
-                  },
-                ],
-              },
-              {
-                name: 'technologies',
-                type: 'array',
-                label: 'Highlighted Technologies',
-                fields: [
-                  {
-                    name: 'name',
-                    type: 'text',
-                    required: true,
-                    label: 'Technology',
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            name: 'tailoredProjects',
-            type: 'array',
-            label: 'Tailored Projects',
-            fields: [
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'name',
-                    type: 'text',
-                    required: true,
-                    label: 'Project Name',
-                    admin: { width: '40%' },
-                  },
-                  {
-                    name: 'role',
-                    type: 'text',
-                    label: 'Role',
-                    admin: { width: '30%' },
-                  },
-                  {
-                    name: 'url',
-                    type: 'text',
-                    label: 'URL',
-                    admin: { width: '30%' },
-                  },
-                ],
-              },
-              {
-                name: 'summary',
-                type: 'textarea',
-                label: 'Tailored Summary',
-              },
-              {
-                name: 'highlights',
-                type: 'array',
-                label: 'Key Outcomes',
-                fields: [
-                  {
-                    name: 'highlight',
-                    type: 'text',
-                    required: true,
-                    label: 'Outcome',
-                  },
-                ],
-              },
-              {
-                name: 'technologies',
-                type: 'array',
-                label: 'Technologies',
-                fields: [
-                  {
-                    name: 'name',
-                    type: 'text',
-                    required: true,
-                    label: 'Technology',
-                  },
-                ],
-              },
-              {
-                name: 'sourceProjectId',
-                type: 'text',
-                label: 'Source Project ID',
-                admin: { readOnly: true },
-              },
-            ],
-          },
-          {
-            name: 'tailoredEducation',
-            type: 'array',
-            label: 'Education & Certifications',
-            fields: [
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'credential',
-                    type: 'text',
-                    required: true,
-                    label: 'Degree / Certification',
-                    admin: { width: '40%' },
-                  },
-                  {
-                    name: 'institution',
-                    type: 'text',
-                    required: true,
-                    label: 'Institution',
-                    admin: { width: '35%' },
-                  },
-                  {
-                    name: 'period',
-                    type: 'text',
-                    label: 'Period',
-                    admin: { width: '25%' },
-                  },
-                ],
-              },
-              {
-                name: 'details',
-                type: 'text',
-                label: 'Details',
-              },
-            ],
-          },
-          {
-            name: 'tailoredLanguages',
-            type: 'array',
-            label: 'Languages',
-            fields: [
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'language',
-                    type: 'text',
-                    required: true,
-                    label: 'Language',
-                    admin: { width: '50%' },
-                  },
-                  {
-                    name: 'proficiency',
-                    type: 'text',
-                    label: 'Proficiency',
-                    admin: { width: '50%' },
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            name: 'tailoredDescription',
-            type: 'json',
-            label: 'Canonical Tailored CV JSON',
           },
         ],
       },
@@ -614,11 +348,78 @@ export const jobApplicationsFields: Field[] = [
           {
             name: 'coverLetter',
             type: 'textarea',
-            label: 'Formal Cover Letter (1-Page PDF)',
+            label: 'Formal Cover Letter',
+          },
+        ],
+      },
+      {
+        label: 'AI',
+        fields: [
+          {
+            name: 'customInstructions',
+            type: 'textarea',
+            label: 'Custom Tailoring Instructions',
             admin: {
-              description:
-                'Auto-generated alongside your tailored CV. View/download as PDF at /apply/{slug}?view=cover-letter or /apply/doc/{slug}?view=cover-letter.',
+              placeholder: 'e.g. Emphasize CRM integrations and AI agent workflows; keep concise for 1-page PDF.',
             },
+          },
+          {
+            type: 'row',
+            fields: [
+              {
+                name: 'aiStatus',
+                type: 'select',
+                label: 'AI Generation Status',
+                defaultValue: 'idle',
+                options: [
+                  { label: 'Idle', value: 'idle' },
+                  { label: 'Fetching Job URL', value: 'fetching' },
+                  { label: 'Generating CV', value: 'generating' },
+                  { label: 'Completed', value: 'completed' },
+                  { label: 'Failed', value: 'failed' },
+                ],
+                admin: {
+                  width: '50%',
+                  readOnly: true,
+                },
+              },
+              {
+                name: 'aiModel',
+                type: 'text',
+                label: 'AI Model Used',
+                admin: {
+                  width: '50%',
+                  readOnly: true,
+                },
+              },
+            ],
+          },
+          {
+            name: 'aiGeneratedAt',
+            type: 'date',
+            label: 'Last Generated At',
+            admin: {
+              readOnly: true,
+              date: { pickerAppearance: 'dayAndTime' },
+            },
+          },
+          {
+            name: 'aiError',
+            type: 'textarea',
+            label: 'Last AI Error',
+            admin: {
+              readOnly: true,
+            },
+          },
+        ],
+      },
+      {
+        label: 'Notes',
+        fields: [
+          {
+            name: 'notes',
+            type: 'textarea',
+            label: 'Private Notes',
           },
         ],
       },
@@ -631,6 +432,7 @@ export const jobApplicationsFields: Field[] = [
     defaultValue: 'P00',
     options: CV_TEMPLATE_SELECT_OPTIONS,
     admin: {
+      hidden: true,
       position: 'sidebar',
     },
   },
@@ -660,59 +462,6 @@ export const jobApplicationsFields: Field[] = [
       position: 'sidebar',
     },
   },
-  {
-    name: 'aiStatus',
-    type: 'select',
-    label: 'AI Generation Status',
-    defaultValue: 'idle',
-    options: [
-      { label: 'Idle', value: 'idle' },
-      { label: 'Fetching Job URL', value: 'fetching' },
-      { label: 'Generating CV', value: 'generating' },
-      { label: 'Completed', value: 'completed' },
-      { label: 'Failed', value: 'failed' },
-    ],
-    admin: {
-      position: 'sidebar',
-      readOnly: true,
-    },
-  },
-  {
-    name: 'aiModel',
-    type: 'text',
-    label: 'AI Model Used',
-    admin: {
-      position: 'sidebar',
-      readOnly: true,
-    },
-  },
-  {
-    name: 'aiGeneratedAt',
-    type: 'date',
-    label: 'Last Generated At',
-    admin: {
-      position: 'sidebar',
-      readOnly: true,
-      date: { pickerAppearance: 'dayAndTime' },
-    },
-  },
-  {
-    name: 'aiError',
-    type: 'textarea',
-    label: 'Last AI Error',
-    admin: {
-      position: 'sidebar',
-      readOnly: true,
-    },
-  },
-  {
-    name: 'notes',
-    type: 'textarea',
-    label: 'Private Notes',
-    admin: {
-      position: 'sidebar',
-    },
-  },
   ...slugField('versionCode', {
     prefixFieldToUse: 'template',
     preserveCase: true,
@@ -722,4 +471,104 @@ export const jobApplicationsFields: Field[] = [
       },
     },
   }),
+  // Legacy embedded CV fields kept hidden in schema to avoid destructive DB column drops.
+  // Job Applications now link directly to records in the `cvs` collection via `parentCv`.
+  {
+    name: 'tailoredHeadline',
+    type: 'text',
+    admin: { hidden: true },
+  },
+  {
+    name: 'tailoredSummary',
+    type: 'textarea',
+    admin: { hidden: true },
+  },
+  {
+    name: 'tailoredSkills',
+    type: 'array',
+    admin: { hidden: true },
+    fields: [
+      { name: 'category', type: 'text', required: true },
+      {
+        name: 'skills',
+        type: 'array',
+        fields: [
+          { name: 'name', type: 'text', required: true },
+          { name: 'matched', type: 'checkbox', defaultValue: false },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'tailoredExperiences',
+    type: 'array',
+    admin: { hidden: true },
+    fields: [
+      { name: 'title', type: 'text', required: true },
+      { name: 'company', type: 'text', required: true },
+      { name: 'relevanceScore', type: 'number', min: 0, max: 100 },
+      { name: 'location', type: 'text' },
+      { name: 'startDate', type: 'text' },
+      { name: 'endDate', type: 'text' },
+      { name: 'sourceExperienceId', type: 'text' },
+      { name: 'summary', type: 'textarea' },
+      {
+        name: 'highlights',
+        type: 'array',
+        fields: [{ name: 'highlight', type: 'text', required: true }],
+      },
+      {
+        name: 'technologies',
+        type: 'array',
+        fields: [{ name: 'name', type: 'text', required: true }],
+      },
+    ],
+  },
+  {
+    name: 'tailoredProjects',
+    type: 'array',
+    admin: { hidden: true },
+    fields: [
+      { name: 'name', type: 'text', required: true },
+      { name: 'role', type: 'text' },
+      { name: 'url', type: 'text' },
+      { name: 'summary', type: 'textarea' },
+      {
+        name: 'highlights',
+        type: 'array',
+        fields: [{ name: 'highlight', type: 'text', required: true }],
+      },
+      {
+        name: 'technologies',
+        type: 'array',
+        fields: [{ name: 'name', type: 'text', required: true }],
+      },
+      { name: 'sourceProjectId', type: 'text' },
+    ],
+  },
+  {
+    name: 'tailoredEducation',
+    type: 'array',
+    admin: { hidden: true },
+    fields: [
+      { name: 'credential', type: 'text', required: true },
+      { name: 'institution', type: 'text', required: true },
+      { name: 'period', type: 'text' },
+      { name: 'details', type: 'text' },
+    ],
+  },
+  {
+    name: 'tailoredLanguages',
+    type: 'array',
+    admin: { hidden: true },
+    fields: [
+      { name: 'language', type: 'text', required: true },
+      { name: 'proficiency', type: 'text' },
+    ],
+  },
+  {
+    name: 'tailoredDescription',
+    type: 'json',
+    admin: { hidden: true },
+  },
 ]

@@ -800,22 +800,12 @@ export interface Institute {
  */
 export interface JobApplication {
   id: number;
-  /**
-   * Leave empty to automatically use your Default CV.
-   */
   parentCv?: (number | null) | Cv;
-  source?: ('manual' | 'linkedin_url' | 'job_url' | 'recruiter_message' | 'other') | null;
+  source?: ('manual' | 'linkedin_url' | 'linkedin_dm' | 'job_url' | 'recruiter_message' | 'other') | null;
   jobUrl?: string | null;
-  rawJobDescription?: string | null;
   targetLanguage?: ('auto' | 'en' | 'es') | null;
-  customInstructions?: string | null;
-  /**
-   * Auto-extracted by AI if left blank.
-   */
+  rawJobDescription?: string | null;
   jobTitle?: string | null;
-  /**
-   * Auto-extracted by AI if left blank.
-   */
   company?: string | null;
   recruiterName?: string | null;
   recruiterCompany?: string | null;
@@ -834,9 +824,6 @@ export interface JobApplication {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Keywords requested by the role that were NOT found in your base CV. Review and add to your Master CV if you actually have them.
-   */
   missingKeywords?:
     | {
         keyword: string;
@@ -869,6 +856,22 @@ export interface JobApplication {
         id?: string | null;
       }[]
     | null;
+  recruiterReply?: string | null;
+  coverLetter?: string | null;
+  customInstructions?: string | null;
+  aiStatus?: ('idle' | 'fetching' | 'generating' | 'completed' | 'failed') | null;
+  aiModel?: string | null;
+  aiGeneratedAt?: string | null;
+  aiError?: string | null;
+  notes?: string | null;
+  template?: ('P00' | 'P01' | 'P02' | 'P03') | null;
+  versionCode?: string | null;
+  status?: ('draft' | 'ready' | 'submitted' | 'interviewing' | 'offer' | 'rejected') | null;
+  /**
+   * /apply/{slug} · /apply/doc/{slug}
+   */
+  slug?: string | null;
+  slugLock?: boolean | null;
   tailoredHeadline?: string | null;
   tailoredSummary?: string | null;
   tailoredSkills?:
@@ -956,24 +959,6 @@ export interface JobApplication {
     | number
     | boolean
     | null;
-  recruiterReply?: string | null;
-  /**
-   * Auto-generated alongside your tailored CV. View/download as PDF at /apply/{slug}?view=cover-letter or /apply/doc/{slug}?view=cover-letter.
-   */
-  coverLetter?: string | null;
-  template?: ('P00' | 'P01' | 'P02' | 'P03') | null;
-  versionCode?: string | null;
-  status?: ('draft' | 'ready' | 'submitted' | 'interviewing' | 'offer' | 'rejected') | null;
-  aiStatus?: ('idle' | 'fetching' | 'generating' | 'completed' | 'failed') | null;
-  aiModel?: string | null;
-  aiGeneratedAt?: string | null;
-  aiError?: string | null;
-  notes?: string | null;
-  /**
-   * /apply/{slug} · /apply/doc/{slug}
-   */
-  slug?: string | null;
-  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -14353,9 +14338,8 @@ export interface JobApplicationsSelect<T extends boolean = true> {
   parentCv?: T;
   source?: T;
   jobUrl?: T;
-  rawJobDescription?: T;
   targetLanguage?: T;
-  customInstructions?: T;
+  rawJobDescription?: T;
   jobTitle?: T;
   company?: T;
   recruiterName?: T;
@@ -14409,6 +14393,19 @@ export interface JobApplicationsSelect<T extends boolean = true> {
         skill?: T;
         id?: T;
       };
+  recruiterReply?: T;
+  coverLetter?: T;
+  customInstructions?: T;
+  aiStatus?: T;
+  aiModel?: T;
+  aiGeneratedAt?: T;
+  aiError?: T;
+  notes?: T;
+  template?: T;
+  versionCode?: T;
+  status?: T;
+  slug?: T;
+  slugLock?: T;
   tailoredHeadline?: T;
   tailoredSummary?: T;
   tailoredSkills?:
@@ -14488,18 +14485,6 @@ export interface JobApplicationsSelect<T extends boolean = true> {
         id?: T;
       };
   tailoredDescription?: T;
-  recruiterReply?: T;
-  coverLetter?: T;
-  template?: T;
-  versionCode?: T;
-  status?: T;
-  aiStatus?: T;
-  aiModel?: T;
-  aiGeneratedAt?: T;
-  aiError?: T;
-  notes?: T;
-  slug?: T;
-  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

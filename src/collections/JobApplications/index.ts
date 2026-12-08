@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { createLivePreview, createPreviewURL } from '@/shared/infrastructure/payload/preview/createPreview'
+import { generateCoverLetterEndpoint } from '@/modules/cv-builder/interface/api/generateCoverLetterEndpoint'
 import { generateCvEndpoint } from '@/modules/cv-builder/interface/api/generateCvEndpoint'
 import { jobApplicationsFields } from './fields'
 import { jobApplicationsLifecycle } from './lifecycle'
@@ -17,7 +18,7 @@ export const JobApplications: CollectionConfig = {
   },
   admin: {
     group: 'CV Builder',
-    defaultColumns: ['jobTitle', 'company', 'template', 'atsScore', 'aiStatus', 'status', 'updatedAt'],
+    defaultColumns: ['jobTitle', 'company', 'parentCv', 'atsScore', 'aiStatus', 'status', 'updatedAt'],
     components: {
       edit: {
         PreviewButton: '@/modules/cv-builder/interface/components/CvPreviewActions#CvPreviewActions',
@@ -27,7 +28,7 @@ export const JobApplications: CollectionConfig = {
     preview: createPreviewURL('job-applications'),
     useAsTitle: 'jobTitle',
   },
-  endpoints: [generateCvEndpoint],
+  endpoints: [generateCvEndpoint, generateCoverLetterEndpoint],
   fields: jobApplicationsFields,
   hooks: jobApplicationsLifecycle,
   versions: {
