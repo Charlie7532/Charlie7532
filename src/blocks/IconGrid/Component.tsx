@@ -95,9 +95,23 @@ const iconMap: Record<string, React.FC<LucideProps>> = {
 }
 
 const columnClasses: Record<string, string> = {
+    '1': 'grid-cols-1',
     '2': 'grid-cols-1 sm:grid-cols-2',
     '3': 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
     '4': 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+}
+
+/**
+ * Resolve column count so grids never leave awkward single-card orphan rows
+ * (e.g. 4 items in a 3-column grid rendering as 3 + 1).
+ */
+function resolveColumns(columns: string | null | undefined, itemCount: number): string {
+    const requested = columns ?? '3'
+    if (itemCount <= 1) return '1'
+    if (itemCount === 2) return '2'
+    if (itemCount === 4 && requested === '3') return '2'
+    if (itemCount === 3 && requested === '4') return '3'
+    return columnClasses[requested] ? requested : '3'
 }
 
 type Props = IconGridBlockProps
@@ -111,10 +125,11 @@ export const IconGridBlock: React.FC<Props> = ({
     className,
 }) => {
     const paddingClass = getBlockPaddingClass(paddingTop, paddingBottom, 'md')
+    const resolvedColumns = resolveColumns(columns, items?.length ?? 0)
 
     return (
         <div className={cn('not-prose', paddingClass, className)}>
-            <div className={cn('grid gap-6', columnClasses[columns ?? '3'])}>
+            <div className={cn('grid gap-6', columnClasses[resolvedColumns])}>
                 {items?.map((item, index) => {
                     const IconComponent = iconMap[item.icon as string]
                     return (
