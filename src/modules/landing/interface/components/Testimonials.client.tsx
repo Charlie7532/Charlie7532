@@ -1,12 +1,12 @@
 'use client'
 
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Testimonial } from '@/payload-types'
 import { Media } from '@/components/Media'
-import { getLandingContent } from '@/modules/landing/domain/content'
+import { getLandingStoryContent } from '@/modules/landing/domain/storyContent'
 import { useLocale } from '@/providers/Locale'
-import { Reveal, SectionHeading } from './primitives'
+import { ChapterHeader, Reveal } from './primitives'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 export type TestimonialItem = Testimonial
@@ -64,8 +64,10 @@ const TestimonialCard: React.FC<{ t: TestimonialItem; index: number }> = ({ t, i
 
 export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
     const { locale } = useLocale()
-    const { testimonials: copy } = getLandingContent(locale)
+    const { testimonials: copy } = getLandingStoryContent(locale)
     const scrollRef = useRef<HTMLDivElement>(null)
+    const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 })
+    const [isDragging, setIsDragging] = useState(false)
 
     if (!testimonials.length) return null
 
@@ -80,14 +82,42 @@ export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
         })
     }
 
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || !scrollRef.current) return
+        dragState.current = {
+            active: true,
+            startX: e.clientX,
+            scrollLeft: scrollRef.current.scrollLeft,
+        }
+        setIsDragging(true)
+        scrollRef.current.setPointerCapture(e.pointerId)
+    }
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!dragState.current.active || !scrollRef.current) return
+        e.preventDefault()
+        const delta = e.clientX - dragState.current.startX
+        scrollRef.current.scrollLeft = dragState.current.scrollLeft - delta
+    }
+
+    const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!dragState.current.active || !scrollRef.current) return
+        dragState.current.active = false
+        setIsDragging(false)
+        if (scrollRef.current.hasPointerCapture(e.pointerId)) {
+            scrollRef.current.releasePointerCapture(e.pointerId)
+        }
+    }
+
     return (
         <section className="py-16 md:py-24">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <SectionHeading
-                    eyebrow={copy.eyebrow}
-                    title={copy.title}
-                    subtitle={copy.subtitle}
-                />
+            <div className="container">
+                <ChapterHeader left={copy.chapterLeft} right={copy.chapterRight} />
+                <Reveal className="mb-10 max-w-2xl">
+                    <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+                        {copy.title}
+                    </h2>
+                </Reveal>
 
                 {/* Horizontal scroll carousel */}
                 <div className="relative">
@@ -103,7 +133,16 @@ export const TestimonialsClient: React.FC<Props> = ({ testimonials }) => {
                     {/* Generous padding + negative margins so neu shadows aren't clipped by overflow */}
                     <div
                         ref={scrollRef}
-                        className="-mx-6 -my-8 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-6 py-8 scrollbar-hide"
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={endDrag}
+                        onPointerCancel={endDrag}
+                        onDragStart={(e) => e.preventDefault()}
+                        className={`-mx-6 -my-8 flex gap-6 overflow-x-auto px-6 py-8 select-none scrollbar-hide ${
+                            isDragging
+                                ? 'cursor-grabbing'
+                                : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+                        }`}
                         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                     >
                         {testimonials.map((t, i) => (
