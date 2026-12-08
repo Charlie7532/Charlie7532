@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { AppLocale } from '@/providers/Locale/shared'
@@ -14,15 +15,11 @@ import { orderProjectsForArchive } from '../../domain/rules/projectOrderRules'
  * ordering: most recently started first, projects without a start date
  * sinking to the end.
  *
- * In-memory ordering is required because Postgres sorts NULLs first on
- * `DESC` and Payload's sort syntax has no `NULLS LAST` — a per-page SQL
- * sort would float unranked projects to the top of every page instead of
- * the end of the archive.
- *
- * Server-only — imports the Payload config.
+ * Cached under the `'projects'` tag (revalidated immediately on project
+ * publish/update/delete, with a 60s fallback window).
  */
 
-export async function getProjectsArchive(locale: AppLocale = 'en'): Promise<ProjectArchiveItem[]> {
+async function fetchProjectsArchive(locale: AppLocale): Promise<ProjectArchiveItem[]> {
     try {
         const payload = await getPayload({ config: configPromise })
         const result = await payload.find({
@@ -50,4 +47,16 @@ export async function getProjectsArchive(locale: AppLocale = 'en'): Promise<Proj
     } catch {
         return []
     }
+}
+
+export async function getProjectsArchive(locale: AppLocale = 'en'): Promise<ProjectArchiveItem[]> {
+    const getCached = unstable_cache(
+        async () => fetchProjectsArchive(locale),
+        ['projects-archive', locale],
+        {
+            tags: ['projects'],
+            revalidate: 60,
+        },
+    )
+    return getCached()
 }

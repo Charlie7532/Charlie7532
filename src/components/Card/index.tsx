@@ -35,25 +35,31 @@ export const Card: React.FC<{
   return (
     <article
       className={cn(
-        'overflow-hidden hover:cursor-pointer',
+        'neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4 hover:cursor-pointer',
         className,
       )}
       ref={card.ref}
     >
-      <div className="relative w-full aspect-[16/9] overflow-hidden rounded">
-        {!metaImage && (
-          <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500">
-            No image
-          </div>
-        )}
-        {metaImage && typeof metaImage !== 'string' && (
-          <Media
-            resource={metaImage}
-            size="33vw"
-            fill
-            imgClassName="object-cover"
+      <div className="neu-inset rounded-2xl p-2">
+        <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl">
+          {!metaImage && (
+            <div className="flex h-full w-full items-center justify-center font-mono text-sm text-muted">
+              No image
+            </div>
+          )}
+          {metaImage && typeof metaImage !== 'string' && (
+            <Media
+              resource={metaImage}
+              size="33vw"
+              fill
+              imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 rounded-xl border-2 border-[var(--neu-bg)]/85 shadow-[inset_2px_2px_4px_var(--neu-shadow),inset_-1.5px_-1.5px_3px_var(--neu-light)]"
           />
-        )}
+        </div>
       </div>
       <div className="p-4">
         {showCategories && hasCategories && (

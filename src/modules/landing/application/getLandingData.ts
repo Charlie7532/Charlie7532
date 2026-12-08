@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { getProjectsArchive } from '@/collections/Projects/application/useCases/getProjectsArchive'
 import type { FeaturedProjectItem } from '@/modules/landing/interface/components/FeaturedProjects.client'
 import type { LatestPostItem } from '@/modules/landing/interface/components/LatestPosts.client'
 import type { TestimonialItem } from '@/modules/landing/interface/components/Testimonials.client'
@@ -15,34 +16,8 @@ export async function getFeaturedProjects(
     limit = 6,
     locale: AppLocale = 'en',
 ): Promise<FeaturedProjectItem[]> {
-    try {
-        const payload = await getPayload({ config: configPromise })
-        const result = await payload.find({
-            collection: 'projects',
-            depth: 1,
-            limit,
-            locale,
-            fallbackLocale: 'en',
-            overrideAccess: false,
-            where: {
-                featured: { equals: true },
-                _status: { equals: 'published' },
-            },
-            sort: '-completedAt',
-            select: {
-                title: true,
-                slug: true,
-                summary: true,
-                meta: true,
-                heroImage: true,
-                completedAt: true,
-                populatedTechnologies: true,
-            },
-        })
-        return result.docs as FeaturedProjectItem[]
-    } catch {
-        return []
-    }
+    const archive = await getProjectsArchive(locale)
+    return archive.slice(0, limit)
 }
 
 export async function getLatestPosts(

@@ -38,19 +38,25 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                     href={`/projects/${project.slug}`}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
-                    <div className="neu-inset relative aspect-[16/10] overflow-hidden rounded-2xl">
-                        {image ? (
-                            <Media
-                                resource={image}
-                                size="(max-width: 768px) 100vw, 50vw"
-                                fill
-                                imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
+                    <div className="neu-inset rounded-2xl p-2">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
+                            {image ? (
+                                <Media
+                                    resource={image}
+                                    size="(max-width: 768px) 100vw, 50vw"
+                                    fill
+                                    imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                            ) : (
+                                <div className="flex h-full w-full items-center justify-center font-mono text-sm text-muted">
+                                    {project.title}
+                                </div>
+                            )}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-10 rounded-xl border-2 border-[var(--neu-bg)]/85 shadow-[inset_2px_2px_4px_var(--neu-shadow),inset_-1.5px_-1.5px_3px_var(--neu-light)]"
                             />
-                        ) : (
-                            <div className="flex h-full w-full items-center justify-center font-mono text-sm text-muted">
-                                {project.title}
-                            </div>
-                        )}
+                        </div>
                     </div>
                     <div className="flex flex-1 flex-col p-5 md:p-6">
                         {client && (

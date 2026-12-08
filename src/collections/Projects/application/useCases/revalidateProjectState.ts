@@ -28,6 +28,7 @@ export function revalidateProjectStateOnUpdate(
     // with the shared tags — not only the project's detail page.
     const archivePath = getProjectsArchivePath()
     logger.info(`Revalidating projects archive at path: ${archivePath}`)
+    cacheRevalidator.revalidatePath('/')
     cacheRevalidator.revalidatePath(archivePath)
     cacheRevalidator.revalidateTag('projects')
     cacheRevalidator.revalidateTag('projects-sitemap')
@@ -51,6 +52,7 @@ export function revalidateProjectStateOnDelete(
 ): void {
     if (requiresRevalidationOnDelete()) {
         const path = getProjectWebPath(deletedDoc?.slug)
+        cacheRevalidator.revalidatePath('/')
         cacheRevalidator.revalidatePath(path)
         cacheRevalidator.revalidatePath(getProjectsArchivePath())
         cacheRevalidator.revalidateTag('projects')
