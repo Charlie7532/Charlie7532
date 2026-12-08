@@ -33,3 +33,20 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
         <NeuDivider className="mx-auto mt-8 w-24" />
     </Reveal>
 )
+
+type ChapterHeaderProps = {
+    left: string
+    right: string
+    className?: string
+}
+
+/** Lentic-style architectural chapter bar with hairline divider and left/right mono coordinates */
+export const ChapterHeader: React.FC<ChapterHeaderProps> = ({ left, right, className }) => (
+    <div className={cn('mb-12 md:mb-16', className)}>
+        <NeuDivider className="mb-4 w-full" />
+        <div className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+            <span>{left}</span>
+            <span className="text-right">{right}</span>
+        </div>
+    </div>
+)

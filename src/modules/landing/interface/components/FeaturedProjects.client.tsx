@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Project } from '@/payload-types'
 import { Media } from '@/components/Media'
-import { getLandingContent } from '@/modules/landing/domain/content'
+import { getLandingStoryContent } from '@/modules/landing/domain/storyContent'
 import { useLocale } from '@/providers/Locale'
-import { Reveal, SectionHeading } from './primitives'
+import { ChapterHeader, Reveal } from './primitives'
 
 export type FeaturedProjectItem = Pick<
     Project,
@@ -110,37 +110,43 @@ const ProjectTile: React.FC<{
 
 export const FeaturedProjectsClient: React.FC<Props> = ({ projects }) => {
     const { locale } = useLocale()
-    const { featuredProjects } = getLandingContent(locale)
+    const { work } = getLandingStoryContent(locale)
 
     if (!projects.length) return null
 
     return (
-        <section id="recent-work" className="py-20 md:py-28">
+        <section id="recent-work" className="py-16 md:py-24">
             <div className="container">
-                <SectionHeading
-                    eyebrow={featuredProjects.eyebrow}
-                    title={featuredProjects.title}
-                    subtitle={featuredProjects.subtitle}
-                />
+                <ChapterHeader left={work.chapterLeft} right={work.chapterRight} />
+
+                <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                    <Reveal className="max-w-2xl">
+                        <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+                            {work.title}
+                        </h2>
+                        <p className="mt-3 text-base text-muted">{work.subtitle}</p>
+                    </Reveal>
+                    <Reveal index={1}>
+                        <Link
+                            href="/projects"
+                            className="neu-button inline-block rounded-full px-6 py-2.5 font-mono text-xs font-medium text-foreground"
+                        >
+                            {work.allProjectsLabel}
+                        </Link>
+                    </Reveal>
+                </div>
+
                 <ul className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
                     {projects.map((project, i) => (
                         <ProjectTile
                             key={project.id}
                             project={project}
                             index={i}
-                            liveLabel={featuredProjects.statusLive}
-                            inDevLabel={featuredProjects.statusInDev}
+                            liveLabel={work.statusLive}
+                            inDevLabel={work.statusInDev}
                         />
                     ))}
                 </ul>
-                <Reveal className="mt-12 text-center">
-                    <Link
-                        href="/projects"
-                        className="neu-button inline-block rounded-full px-7 py-3 text-sm font-semibold text-foreground"
-                    >
-                        {featuredProjects.allProjectsLabel}
-                    </Link>
-                </Reveal>
             </div>
         </section>
     )
