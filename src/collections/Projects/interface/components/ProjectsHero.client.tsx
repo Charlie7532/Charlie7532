@@ -12,6 +12,7 @@ import {
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
+import { setProjectTransitionPreview } from '@/utilities/transitionPreviewStore'
 import type { ProjectArchiveItem } from '../../domain/models/archive'
 
 type Props = {
@@ -69,6 +70,8 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                     href={`/projects/${project.slug}`}
                     prefetch={true}
                     transitionTypes={['nav-forward']}
+                    onPointerDown={() => setProjectTransitionPreview(project)}
+                    onClick={() => setProjectTransitionPreview(project)}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     <div className="neu-inset rounded-2xl p-2">

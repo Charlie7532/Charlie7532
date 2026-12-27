@@ -15,8 +15,15 @@ import {
   getProjectMetaTransitionName,
   getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
+import {
+  setPostTransitionPreview,
+  setProjectTransitionPreview,
+} from '@/utilities/transitionPreviewStore'
 
-export type CardPostData = Pick<Post, 'slug' | 'categories' | 'meta' | 'title'>
+export type CardPostData = Pick<Post, 'slug' | 'categories' | 'meta' | 'title'> & {
+  heroImage?: Post['heroImage']
+  publishedAt?: Post['publishedAt']
+}
 export type CardProjectData = Pick<Project, 'slug' | 'categories' | 'meta' | 'title' | 'summary'>
 export type CardDoc = CardPostData | CardProjectData
 
@@ -39,6 +46,25 @@ export const Card: React.FC<{
   const titleToUse = titleFromProps || title
   const displayDescription = description?.replace(/\s/g, ' ') || summary
   const href = `/${relationTo}/${slug}`
+  const cardPost = doc as CardPostData | undefined
+  const storePreview = () => {
+    if (!doc?.slug) return
+    if (relationTo === 'posts') {
+      setPostTransitionPreview({
+        slug: doc.slug,
+        title: titleToUse,
+        categories: doc.categories,
+        meta: doc.meta,
+        heroImage: cardPost?.heroImage ?? doc.meta?.image ?? null,
+        publishedAt: cardPost?.publishedAt ?? null,
+      })
+    } else if (relationTo === 'projects') {
+      setProjectTransitionPreview({
+        ...doc,
+        heroImage: (doc as any).heroImage ?? doc.meta?.image ?? null,
+      })
+    }
+  }
   const transitionName =
     relationTo === 'posts'
       ? getPostHeroTransitionName(slug)
@@ -142,6 +168,8 @@ export const Card: React.FC<{
                     prefetch={true}
                     ref={link.ref}
                     transitionTypes={['nav-forward']}
+                    onPointerDown={storePreview}
+                    onClick={storePreview}
                   >
                     {titleToUse}
                   </Link>
@@ -155,6 +183,8 @@ export const Card: React.FC<{
                   prefetch={true}
                   ref={link.ref}
                   transitionTypes={['nav-forward']}
+                  onPointerDown={storePreview}
+                  onClick={storePreview}
                 >
                   {titleToUse}
                 </Link>

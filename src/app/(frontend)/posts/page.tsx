@@ -23,6 +23,8 @@ export default async function Page() {
       title: true,
       slug: true,
       categories: true,
+      heroImage: true,
+      publishedAt: true,
       meta: true,
     },
   })

@@ -491,9 +491,12 @@ html[data-theme='light'] {
 
 /* Shared cover image — expands / collapses smoothly across all hero styles */
 ::view-transition-group(.morph) {
-  animation-duration: 440ms;
+  animation-duration: 520ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 50;
+  border-radius: 1.25rem;
+  overflow: clip;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
 }
 ::view-transition-old(.morph),
 ::view-transition-new(.morph) {
@@ -505,7 +508,7 @@ html[data-theme='light'] {
 
 /* Shared text elements (title, summary, client/category eyebrow) — glide without squashing */
 ::view-transition-group(.morph-text) {
-  animation-duration: 440ms;
+  animation-duration: 520ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 60;
 }
@@ -518,10 +521,10 @@ html[data-theme='light'] {
   object-position: left top;
 }
 ::view-transition-old(.morph-text) {
-  animation: vt-fade-out 160ms ease-out both;
+  animation: vt-fade-out 180ms ease-out both;
 }
 ::view-transition-new(.morph-text) {
-  animation: vt-fade-in 260ms ease-out 90ms both;
+  animation: vt-fade-in 280ms ease-out 100ms both;
 }
 
 /* Page choreography — archive cards step back while clicked item expands */
@@ -540,9 +543,12 @@ html[data-theme='light'] {
   animation: vt-detail-out 150ms ease-in both;
 }
 
-/* Suspense skeleton handoff */
+/* Suspense body handoff — hero stays still while skeleton swaps to real prose */
 ::view-transition-old(.vt-skeleton-exit) {
   animation: vt-fade-out 140ms ease-out both;
+}
+::view-transition-new(.vt-body-enter) {
+  animation: vt-detail-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
 }
 
 @keyframes vt-fade-out {

@@ -3,7 +3,7 @@
 import React, { ViewTransition } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import type { Project } from '@/payload-types'
+import type { ProjectArchiveItem } from '@/collections/Projects/domain/models/archive'
 import { Media } from '@/components/Media'
 import { getLandingStoryContent } from '@/modules/landing/domain/storyContent'
 import { useLocale } from '@/providers/Locale'
@@ -12,12 +12,10 @@ import {
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
+import { setProjectTransitionPreview } from '@/utilities/transitionPreviewStore'
 import { ChapterHeader, Reveal } from './primitives'
 
-export type FeaturedProjectItem = Pick<
-    Project,
-    'id' | 'title' | 'slug' | 'summary' | 'meta' | 'heroImage' | 'completedAt' | 'populatedTechnologies'
->
+export type FeaturedProjectItem = ProjectArchiveItem
 
 type Props = {
     projects: FeaturedProjectItem[]
@@ -74,6 +72,8 @@ const ProjectTile: React.FC<{
                     href={`/projects/${project.slug}`}
                     prefetch={true}
                     transitionTypes={['nav-forward']}
+                    onPointerDown={() => setProjectTransitionPreview(project)}
+                    onClick={() => setProjectTransitionPreview(project)}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     {/* Recessed neumorphic well with a thin machined bezel frame resting over the image */}

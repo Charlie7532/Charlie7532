@@ -4,6 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { unstable_cache } from 'next/cache'
 import React, { cache, ViewTransition } from 'react'
 
 import { generateMeta } from '@/utilities/generateMeta'
@@ -53,7 +54,9 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
                 <PayloadRedirects disableNotFound url={url} />
                 {draft && <LivePreviewListener />}
                 <ProjectHero project={project} locale={locale} />
-                <ProjectArticle project={project} />
+                <ViewTransition enter="vt-body-enter" default="none">
+                    <ProjectArticle project={project} />
+                </ViewTransition>
             </article>
         </ViewTransition>
     )
@@ -65,21 +68,50 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     return generateMeta({ doc: project })
 }
 
-const queryProjectBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
-    const { isEnabled: draft } = await draftMode()
+async function fetchPublishedProjectBySlug(slug: string, locale: AppLocale) {
     const payload = await getPayload({ config: configPromise })
-
     const result = await payload.find({
         collection: 'projects',
-        draft,
+        draft: false,
         limit: 1,
         locale,
         fallbackLocale: 'en',
-        overrideAccess: draft,
+        overrideAccess: false,
         pagination: false,
         depth: 3,
         where: { slug: { equals: slug } },
     })
 
     return result.docs?.[0] || null
+}
+
+const queryProjectBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
+    const { isEnabled: draft } = await draftMode()
+
+    if (draft) {
+        const payload = await getPayload({ config: configPromise })
+        const result = await payload.find({
+            collection: 'projects',
+            draft: true,
+            limit: 1,
+            locale,
+            fallbackLocale: 'en',
+            overrideAccess: true,
+            pagination: false,
+            depth: 3,
+            where: { slug: { equals: slug } },
+        })
+        return result.docs?.[0] || null
+    }
+
+    const getCached = unstable_cache(
+        async () => fetchPublishedProjectBySlug(slug, locale),
+        ['project-detail', slug, locale],
+        {
+            tags: ['projects', `project-${slug}`],
+            revalidate: 300,
+        },
+    )
+
+    return getCached()
 })
