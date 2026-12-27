@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import type { Post } from '@/payload-types'
 import { PostHero } from '@/heros/PostHero'
@@ -35,6 +35,12 @@ const PostDetailShellInner: React.FC<{
     () => ({ hasShellHero, hydratePost }),
     [hasShellHero, hydratePost],
   )
+
+  useLayoutEffect(() => {
+    if (typeof window !== 'undefined' && !window.location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+  }, [slug])
 
   return (
     <PostDetailShellContext.Provider value={contextValue}>

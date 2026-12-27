@@ -19,11 +19,9 @@ import {
 import {
   markForwardTransitionStart,
   saveArchiveOrigin,
-  setActiveTransitionSlug,
   setPostTransitionPreview,
   setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
-import { useActiveTransitionSlug } from '@/utilities/useActiveTransitionSlug'
 
 export type CardPostData = Pick<Post, 'slug' | 'categories' | 'meta' | 'title'> & {
   heroImage?: Post['heroImage']
@@ -45,8 +43,6 @@ export const Card: React.FC<{
   const { className, doc, relationTo, showCategories, title: titleFromProps } = props
 
   const { slug, categories, meta, title } = doc || {}
-  const activeSlug = useActiveTransitionSlug()
-  const isActive = Boolean(slug && activeSlug === slug)
   const summary = (doc as CardProjectData)?.summary
   const { description, image: metaImage } = meta || {}
 
@@ -78,14 +74,7 @@ export const Card: React.FC<{
     storePreview()
   }, [storePreview])
 
-  const activateCard = () => {
-    if (doc?.slug) {
-      setActiveTransitionSlug(doc.slug)
-    }
-  }
-
   const handlePointerDown = () => {
-    activateCard()
     storePreview()
     if (doc?.slug && (relationTo === 'posts' || relationTo === 'projects')) {
       saveArchiveOrigin(relationTo, pathname, doc.slug)
@@ -99,20 +88,18 @@ export const Card: React.FC<{
     }
   }
 
-  const transitionName = isActive
-    ? relationTo === 'posts'
+  const transitionName =
+    relationTo === 'posts'
       ? getPostHeroTransitionName(slug)
       : relationTo === 'projects'
         ? getProjectHeroTransitionName(slug)
         : undefined
-    : undefined
-  const titleTransitionName = isActive
-    ? relationTo === 'posts'
+  const titleTransitionName =
+    relationTo === 'posts'
       ? getPostTitleTransitionName(slug)
       : relationTo === 'projects'
         ? getProjectTitleTransitionName(slug)
         : undefined
-    : undefined
 
   const coverFrame = (
     <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl">
@@ -143,8 +130,6 @@ export const Card: React.FC<{
         className,
       )}
       ref={card.ref}
-      onMouseEnter={activateCard}
-      onFocus={activateCard}
       onPointerDown={handlePointerDown}
     >
       <div className="neu-inset rounded-2xl p-2">
@@ -189,6 +174,7 @@ export const Card: React.FC<{
                   <Link
                     className="not-prose"
                     href={href}
+                    scroll={false}
                     prefetch={true}
                     ref={link.ref}
                     transitionTypes={['nav-forward']}
@@ -204,6 +190,7 @@ export const Card: React.FC<{
                 <Link
                   className="not-prose"
                   href={href}
+                  scroll={false}
                   prefetch={true}
                   ref={link.ref}
                   transitionTypes={['nav-forward']}

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, ViewTransition } from 'react'
+import React, { ViewTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, Github } from 'lucide-react'
 import { Media } from '@/components/Media'
@@ -12,7 +12,6 @@ import {
     HERO_SECONDARY_DELAY_MS,
     HERO_STATS_DELAY_MS,
     markArchiveReturnPending,
-    setActiveTransitionSlug,
 } from '@/utilities/transitionPreviewStore'
 import {
     getProjectHeroTransitionName,
@@ -69,12 +68,6 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
 
     const isEs = locale === 'es'
     const hasHeroImage = Boolean(heroImage && typeof heroImage === 'object')
-
-    useEffect(() => {
-        if (slug) {
-            setActiveTransitionSlug(slug)
-        }
-    }, [slug])
     const requestedStyle: HeroStyle =
         rawHeroStyle === 'editorial' || rawHeroStyle === 'fullbleed' || rawHeroStyle === 'split'
             ? rawHeroStyle
@@ -233,11 +226,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
             scroll={!origin}
             prefetch={true}
             transitionTypes={['nav-back']}
-            onPointerDown={() => setActiveTransitionSlug(slug)}
-            onClick={() => {
-                setActiveTransitionSlug(slug)
-                markArchiveReturnPending('projects')
-            }}
+            onClick={() => markArchiveReturnPending('projects')}
             className={cn(
                 'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
                 inverted

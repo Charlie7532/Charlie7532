@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { ProjectHero } from '@/heros/ProjectHero'
 import { useLocale } from '@/providers/Locale'
@@ -39,6 +39,12 @@ const ProjectDetailShellInner: React.FC<{
     () => ({ hasShellHero, hydrateProject }),
     [hasShellHero, hydrateProject],
   )
+
+  useLayoutEffect(() => {
+    if (typeof window !== 'undefined' && !window.location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+  }, [slug])
 
   return (
     <ProjectDetailShellContext.Provider value={contextValue}>

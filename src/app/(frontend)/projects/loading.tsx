@@ -21,7 +21,11 @@ export default function ProjectsLoading() {
     const gridItems = cachedProjects.slice(GRID_OFFSET)
 
     return (
-      <ViewTransition enter={{ 'nav-back': 'vt-archive-enter', default: 'none' }} default="none">
+      <ViewTransition
+        enter={{ 'nav-back': 'vt-archive-enter', default: 'none' }}
+        exit={{ 'nav-forward': 'vt-archive-exit', default: 'none' }}
+        default="none"
+      >
         <div className="pt-24 pb-24">
           <ArchiveScrollBridge kind="projects" items={cachedProjects} pathOverride="/projects" />
           <div className="container">
