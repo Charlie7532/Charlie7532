@@ -16,6 +16,8 @@ import {
     getProjectHeroTransitionName,
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
+    HERO_IMAGE_SHARE,
+    HERO_TEXT_SHARE,
 } from '@/utilities/viewTransitions'
 import { cn } from '@/utilities/ui'
 import type { AppLocale } from '@/providers/Locale/shared'
@@ -202,7 +204,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
 
     const renderTitle = (className: string) =>
         titleTransitionName ? (
-            <ViewTransition name={titleTransitionName} share="morph-text" default="none">
+            <ViewTransition name={titleTransitionName} share={HERO_TEXT_SHARE} default="none">
                 <h1 className={cn('w-fit', className)}>{title}</h1>
             </ViewTransition>
         ) : (
@@ -212,7 +214,11 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
     const renderSummary = (className: string) =>
         summary ? (
             summaryTransitionName ? (
-                <ViewTransition name={summaryTransitionName} share="morph-text" default="none">
+                <ViewTransition
+                    name={summaryTransitionName}
+                    share={HERO_TEXT_SHARE}
+                    default="none"
+                >
                     <p className={className}>{summary}</p>
                 </ViewTransition>
             ) : (
@@ -256,7 +262,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         return (
             <div className="relative -mt-[5.75rem] flex min-h-[540px] items-end overflow-hidden pt-[7rem] md:min-h-[620px]">
                 {transitionName ? (
-                    <ViewTransition name={transitionName} share="morph" default="none">
+                    <ViewTransition name={transitionName} share={HERO_IMAGE_SHARE} default="none">
                         {bgImage}
                     </ViewTransition>
                 ) : (
@@ -405,7 +411,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                                     {transitionName ? (
                                         <ViewTransition
                                             name={transitionName}
-                                            share="morph"
+                                            share={HERO_IMAGE_SHARE}
                                             default="none"
                                         >
                                             {splitCover}

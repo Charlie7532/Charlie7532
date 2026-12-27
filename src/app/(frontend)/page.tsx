@@ -1,3 +1,4 @@
+import React, { ViewTransition } from 'react'
 import type { Metadata } from 'next'
 import { LandingPage } from '@/modules/landing/interface/LandingPage'
 import { getLandingContent } from '@/modules/landing/domain/content'
@@ -19,7 +20,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function HomePage() {
-  return <LandingPage />
+  return (
+    <ViewTransition
+      enter={{ 'nav-back': 'vt-archive-enter', default: 'none' }}
+      exit={{ 'nav-forward': 'vt-archive-exit', default: 'none' }}
+      default="none"
+    >
+      <div>
+        <LandingPage />
+      </div>
+    </ViewTransition>
+  )
 }
 
 // Previous Payload template (kept for reference):

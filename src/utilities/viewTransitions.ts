@@ -34,3 +34,19 @@ export const getPostTitleTransitionName = (slug?: string | null): string | undef
 
 export const getPostMetaTransitionName = (slug?: string | null): string | undefined =>
   makeName('post-meta', slug)
+
+/**
+ * Directional ViewTransition `share` presets:
+ * - Forward (`default`): morph runs immediately (`0ms` delay).
+ * - Back (`nav-back`): morph holds still during `0–200ms` while surrounding
+ *   detail elements collapse and disappear, then glides back into the archive.
+ */
+export const HERO_IMAGE_SHARE: { 'nav-back': string; default: string } = {
+  'nav-back': 'morph-back',
+  default: 'morph',
+}
+
+export const HERO_TEXT_SHARE: { 'nav-back': string; default: string } = {
+  'nav-back': 'morph-text-back',
+  default: 'morph-text',
+}

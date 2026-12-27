@@ -7,7 +7,10 @@ import { TechStackBlock } from '@/blocks/TechStack/Component'
 import { Media } from '@/components/Media'
 import { NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
-import { getProjectHeroTransitionName } from '@/utilities/viewTransitions'
+import {
+    getProjectHeroTransitionName,
+    HERO_IMAGE_SHARE,
+} from '@/utilities/viewTransitions'
 import { cn } from '@/utilities/ui'
 import { useLocale } from '@/providers/Locale'
 
@@ -92,7 +95,7 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                                         {transitionName ? (
                                             <ViewTransition
                                                 name={transitionName}
-                                                share="morph"
+                                                share={HERO_IMAGE_SHARE}
                                                 default="none"
                                             >
                                                 {editorialCoverInner}

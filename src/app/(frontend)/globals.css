@@ -527,9 +527,58 @@ html[data-theme='light'] {
   animation: vt-fade-in 260ms ease-out 90ms both;
 }
 
-/* Phase 2 exit: secondary hero chrome drops cleanly on Back */
+/* Back Stage 1 (0–200ms): non-shared detail elements collapse & disappear first */
 ::view-transition-old(.vt-hero-secondary-out) {
-  animation: vt-collapse-drop 180ms ease-in both;
+  animation: vt-collapse-drop 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;
+}
+
+/* Back Stage 2 (200–640ms): shared cover image holds still, then returns to archive */
+::view-transition-group(.morph-back) {
+  animation-duration: 440ms;
+  animation-delay: 200ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 50;
+  border-radius: 1.25rem;
+  overflow: clip;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+::view-transition-old(.morph-back) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+  animation: vt-fade-out 220ms ease-out 220ms both;
+}
+::view-transition-new(.morph-back) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+  animation: vt-fade-in 240ms ease-out 200ms both;
+}
+
+/* Back Stage 2 (200–640ms): shared title & summary hold still, then return to card */
+::view-transition-group(.morph-text-back) {
+  animation-duration: 440ms;
+  animation-delay: 200ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 60;
+}
+::view-transition-old(.morph-text-back),
+::view-transition-new(.morph-text-back) {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: left top;
+}
+::view-transition-old(.morph-text-back) {
+  animation: vt-fade-out 150ms ease-out 200ms both;
+}
+::view-transition-new(.morph-text-back) {
+  animation: vt-fade-in 240ms ease-out 280ms both;
 }
 
 /* Phase 3 handoff: body skeleton swaps cleanly to resolved prose */
@@ -540,17 +589,17 @@ html[data-theme='light'] {
   animation: vt-detail-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
 }
 
-/* Archive transitions — non-clicked cards step back; return restores cleanly */
+/* Archive transitions — non-clicked cards step back; return restores cleanly as card lands */
 ::view-transition-old(.vt-archive-exit) {
   animation: vt-archive-out 180ms ease-out both;
 }
 ::view-transition-new(.vt-archive-enter) {
-  animation: vt-archive-in 240ms ease-out 80ms both;
+  animation: vt-archive-in 260ms ease-out 320ms both;
 }
 
-/* Reverse Back Exit — non-shared detail elements collapse and drop downward */
+/* Reverse Back Stage 1 — non-shared detail elements collapse and drop downward */
 ::view-transition-old(.vt-detail-collapse) {
-  animation: vt-collapse-drop 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: vt-collapse-drop 200ms cubic-bezier(0.4, 0, 1, 1) 0ms both;
 }
 
 @keyframes vt-fade-out {
@@ -611,7 +660,7 @@ html[data-theme='light'] {
   }
   to {
     opacity: 0;
-    transform: translateY(28px) scale(0.98);
+    transform: translateY(36px) scale(0.96);
   }
 }
 

@@ -13,6 +13,8 @@ import {
   getPostTitleTransitionName,
   getProjectHeroTransitionName,
   getProjectTitleTransitionName,
+  HERO_IMAGE_SHARE,
+  HERO_TEXT_SHARE,
 } from '@/utilities/viewTransitions'
 import {
   markForwardTransitionStart,
@@ -131,7 +133,7 @@ export const Card: React.FC<{
     >
       <div className="neu-inset rounded-2xl p-2">
         {transitionName ? (
-          <ViewTransition name={transitionName} share="morph" default="none">
+          <ViewTransition name={transitionName} share={HERO_IMAGE_SHARE} default="none">
             {coverFrame}
           </ViewTransition>
         ) : (
@@ -166,7 +168,7 @@ export const Card: React.FC<{
         {titleToUse && (
           <div className="prose">
             {titleTransitionName ? (
-              <ViewTransition name={titleTransitionName} share="morph-text" default="none">
+              <ViewTransition name={titleTransitionName} share={HERO_TEXT_SHARE} default="none">
                 <h3 className="w-fit">
                   <Link
                     className="not-prose"

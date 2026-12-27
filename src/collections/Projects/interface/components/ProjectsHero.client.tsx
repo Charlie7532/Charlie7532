@@ -11,6 +11,8 @@ import {
     getProjectHeroTransitionName,
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
+    HERO_IMAGE_SHARE,
+    HERO_TEXT_SHARE,
 } from '@/utilities/viewTransitions'
 import {
     markForwardTransitionStart,
@@ -90,7 +92,7 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                 >
                     <div className="neu-inset rounded-2xl p-2">
                         {transitionName ? (
-                            <ViewTransition name={transitionName} share="morph" default="none">
+                            <ViewTransition name={transitionName} share={HERO_IMAGE_SHARE} default="none">
                                 {coverFrame}
                             </ViewTransition>
                         ) : (
@@ -106,7 +108,7 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                         {titleTransitionName ? (
                             <ViewTransition
                                 name={titleTransitionName}
-                                share="morph-text"
+                                share={HERO_TEXT_SHARE}
                                 default="none"
                             >
                                 <h2 className="w-fit text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
@@ -122,7 +124,7 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                             (summaryTransitionName ? (
                                 <ViewTransition
                                     name={summaryTransitionName}
-                                    share="morph-text"
+                                    share={HERO_TEXT_SHARE}
                                     default="none"
                                 >
                                     <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted md:text-base">

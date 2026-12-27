@@ -18,6 +18,8 @@ import {
 import {
   getPostHeroTransitionName,
   getPostTitleTransitionName,
+  HERO_IMAGE_SHARE,
+  HERO_TEXT_SHARE,
 } from '@/utilities/viewTransitions'
 import { cn } from '@/utilities/ui'
 
@@ -88,7 +90,7 @@ export const PostHero: React.FC<{
     >
       {hasHeroImage &&
         (transitionName ? (
-          <ViewTransition name={transitionName} share="morph" default="none">
+          <ViewTransition name={transitionName} share={HERO_IMAGE_SHARE} default="none">
             {heroImageBlock}
           </ViewTransition>
         ) : (
@@ -142,7 +144,7 @@ export const PostHero: React.FC<{
 
           <div className="">
             {titleTransitionName ? (
-              <ViewTransition name={titleTransitionName} share="morph-text" default="none">
+              <ViewTransition name={titleTransitionName} share={HERO_TEXT_SHARE} default="none">
                 <h1 className="mb-6 w-fit text-3xl md:text-5xl lg:text-6xl">{title}</h1>
               </ViewTransition>
             ) : (

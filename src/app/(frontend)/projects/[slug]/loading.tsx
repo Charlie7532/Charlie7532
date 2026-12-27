@@ -12,7 +12,10 @@ import {
   BODY_REVEAL_DELAY_MS,
   getProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
-import { getProjectHeroTransitionName } from '@/utilities/viewTransitions'
+import {
+  getProjectHeroTransitionName,
+  HERO_IMAGE_SHARE,
+} from '@/utilities/viewTransitions'
 
 export default function ProjectLoading() {
   const params = useParams<{ slug?: string }>()
@@ -118,7 +121,7 @@ export default function ProjectLoading() {
                 <div className="neu-raised mb-8 rounded-[2rem] p-3">
                   <div className="neu-inset rounded-[1.5rem] p-0">
                     {transitionName ? (
-                      <ViewTransition name={transitionName} share="morph" default="none">
+                      <ViewTransition name={transitionName} share={HERO_IMAGE_SHARE} default="none">
                         {editorialCoverInner}
                       </ViewTransition>
                     ) : (
