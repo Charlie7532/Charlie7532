@@ -1,5 +1,5 @@
 import type { Metadata } from 'next/types'
-import React from 'react'
+import React, { ViewTransition } from 'react'
 
 import { ProjectsArchive } from '@/collections/Projects/interface/ProjectsArchive'
 import { getLocale } from '@/utilities/getLocale'
@@ -24,9 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ProjectsPage() {
     return (
-        <>
-            <PageClient />
-            <ProjectsArchive />
-        </>
+        <ViewTransition
+            enter={{ 'nav-back': 'vt-archive-enter', default: 'none' }}
+            exit={{ 'nav-forward': 'vt-archive-exit', default: 'none' }}
+            default="none"
+        >
+            <div>
+                <PageClient />
+                <ProjectsArchive />
+            </div>
+        </ViewTransition>
     )
 }

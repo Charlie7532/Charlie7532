@@ -1,12 +1,13 @@
 'use client'
 
-import React from 'react'
+import React, { ViewTransition } from 'react'
 import RichText from '@/components/RichText'
 import TableOfContents from '@/components/TableOfContents'
 import { TechStackBlock } from '@/blocks/TechStack/Component'
-import { NeuButton, NeuDivider } from '@/components/ui/neu'
-import { ExternalLink, Github } from 'lucide-react'
+import { Media } from '@/components/Media'
+import { NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { getProjectHeroTransitionName } from '@/utilities/viewTransitions'
 import { cn } from '@/utilities/ui'
 import { useLocale } from '@/providers/Locale'
 
@@ -25,59 +26,47 @@ const difficultyLabel: Record<string, string> = {
 export function ProjectArticle({ project }: ProjectArticleProps) {
     const { locale } = useLocale()
     const isEs = locale === 'es'
-    const { content, liveUrl, repoUrl, startDate, duration, difficulty } = project
+    const { content, startDate, duration, difficulty, heroStyle, heroImage, slug } = project
 
     const labels = isEs
         ? {
-              liveSite: 'Sitio en vivo',
-              viewRepo: 'Ver repositorio',
               details: 'Detalles',
               startDate: 'Fecha de inicio',
               duration: 'Duración',
               difficulty: 'Dificultad',
           }
         : {
-              liveSite: 'Live site',
-              viewRepo: 'View repo',
               details: 'Details',
               startDate: 'Start date',
               duration: 'Duration',
               difficulty: 'Difficulty',
           }
 
+    const showEditorialCover =
+        heroStyle === 'editorial' && heroImage && typeof heroImage === 'object'
+    const transitionName = getProjectHeroTransitionName(slug)
     const hasDetails = startDate || duration || difficulty
-    const hasSidebar = content || hasDetails  // show sidebar whenever there's content to navigate
+    const hasSidebar = content || hasDetails || showEditorialCover
+
+    const editorialCoverInner = showEditorialCover ? (
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.5rem]">
+            <Media
+                fill
+                priority
+                size="(max-width: 1024px) 100vw, 720px"
+                imgClassName="object-cover object-top"
+                resource={heroImage}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 rounded-[1.5rem] border-2 border-[var(--neu-bg)]/85 shadow-[inset_2px_2px_4px_var(--neu-shadow),inset_-1.5px_-1.5px_3px_var(--neu-light)]"
+            />
+        </div>
+    ) : null
 
     return (
-        <div className="flex flex-col items-center gap-4 pt-8">
+        <div className="flex flex-col items-center gap-4 pt-6">
             <div className="container">
-                {/* Links bar */}
-                {(liveUrl || repoUrl) && (
-                    <div className={cn('flex gap-4 mb-10', hasSidebar ? 'max-w-[64rem] mx-auto' : 'max-w-[48rem] mx-auto')}>
-                        {liveUrl && (
-                            <NeuButton
-                                variant="accent"
-                                size="sm"
-                                href={liveUrl}
-                                target="_blank"
-                            >
-                                <ExternalLink className="w-4 h-4" />
-                                {labels.liveSite}
-                            </NeuButton>
-                        )}
-                        {repoUrl && (
-                            <NeuButton
-                                size="sm"
-                                href={repoUrl}
-                                target="_blank"
-                            >
-                                <Github className="w-4 h-4" />
-                                {labels.viewRepo}
-                            </NeuButton>
-                        )}
-                    </div>
-                )}
-
                 {/* Body + right sidebar */}
                 <div
                     className={cn(
@@ -95,20 +84,39 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                     )}
 
                     {/* Prose content */}
-                    {content && (
+                    {(content || showEditorialCover) && (
                         <div className="lg:col-start-1 lg:row-start-1">
-                            <RichText
-                                data={content}
-                                enableGutter={false}
-                                extraBlockConverters={{
-                                    techStack: ({ node }) => (
-                                        <TechStackBlock
-                                            projectTechnologies={project.technologies}
-                                            {...(node.fields as any)}
-                                        />
-                                    ),
-                                }}
-                            />
+                            {showEditorialCover && editorialCoverInner && (
+                                <div className="neu-raised mb-8 rounded-[2rem] p-3">
+                                    <div className="neu-inset rounded-[1.5rem] p-0">
+                                        {transitionName ? (
+                                            <ViewTransition
+                                                name={transitionName}
+                                                share="morph"
+                                                default="none"
+                                            >
+                                                {editorialCoverInner}
+                                            </ViewTransition>
+                                        ) : (
+                                            editorialCoverInner
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                            {content && (
+                                <RichText
+                                    data={content}
+                                    enableGutter={false}
+                                    extraBlockConverters={{
+                                        techStack: ({ node }) => (
+                                            <TechStackBlock
+                                                projectTechnologies={project.technologies}
+                                                {...(node.fields as any)}
+                                            />
+                                        ),
+                                    }}
+                                />
+                            )}
                         </div>
                     )}
 

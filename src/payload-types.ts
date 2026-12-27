@@ -675,6 +675,10 @@ export interface TechCategory {
 export interface Project {
   id: number;
   title: string;
+  /**
+   * Choose how the project header and cover image appear on desktop. Split and Editorial preserve a 1:1 expand animation from the archive.
+   */
+  heroStyle?: ('split' | 'editorial' | 'fullbleed') | null;
   heroImage?: (number | null) | Media;
   /**
    * One or two sentences shown on project cards and the archive page.
@@ -15249,6 +15253,7 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
+  heroStyle?: T;
   heroImage?: T;
   summary?: T;
   content?: T;

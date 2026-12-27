@@ -4,7 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import React, { cache, ViewTransition } from 'react'
 import PostArticle from '@/components/PostArticle'
 import { type TocPosition } from '@/components/TableOfContents'
 
@@ -61,18 +61,24 @@ export default async function Post({ params: paramsPromise }: Args) {
   const tocPosition: TocPosition = 'left'
 
   return (
-    <article className="pt-16 pb-16">
-      <PageClient />
+    <ViewTransition
+      enter={{ 'nav-forward': 'vt-detail-enter', default: 'none' }}
+      exit={{ 'nav-back': 'vt-detail-exit', default: 'none' }}
+      default="none"
+    >
+      <article className="pb-16">
+        <PageClient />
 
-      {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
+        {/* Allows redirects for valid pages too */}
+        <PayloadRedirects disableNotFound url={url} />
 
-      {draft && <LivePreviewListener />}
+        {draft && <LivePreviewListener />}
 
-      <PostHero post={post} />
+        <PostHero post={post} />
 
-      <PostArticle post={post} tocPosition={tocPosition} />
-    </article>
+        <PostArticle post={post} tocPosition={tocPosition} />
+      </article>
+    </ViewTransition>
   )
 }
 

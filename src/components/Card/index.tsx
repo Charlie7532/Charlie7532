@@ -2,11 +2,19 @@
 import { cn } from '@/utilities/ui'
 import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
-import React, { Fragment } from 'react'
+import React, { Fragment, ViewTransition } from 'react'
 
 import type { Post, Project } from '@/payload-types'
 
 import { Media } from '@/components/Media'
+import {
+  getPostHeroTransitionName,
+  getPostMetaTransitionName,
+  getPostTitleTransitionName,
+  getProjectHeroTransitionName,
+  getProjectMetaTransitionName,
+  getProjectTitleTransitionName,
+} from '@/utilities/viewTransitions'
 
 export type CardPostData = Pick<Post, 'slug' | 'categories' | 'meta' | 'title'>
 export type CardProjectData = Pick<Project, 'slug' | 'categories' | 'meta' | 'title' | 'summary'>
@@ -31,6 +39,46 @@ export const Card: React.FC<{
   const titleToUse = titleFromProps || title
   const displayDescription = description?.replace(/\s/g, ' ') || summary
   const href = `/${relationTo}/${slug}`
+  const transitionName =
+    relationTo === 'posts'
+      ? getPostHeroTransitionName(slug)
+      : relationTo === 'projects'
+        ? getProjectHeroTransitionName(slug)
+        : undefined
+  const titleTransitionName =
+    relationTo === 'posts'
+      ? getPostTitleTransitionName(slug)
+      : relationTo === 'projects'
+        ? getProjectTitleTransitionName(slug)
+        : undefined
+  const metaTransitionName =
+    relationTo === 'posts'
+      ? getPostMetaTransitionName(slug)
+      : relationTo === 'projects'
+        ? getProjectMetaTransitionName(slug)
+        : undefined
+
+  const coverFrame = (
+    <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl">
+      {!metaImage && (
+        <div className="flex h-full w-full items-center justify-center font-mono text-sm text-muted">
+          No image
+        </div>
+      )}
+      {metaImage && typeof metaImage !== 'string' && (
+        <Media
+          resource={metaImage}
+          size="33vw"
+          fill
+          imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      )}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 rounded-xl border-2 border-[var(--neu-bg)]/85 shadow-[inset_2px_2px_4px_var(--neu-shadow),inset_-1.5px_-1.5px_3px_var(--neu-light)]"
+      />
+    </div>
+  )
 
   return (
     <article
@@ -41,30 +89,18 @@ export const Card: React.FC<{
       ref={card.ref}
     >
       <div className="neu-inset rounded-2xl p-2">
-        <div className="relative w-full aspect-[16/9] overflow-hidden rounded-xl">
-          {!metaImage && (
-            <div className="flex h-full w-full items-center justify-center font-mono text-sm text-muted">
-              No image
-            </div>
-          )}
-          {metaImage && typeof metaImage !== 'string' && (
-            <Media
-              resource={metaImage}
-              size="33vw"
-              fill
-              imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 rounded-xl border-2 border-[var(--neu-bg)]/85 shadow-[inset_2px_2px_4px_var(--neu-shadow),inset_-1.5px_-1.5px_3px_var(--neu-light)]"
-          />
-        </div>
+        {transitionName ? (
+          <ViewTransition name={transitionName} share="morph" default="none">
+            {coverFrame}
+          </ViewTransition>
+        ) : (
+          coverFrame
+        )}
       </div>
       <div className="p-4">
-        {showCategories && hasCategories && (
-          <div className="uppercase text-sm mb-4">
-            {showCategories && hasCategories && (
+        {showCategories && hasCategories && (() => {
+          const categoryContent = (
+            <div className="uppercase text-sm mb-4 w-fit">
               <div>
                 {categories?.map((category, index) => {
                   if (typeof category === 'object') {
@@ -85,16 +121,45 @@ export const Card: React.FC<{
                   return null
                 })}
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )
+          return metaTransitionName ? (
+            <ViewTransition name={metaTransitionName} share="morph-text" default="none">
+              {categoryContent}
+            </ViewTransition>
+          ) : (
+            categoryContent
+          )
+        })()}
         {titleToUse && (
           <div className="prose">
-            <h3>
-              <Link className="not-prose" href={href} ref={link.ref}>
-                {titleToUse}
-              </Link>
-            </h3>
+            {titleTransitionName ? (
+              <ViewTransition name={titleTransitionName} share="morph-text" default="none">
+                <h3 className="w-fit">
+                  <Link
+                    className="not-prose"
+                    href={href}
+                    prefetch={true}
+                    ref={link.ref}
+                    transitionTypes={['nav-forward']}
+                  >
+                    {titleToUse}
+                  </Link>
+                </h3>
+              </ViewTransition>
+            ) : (
+              <h3 className="w-fit">
+                <Link
+                  className="not-prose"
+                  href={href}
+                  prefetch={true}
+                  ref={link.ref}
+                  transitionTypes={['nav-forward']}
+                >
+                  {titleToUse}
+                </Link>
+              </h3>
+            )}
           </div>
         )}
         {displayDescription && <div className="mt-2"><p>{displayDescription}</p></div>}

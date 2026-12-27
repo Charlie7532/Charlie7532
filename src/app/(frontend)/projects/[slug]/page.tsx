@@ -4,7 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import React, { cache, ViewTransition } from 'react'
 
 import { generateMeta } from '@/utilities/generateMeta'
 import { getLocale } from '@/utilities/getLocale'
@@ -43,13 +43,19 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
     if (!project) return <PayloadRedirects url={url} />
 
     return (
-        <article className="pt-16 pb-16">
-            <PageClient />
-            <PayloadRedirects disableNotFound url={url} />
-            {draft && <LivePreviewListener />}
-            <ProjectHero project={project} locale={locale} />
-            <ProjectArticle project={project} />
-        </article>
+        <ViewTransition
+            enter={{ 'nav-forward': 'vt-detail-enter', default: 'none' }}
+            exit={{ 'nav-back': 'vt-detail-exit', default: 'none' }}
+            default="none"
+        >
+            <article className="pb-16">
+                <PageClient />
+                <PayloadRedirects disableNotFound url={url} />
+                {draft && <LivePreviewListener />}
+                <ProjectHero project={project} locale={locale} />
+                <ProjectArticle project={project} />
+            </article>
+        </ViewTransition>
     )
 }
 

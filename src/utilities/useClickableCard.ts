@@ -65,7 +65,8 @@ function useClickableCard<T extends HTMLElement>({
               const target = newTab ? '_blank' : '_self'
               window.open(link.current.href, target)
             } else {
-              router.push(link.current.href, { scroll })
+              // Trigger the underlying <Link> so transitionTypes & prefetch are respected
+              link.current.click()
             }
           }
         }

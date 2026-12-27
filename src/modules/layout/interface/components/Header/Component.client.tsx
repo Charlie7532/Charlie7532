@@ -110,14 +110,15 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, siteSettings }
       stickyClasses = 'header-sticky'
     }
 
-    // Set high z-index for header
+    // Set high z-index for header and anchor it during view transitions
     style.zIndex = 99999
+    style.viewTransitionName = 'site-header'
 
     // For modern/neumorphic styles, the pill handles its own background — keep the wrapper transparent
     if (headerStyle === 'modern' || headerStyle === 'neumorphic') {
       return {
         className: `w-full header-with-admin-bar bg-transparent ${headerStyle === 'neumorphic' ? 'text-foreground' : textClasses} ${stickyClasses}`,
-        style: { zIndex: 99999 }
+        style: { zIndex: 99999, viewTransitionName: 'site-header' }
       }
     }
 

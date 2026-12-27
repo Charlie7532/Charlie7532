@@ -469,3 +469,149 @@ html[data-theme='light'] {
     font-size: 92%;
   }
 }
+
+/* ============================================================
+   View Transitions — choreographed shared-element morphs
+   ============================================================ */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Keep the floating navbar anchored while content animates beneath it */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Shared cover image — expands / collapses smoothly across all hero styles */
+::view-transition-group(.morph) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 50;
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+/* Shared text elements (title, summary, client/category eyebrow) — glide without squashing */
+::view-transition-group(.morph-text) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 60;
+}
+::view-transition-old(.morph-text),
+::view-transition-new(.morph-text) {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: left top;
+}
+::view-transition-old(.morph-text) {
+  animation: vt-fade-out 160ms ease-out both;
+}
+::view-transition-new(.morph-text) {
+  animation: vt-fade-in 260ms ease-out 90ms both;
+}
+
+/* Page choreography — archive cards step back while clicked item expands */
+::view-transition-old(.vt-archive-exit) {
+  animation: vt-archive-out 180ms ease-out both;
+}
+::view-transition-new(.vt-archive-enter) {
+  animation: vt-archive-in 240ms ease-out 80ms both;
+}
+
+/* Detail chrome & prose settle gently after the shared image lands */
+::view-transition-new(.vt-detail-enter) {
+  animation: vt-detail-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+::view-transition-old(.vt-detail-exit) {
+  animation: vt-detail-out 150ms ease-in both;
+}
+
+/* Suspense skeleton handoff */
+::view-transition-old(.vt-skeleton-exit) {
+  animation: vt-fade-out 140ms ease-out both;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-archive-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes vt-archive-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vt-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vt-detail-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
