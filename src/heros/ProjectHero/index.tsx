@@ -10,6 +10,7 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 import {
     getArchiveOrigin,
     HERO_SECONDARY_DELAY_MS,
+    HERO_STATS_DELAY_MS,
     markArchiveReturnPending,
     setActiveTransitionSlug,
 } from '@/utilities/transitionPreviewStore'
@@ -32,13 +33,14 @@ type MetaEntry = {
 
 const SecondaryReveal: React.FC<{
     slug?: string | null
+    delayMs?: number
     yOffset?: number
     duration?: number
     children: React.ReactNode
-}> = ({ slug, yOffset = 8, duration = 0.28, children }) => (
+}> = ({ slug, delayMs = HERO_SECONDARY_DELAY_MS, yOffset = 8, duration = 0.34, children }) => (
     <PostMorphReveal
         slug={slug}
-        delayMs={HERO_SECONDARY_DELAY_MS}
+        delayMs={delayMs}
         duration={duration}
         yOffset={yOffset}
         exitClass="vt-hero-secondary-out"
@@ -304,7 +306,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         )}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <SecondaryReveal slug={slug}>
+                            <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
                                 <div className="mt-2 flex flex-wrap items-center justify-between gap-5">
                                     {renderMetaRow(true)}
                                     {renderCtas(true)}
@@ -352,7 +354,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
 
                     {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                        <SecondaryReveal slug={slug}>
+                        <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
                             <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
                                 {renderMetaRow(false)}
                                 {renderCtas(false)}
@@ -378,7 +380,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         </div>
                     )}
 
-                    <SecondaryReveal slug={slug} yOffset={0}>
+                    <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} yOffset={0} duration={0.36}>
                         <div className="mt-3">
                             <NeuDivider />
                         </div>
@@ -432,7 +434,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         {renderSummary('text-base leading-relaxed text-muted-foreground')}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <SecondaryReveal slug={slug}>
+                            <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
                                 <div className="flex flex-col gap-4">
                                     {renderMetaRow(false)}
                                     {renderCtas(false)}
@@ -462,7 +464,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
                 </div>
 
-                <SecondaryReveal slug={slug} yOffset={0}>
+                <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} yOffset={0} duration={0.36}>
                     <div>
                         <NeuDivider />
                     </div>

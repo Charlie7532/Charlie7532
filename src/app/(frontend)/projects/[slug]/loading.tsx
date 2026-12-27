@@ -6,7 +6,10 @@ import { useProjectDetailShell } from '@/components/DetailShell/ProjectDetailShe
 import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { NeuDivider } from '@/components/ui/neu'
 import { Skeleton } from '@/components/ui/skeleton'
-import { BODY_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
+import {
+  BODY_REVEAL_DELAY_MS,
+  SIDEBAR_REVEAL_DELAY_MS,
+} from '@/utilities/transitionPreviewStore'
 
 export default function ProjectLoading() {
   const params = useParams<{ slug?: string }>()
@@ -109,9 +112,10 @@ export default function ProjectLoading() {
 
             <PostMorphReveal
               slug={params?.slug}
-              delayMs={BODY_REVEAL_DELAY_MS}
-              duration={0.3}
-              yOffset={12}
+              delayMs={SIDEBAR_REVEAL_DELAY_MS}
+              duration={0.36}
+              xOffset={16}
+              yOffset={14}
               className="hidden self-start lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4"
             >
               <aside className="flex flex-col gap-4">

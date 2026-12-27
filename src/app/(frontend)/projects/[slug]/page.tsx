@@ -13,8 +13,6 @@ import type { AppLocale } from '@/providers/Locale/shared'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ProjectServerHeroBridge } from '@/components/DetailShell/ProjectDetailShell'
 import { ProjectArticle } from '@/components/ProjectArticle'
-import { PostMorphReveal } from '@/components/PostMorphReveal'
-import { BODY_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
 import PageClient from './page.client'
 
 export async function generateStaticParams() {
@@ -51,15 +49,7 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
             <PayloadRedirects disableNotFound url={url} />
             {draft && <LivePreviewListener />}
             <ProjectServerHeroBridge project={project} locale={locale} />
-            <PostMorphReveal
-                slug={project.slug}
-                delayMs={BODY_REVEAL_DELAY_MS}
-                duration={0.3}
-                yOffset={12}
-                exitClass="vt-detail-collapse"
-            >
-                <ProjectArticle project={project} />
-            </PostMorphReveal>
+            <ProjectArticle project={project} />
         </>
     )
 }

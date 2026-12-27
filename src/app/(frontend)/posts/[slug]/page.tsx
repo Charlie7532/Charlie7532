@@ -8,8 +8,6 @@ import { unstable_cache } from 'next/cache'
 import React, { cache } from 'react'
 import PostArticle from '@/components/PostArticle'
 import { PostServerHeroBridge } from '@/components/DetailShell/PostDetailShell'
-import { PostMorphReveal } from '@/components/PostMorphReveal'
-import { BODY_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
 import { type TocPosition } from '@/components/TableOfContents'
 
 import type { Post } from '@/payload-types'
@@ -74,15 +72,7 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       <PostServerHeroBridge post={post} />
 
-      <PostMorphReveal
-        slug={post.slug}
-        delayMs={BODY_REVEAL_DELAY_MS}
-        duration={0.3}
-        yOffset={12}
-        exitClass="vt-detail-collapse"
-      >
-        <PostArticle post={post} tocPosition={tocPosition} />
-      </PostMorphReveal>
+      <PostArticle post={post} tocPosition={tocPosition} />
     </>
   )
 }

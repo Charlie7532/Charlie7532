@@ -7,48 +7,59 @@ import { getRemainingTransitionDelayMs } from '@/utilities/transitionPreviewStor
 type Props = {
   slug?: string | null
   delayMs: number
+  coldDelayMs?: number
   duration?: number
+  xOffset?: number
   yOffset?: number
+  rotate?: number
+  scale?: number
   className?: string
   exitClass?: string
   children: React.ReactNode
 }
 
 /**
- * Keeps secondary hero chrome and body/skeleton strictly invisible (`opacity: 0`)
- * until the shared-element Image + Title + Summary morph has fully finished,
- * synced against the click timestamp in `transitionPreviewStore`.
+ * Keeps secondary hero chrome, body, and sidebar cards strictly hidden until
+ * the shared-element morph and preceding beats finish, synced against the click
+ * timestamp in `transitionPreviewStore`.
  *
  * - Survives mid-morph `loading.tsx` -> `page.tsx` swaps without revealing early
- *   or re-fading after the morph already completed.
- * - Renders immediately at full opacity on cold/direct URL visits and when
- *   `prefers-reduced-motion` is enabled.
+ *   or re-fading after a beat already completed.
+ * - Optional `coldDelayMs` lets sections gently float in on direct URL visits.
  * - Preserves `nav-back` collapse-and-drop ViewTransition exits via `exitClass`.
  */
 export const PostMorphReveal: React.FC<Props> = ({
   slug,
   delayMs,
+  coldDelayMs = 0,
   duration = 0.28,
+  xOffset = 0,
   yOffset = 8,
+  rotate = 0,
+  scale = 1,
   className,
   exitClass,
   children,
 }) => {
   const reduce = useReducedMotion()
-  const remainingMs = useMemo(() => getRemainingTransitionDelayMs(slug, delayMs), [slug, delayMs])
+  const effectiveDelayMs = useMemo(() => {
+    const remainingMs = getRemainingTransitionDelayMs(slug, delayMs)
+    if (remainingMs > 0) return remainingMs
+    return coldDelayMs > 0 ? coldDelayMs : 0
+  }, [slug, delayMs, coldDelayMs])
 
-  const shouldAnimate = !reduce && remainingMs > 0
+  const shouldAnimate = !reduce && effectiveDelayMs > 0
 
   const content = (
     <motion.div
       className={className}
-      initial={shouldAnimate ? { opacity: 0, y: yOffset } : false}
-      animate={{ opacity: 1, y: 0 }}
+      initial={shouldAnimate ? { opacity: 0, x: xOffset, y: yOffset, rotate, scale } : false}
+      animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
       transition={
         shouldAnimate
           ? {
               duration,
-              delay: remainingMs / 1000,
+              delay: effectiveDelayMs / 1000,
               ease: [0.22, 1, 0.36, 1],
             }
           : { duration: 0 }

@@ -13,6 +13,7 @@ import { formatAuthors } from '@/utilities/formatAuthors'
 import {
   getArchiveOrigin,
   HERO_SECONDARY_DELAY_MS,
+  HERO_STATS_DELAY_MS,
   markArchiveReturnPending,
   setActiveTransitionSlug,
 } from '@/utilities/transitionPreviewStore'
@@ -26,13 +27,14 @@ import { cn } from '@/utilities/ui'
 
 const SecondaryReveal: React.FC<{
   slug?: string | null
+  delayMs?: number
   yOffset?: number
   duration?: number
   children: React.ReactNode
-}> = ({ slug, yOffset = 8, duration = 0.28, children }) => (
+}> = ({ slug, delayMs = HERO_SECONDARY_DELAY_MS, yOffset = 8, duration = 0.34, children }) => (
   <PostMorphReveal
     slug={slug}
-    delayMs={HERO_SECONDARY_DELAY_MS}
+    delayMs={delayMs}
     duration={duration}
     yOffset={yOffset}
     exitClass="vt-hero-secondary-out"
@@ -164,7 +166,7 @@ export const PostHero: React.FC<{
           </div>
 
           {(hasAuthors || publishedAt) && (
-            <SecondaryReveal slug={slug}>
+            <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
               <div className="flex flex-col md:flex-row gap-4 md:gap-16">
                 {hasAuthors && (
                   <div className="flex flex-col gap-4">

@@ -3,9 +3,15 @@
 import React from 'react'
 import RichText from '@/components/RichText'
 import TableOfContents from '@/components/TableOfContents'
+import { ProgressiveContent } from '@/components/ProgressiveContent'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { TechStackBlock } from '@/blocks/TechStack/Component'
 import { NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import {
+    BODY_REVEAL_DELAY_MS,
+    SIDEBAR_REVEAL_DELAY_MS,
+} from '@/utilities/transitionPreviewStore'
 import { cn } from '@/utilities/ui'
 import { useLocale } from '@/providers/Locale'
 
@@ -106,42 +112,84 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                 >
                     {/* ── Mobile TOC — above content, hidden on desktop ── */}
                     {content && hasSidebar && (
-                        <div className="lg:hidden">
+                        <PostMorphReveal
+                            slug={project.slug}
+                            delayMs={BODY_REVEAL_DELAY_MS}
+                            duration={0.42}
+                            yOffset={14}
+                            exitClass="vt-detail-collapse"
+                            className="lg:hidden"
+                        >
                             <TableOfContents position="right" />
-                        </div>
+                        </PostMorphReveal>
                     )}
 
                     {/* Prose content */}
                     {content && (
                         <div className="lg:col-start-1 lg:row-start-1">
-                            <RichText
-                                data={content}
-                                enableGutter={false}
-                                extraBlockConverters={{
-                                    techStack: ({ node }) => (
-                                        <TechStackBlock
-                                            projectTechnologies={project.technologies}
-                                            {...(node.fields as any)}
-                                        />
-                                    ),
-                                }}
-                            />
+                            <ProgressiveContent slug={project.slug} exitClass="vt-detail-collapse">
+                                <RichText
+                                    data={content}
+                                    enableGutter={false}
+                                    extraBlockConverters={{
+                                        techStack: ({ node }) => (
+                                            <TechStackBlock
+                                                projectTechnologies={project.technologies}
+                                                {...(node.fields as any)}
+                                            />
+                                        ),
+                                    }}
+                                />
+                            </ProgressiveContent>
                         </div>
                     )}
 
-                    {/* ── Desktop sidebar: TOC + Details (sticky) ── */}
+                    {/* ── Desktop sidebar: TOC + Details (sticky container stays untransformed) ── */}
                     {hasSidebar && (
                         <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-24 self-start lg:col-start-2 lg:row-start-1">
-                            {content && <TableOfContents position="right" />}
-                            {detailsCard}
+                            {content && (
+                                <PostMorphReveal
+                                    slug={project.slug}
+                                    delayMs={SIDEBAR_REVEAL_DELAY_MS}
+                                    coldDelayMs={240}
+                                    duration={0.46}
+                                    xOffset={16}
+                                    yOffset={14}
+                                    rotate={1.1}
+                                    exitClass="vt-sidebar-collapse"
+                                >
+                                    <TableOfContents position="right" />
+                                </PostMorphReveal>
+                            )}
+                            {detailsCard && (
+                                <PostMorphReveal
+                                    slug={project.slug}
+                                    delayMs={SIDEBAR_REVEAL_DELAY_MS + 130}
+                                    coldDelayMs={340}
+                                    duration={0.46}
+                                    xOffset={16}
+                                    yOffset={18}
+                                    rotate={-1.1}
+                                    exitClass="vt-sidebar-collapse"
+                                >
+                                    {detailsCard}
+                                </PostMorphReveal>
+                            )}
                         </aside>
                     )}
 
                     {/* ── Mobile Details — below content, hidden on desktop ── */}
                     {detailsCard && (
-                        <div className="lg:hidden flex flex-col gap-4">
+                        <PostMorphReveal
+                            slug={project.slug}
+                            delayMs={SIDEBAR_REVEAL_DELAY_MS}
+                            duration={0.42}
+                            yOffset={14}
+                            exitClass="vt-detail-collapse"
+                            className="lg:hidden flex flex-col gap-4"
+                        >
                             {detailsCard}
-                        </div>
+                        </PostMorphReveal>
                     )}
                 </div>
             </div>

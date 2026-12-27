@@ -65,7 +65,7 @@ export const ArchiveScrollBridge: React.FC<Props> = ({ kind, items, pathOverride
       if (returningSlug && getActiveTransitionSlug() === returningSlug) {
         setActiveTransitionSlug(null)
       }
-    }, 700)
+    }, 760)
 
     return () => {
       window.clearTimeout(timer)
