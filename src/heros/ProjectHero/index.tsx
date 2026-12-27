@@ -6,7 +6,10 @@ import { ArrowLeft, ExternalLink, Github } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { NeuButton, NeuChip, NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
-import { markProjectsReturnPending } from '@/utilities/transitionPreviewStore'
+import {
+    getArchiveOrigin,
+    markArchiveReturnPending,
+} from '@/utilities/transitionPreviewStore'
 import {
     getProjectHeroTransitionName,
     getProjectSummaryTransitionName,
@@ -68,7 +71,16 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
     const transitionName = getProjectHeroTransitionName(slug)
     const titleTransitionName = getProjectTitleTransitionName(slug)
     const summaryTransitionName = getProjectSummaryTransitionName(slug)
-    const backLabel = isEs ? 'Proyectos' : 'Projects'
+    const origin = getArchiveOrigin('projects')
+    const backHref = origin?.path ?? '/projects'
+    const backLabel =
+        origin?.path === '/'
+            ? isEs
+                ? 'Inicio'
+                : 'Home'
+            : isEs
+                ? 'Proyectos'
+                : 'Projects'
     const liveLabel = isEs ? 'Sitio en vivo' : 'Live site'
     const repoLabel = isEs ? 'Ver repositorio' : 'View repo'
 
@@ -201,11 +213,11 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
 
     const backLink = (inverted = false) => (
         <Link
-            href="/projects"
-            scroll={false}
+            href={backHref}
+            scroll={!origin}
             prefetch={true}
             transitionTypes={['nav-back']}
-            onClick={() => markProjectsReturnPending()}
+            onClick={() => markArchiveReturnPending('projects')}
             className={cn(
                 'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
                 inverted

@@ -2,6 +2,7 @@
 
 import React, { ViewTransition } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, useReducedMotion } from 'framer-motion'
 
 import { Media } from '@/components/Media'
@@ -12,7 +13,7 @@ import {
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
-    saveProjectsArchiveScroll,
+    saveArchiveOrigin,
     setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
 import type { ProjectArchiveItem } from '../../domain/models/archive'
@@ -26,6 +27,7 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
     index,
 }) => {
     const reduce = useReducedMotion()
+    const pathname = usePathname()
     const image =
         project.heroImage && typeof project.heroImage !== 'number'
             ? project.heroImage
@@ -41,7 +43,7 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
 
     const rememberCard = () => {
         setProjectTransitionPreview(project)
-        saveProjectsArchiveScroll(project.slug)
+        saveArchiveOrigin('projects', pathname, project.slug)
     }
 
     const coverFrame = (

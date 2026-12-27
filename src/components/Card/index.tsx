@@ -2,6 +2,7 @@
 import { cn } from '@/utilities/ui'
 import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import React, { Fragment, useCallback, useEffect, ViewTransition } from 'react'
 
 import type { Post, Project } from '@/payload-types'
@@ -14,6 +15,7 @@ import {
   getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
+  saveArchiveOrigin,
   setPostTransitionPreview,
   setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
@@ -34,6 +36,7 @@ export const Card: React.FC<{
   title?: string
 }> = (props) => {
   const { card, link } = useClickableCard({})
+  const pathname = usePathname()
   const { className, doc, relationTo, showCategories, title: titleFromProps } = props
 
   const { slug, categories, meta, title } = doc || {}
@@ -67,6 +70,13 @@ export const Card: React.FC<{
   useEffect(() => {
     storePreview()
   }, [storePreview])
+
+  const handleNavigate = () => {
+    storePreview()
+    if (doc?.slug && (relationTo === 'posts' || relationTo === 'projects')) {
+      saveArchiveOrigin(relationTo, pathname, doc.slug)
+    }
+  }
 
   const transitionName =
     relationTo === 'posts'
@@ -156,8 +166,8 @@ export const Card: React.FC<{
                     prefetch={true}
                     ref={link.ref}
                     transitionTypes={['nav-forward']}
-                    onPointerDown={storePreview}
-                    onClick={storePreview}
+                    onPointerDown={handleNavigate}
+                    onClick={handleNavigate}
                   >
                     {titleToUse}
                   </Link>
@@ -171,8 +181,8 @@ export const Card: React.FC<{
                   prefetch={true}
                   ref={link.ref}
                   transitionTypes={['nav-forward']}
-                  onPointerDown={storePreview}
-                  onClick={storePreview}
+                  onPointerDown={handleNavigate}
+                  onClick={handleNavigate}
                 >
                   {titleToUse}
                 </Link>

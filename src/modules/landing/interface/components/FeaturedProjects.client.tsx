@@ -1,9 +1,11 @@
 'use client'
 
-import React, { useEffect, ViewTransition } from 'react'
+import React, { ViewTransition } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ProjectArchiveItem } from '@/collections/Projects/domain/models/archive'
+import { ArchiveScrollBridge } from '@/components/ArchiveScrollBridge'
 import { Media } from '@/components/Media'
 import { getLandingStoryContent } from '@/modules/landing/domain/storyContent'
 import { useLocale } from '@/providers/Locale'
@@ -13,7 +15,7 @@ import {
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
-    seedProjectTransitionPreviews,
+    saveArchiveOrigin,
     setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
 import { ChapterHeader, Reveal } from './primitives'
@@ -30,6 +32,7 @@ const ProjectTile: React.FC<{
     index: number
 }> = ({ project, index }) => {
     const reduce = useReducedMotion()
+    const pathname = usePathname()
     const image =
         project.heroImage && typeof project.heroImage !== 'number'
             ? project.heroImage
@@ -41,6 +44,11 @@ const ProjectTile: React.FC<{
     const transitionName = getProjectHeroTransitionName(project.slug)
     const titleTransitionName = getProjectTitleTransitionName(project.slug)
     const summaryTransitionName = getProjectSummaryTransitionName(project.slug)
+
+    const rememberCard = () => {
+        setProjectTransitionPreview(project)
+        saveArchiveOrigin('projects', pathname, project.slug)
+    }
 
     const coverFrame = (
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
@@ -75,8 +83,8 @@ const ProjectTile: React.FC<{
                     href={`/projects/${project.slug}`}
                     prefetch={true}
                     transitionTypes={['nav-forward']}
-                    onPointerDown={() => setProjectTransitionPreview(project)}
-                    onClick={() => setProjectTransitionPreview(project)}
+                    onPointerDown={rememberCard}
+                    onClick={rememberCard}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     {/* Recessed neumorphic well with a thin machined bezel frame resting over the image */}
@@ -147,14 +155,11 @@ export const FeaturedProjectsClient: React.FC<Props> = ({ projects }) => {
     const { locale } = useLocale()
     const { work } = getLandingStoryContent(locale)
 
-    useEffect(() => {
-        seedProjectTransitionPreviews(projects)
-    }, [projects])
-
     if (!projects.length) return null
 
     return (
         <section id="recent-work" className="py-16 md:py-24">
+            <ArchiveScrollBridge kind="projects" items={projects} />
             <div className="container">
                 <ChapterHeader left={work.chapterLeft} right={work.chapterRight} />
 

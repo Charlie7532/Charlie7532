@@ -5,9 +5,9 @@ import { Reveal } from '@/components/ui/reveal'
 import { getLocale } from '@/utilities/getLocale'
 import { getProjectsArchive } from '../application/useCases/getProjectsArchive'
 import { GRID_OFFSET } from '../domain/models/archive'
+import { ArchiveScrollBridge } from '@/components/ArchiveScrollBridge'
 import { ProjectsHero } from './components/ProjectsHero.client'
 import { ProjectsGrid } from './components/ProjectsGrid.client'
-import { ProjectsArchiveBridge } from './components/ProjectsArchiveBridge.client'
 
 /**
  * Projects archive composition (server component).
@@ -26,7 +26,7 @@ export const ProjectsArchive: React.FC = async () => {
 
     return (
         <div className="pt-24 pb-24">
-            <ProjectsArchiveBridge projects={projects} />
+            <ArchiveScrollBridge kind="projects" items={projects} />
             <div className="container">
                 <Reveal className="mx-auto mb-16 max-w-2xl text-center">
                     <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">

@@ -1,3 +1,5 @@
+'use client'
+
 import { formatDateTime } from '@/utilities/formatDateTime'
 import React, { ViewTransition } from 'react'
 import Link from 'next/link'
@@ -7,6 +9,10 @@ import type { Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
 import { formatAuthors } from '@/utilities/formatAuthors'
+import {
+  getArchiveOrigin,
+  markArchiveReturnPending,
+} from '@/utilities/transitionPreviewStore'
 import {
   getPostHeroTransitionName,
   getPostTitleTransitionName,
@@ -34,6 +40,8 @@ export const PostHero: React.FC<{
   const hasHeroImage = heroImage && typeof heroImage !== 'string'
   const transitionName = getPostHeroTransitionName(slug)
   const titleTransitionName = getPostTitleTransitionName(slug)
+  const origin = getArchiveOrigin('posts')
+  const backHref = origin?.path ?? '/blogs'
 
   const categoryElements =
     categories && categories.length > 0 ? (
@@ -104,9 +112,11 @@ export const PostHero: React.FC<{
           <SecondaryReveal>
             <div className="mb-5 flex flex-col gap-4">
               <Link
-                href="/posts"
+                href={backHref}
+                scroll={!origin}
                 prefetch={true}
                 transitionTypes={['nav-back']}
+                onClick={() => markArchiveReturnPending('posts')}
                 className={cn(
                   'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
                   hasHeroImage

@@ -4,7 +4,7 @@ import React, { ViewTransition } from 'react'
 import { NeuChip, NeuDivider } from '@/components/ui/neu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { GRID_OFFSET, type ProjectArchiveItem } from '@/collections/Projects/domain/models/archive'
-import { ProjectsArchiveBridge } from '@/collections/Projects/interface/components/ProjectsArchiveBridge.client'
+import { ArchiveScrollBridge } from '@/components/ArchiveScrollBridge'
 import { ProjectsGrid } from '@/collections/Projects/interface/components/ProjectsGrid.client'
 import { ProjectsHero } from '@/collections/Projects/interface/components/ProjectsHero.client'
 import { useLocale } from '@/providers/Locale'
@@ -23,7 +23,7 @@ export default function ProjectsLoading() {
     return (
       <ViewTransition enter={{ 'nav-back': 'vt-archive-enter', default: 'none' }} default="none">
         <div className="pt-24 pb-24">
-          <ProjectsArchiveBridge projects={cachedProjects} />
+          <ArchiveScrollBridge kind="projects" items={cachedProjects} pathOverride="/projects" />
           <div className="container">
             <div className="mx-auto mb-16 max-w-2xl text-center">
               <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">

@@ -1,8 +1,9 @@
 'use client'
 
 import React from 'react'
+import { usePathname } from 'next/navigation'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
-import { cn } from '@/utilities/ui'
+import { hasVisitedArchiveRoute } from '@/utilities/transitionPreviewStore'
 
 /** Shared scroll-reveal variants */
 export const revealVariants: Variants = {
@@ -24,16 +25,20 @@ export type RevealProps = {
 
 /**
  * Fades + slides content in when it scrolls into view.
- * Respects prefers-reduced-motion. Generic — usable in any section.
+ * Skips re-entry animation on already-visited archive routes so returning
+ * via Back renders cards immediately at opacity 1 / y 0 (zero ViewTransition jump).
+ * Respects prefers-reduced-motion.
  */
 export const Reveal: React.FC<RevealProps> = ({ children, className, index = 0, as = 'div' }) => {
     const reduce = useReducedMotion()
+    const pathname = usePathname()
+    const skipReveal = Boolean(reduce) || hasVisitedArchiveRoute(pathname)
     const Comp = motion[as]
     return (
         <Comp
             className={className}
             custom={index}
-            initial={reduce ? undefined : 'hidden'}
+            initial={skipReveal ? false : 'hidden'}
             whileInView="visible"
             viewport={{ once: true, margin: '-80px' }}
             variants={revealVariants}

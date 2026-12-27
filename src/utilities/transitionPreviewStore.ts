@@ -1,17 +1,24 @@
 /**
- * Synchronous in-memory client store for instant shared-element transitions.
- *
- * Responsibilities:
+ * Unified client-side in-memory store for Netflix-style archive navigation:
  * 1. Proactively caches hero preview data for every visible project/post card
- *    in the archive (even before the user clicks) so opening any item from an
- *    archive never flashes a hero skeleton.
- * 2. Caches the ordered Projects archive list so clicking `← Projects`
- *    immediately commits the real archive cards inside `projects/loading.tsx`.
- * 3. Remembers the scroll position on `/projects` when clicking a card and
- *    restores it ONLY when explicitly returning via the `← Projects` button
- *    (top-navbar clicks still start at the top).
+ *    so opening any item from an archive never flashes a hero skeleton.
+ * 2. Caches ordered archive lists per route so back navigation preserves the
+ *    exact order instantaneously (including inside `loading.tsx`).
+ * 3. Remembers the exact archive origin route and `scrollY` per content kind
+ *    (`projects` | `posts`) and restores scroll synchronously before paint ONLY
+ *    when returning via an in-page Back button (navbar clicks start at y = 0).
+ * 4. Tracks visited archive routes so `<Reveal>` skips its `y: +32` / fade
+ *    re-entry animation on return—eliminating jumps during reverse morphs.
  */
 const MAX_ENTRIES = 64
+
+export type ArchiveKind = 'projects' | 'posts'
+
+export type ArchiveOrigin = {
+  path: string
+  scrollY: number
+  slug: string
+}
 
 type PreviewRecord = {
   slug?: string | null
@@ -20,10 +27,15 @@ type PreviewRecord = {
 
 const projectPreviews = new Map<string, PreviewRecord>()
 const postPreviews = new Map<string, PreviewRecord>()
-let archiveProjectsCache: PreviewRecord[] | null = null
+const archiveDocsCache = new Map<string, PreviewRecord[]>()
+const visitedArchiveRoutes = new Set<string>()
 
-let savedArchiveScrollY: number | null = null
-let pendingArchiveReturn = false
+const lastOriginByKind: Record<ArchiveKind, ArchiveOrigin | null> = {
+  projects: null,
+  posts: null,
+}
+
+let pendingReturn: { path: string; scrollY: number } | null = null
 
 const setBounded = (map: Map<string, PreviewRecord>, key: string, value: PreviewRecord): void => {
   if (map.has(key)) {
@@ -36,6 +48,8 @@ const setBounded = (map: Map<string, PreviewRecord>, key: string, value: Preview
   }
   map.set(key, value)
 }
+
+/* ── Individual hero preview caches ───────────────────────────────────────── */
 
 export const setProjectTransitionPreview = (project?: PreviewRecord | null): void => {
   if (!project?.slug) return
@@ -54,38 +68,108 @@ export const getProjectTransitionPreview = (slug?: string | null): any | null =>
   return projectPreviews.get(slug) ?? null
 }
 
-export const setArchiveProjectsCache = (projects?: PreviewRecord[] | null): void => {
-  if (!projects) return
-  archiveProjectsCache = projects
-  seedProjectTransitionPreviews(projects)
-}
-
-export const getArchiveProjectsCache = (): any[] | null => archiveProjectsCache
-
-export const saveProjectsArchiveScroll = (_slug?: string | null): void => {
-  if (typeof window === 'undefined') return
-  savedArchiveScrollY = window.scrollY
-}
-
-export const markProjectsReturnPending = (): void => {
-  if (savedArchiveScrollY !== null) {
-    pendingArchiveReturn = true
-  }
-}
-
-export const getPendingProjectsReturnScroll = (): number | null =>
-  pendingArchiveReturn && savedArchiveScrollY !== null ? savedArchiveScrollY : null
-
-export const clearPendingProjectsReturn = (): void => {
-  pendingArchiveReturn = false
-}
-
 export const setPostTransitionPreview = (post?: PreviewRecord | null): void => {
   if (!post?.slug) return
   setBounded(postPreviews, post.slug, post)
 }
 
+export const seedPostTransitionPreviews = (posts?: PreviewRecord[] | null): void => {
+  if (!posts || !posts.length) return
+  for (const post of posts) {
+    setPostTransitionPreview(post)
+  }
+}
+
 export const getPostTransitionPreview = (slug?: string | null): any | null => {
   if (!slug) return null
   return postPreviews.get(slug) ?? null
+}
+
+/* ── Ordered archive docs cache per route ─────────────────────────────────── */
+
+export const setArchiveDocsCache = (
+  path: string,
+  kind: ArchiveKind,
+  docs?: PreviewRecord[] | null,
+): void => {
+  if (!path || !docs || !docs.length) return
+  archiveDocsCache.set(path, docs)
+  if (kind === 'projects') {
+    seedProjectTransitionPreviews(docs)
+  } else {
+    seedPostTransitionPreviews(docs)
+  }
+}
+
+export const getArchiveDocsCache = (path: string): any[] | null =>
+  archiveDocsCache.get(path) ?? null
+
+export const setArchiveProjectsCache = (projects?: PreviewRecord[] | null): void => {
+  setArchiveDocsCache('/projects', 'projects', projects)
+}
+
+export const getArchiveProjectsCache = (): any[] | null => getArchiveDocsCache('/projects')
+
+/* ── Visited route tracking (skips Reveal re-entry on return) ─────────────── */
+
+export const markArchiveRouteVisited = (path?: string | null): void => {
+  if (!path) return
+  visitedArchiveRoutes.add(path)
+}
+
+export const hasVisitedArchiveRoute = (path?: string | null): boolean =>
+  path ? visitedArchiveRoutes.has(path) : false
+
+/* ── Origin route & scroll restoration memory ─────────────────────────────── */
+
+export const saveArchiveOrigin = (
+  kind: ArchiveKind,
+  path: string,
+  slug?: string | null,
+): void => {
+  if (typeof window === 'undefined' || !path || !slug) return
+  lastOriginByKind[kind] = {
+    path,
+    scrollY: window.scrollY,
+    slug,
+  }
+}
+
+export const getArchiveOrigin = (kind: ArchiveKind): ArchiveOrigin | null =>
+  lastOriginByKind[kind]
+
+export const markArchiveReturnPending = (kind: ArchiveKind): void => {
+  const origin = lastOriginByKind[kind]
+  if (origin) {
+    pendingReturn = { path: origin.path, scrollY: origin.scrollY }
+  }
+}
+
+export const getPendingArchiveReturnScroll = (path?: string | null): number | null => {
+  if (!pendingReturn || !path) return null
+  return pendingReturn.path === path ? pendingReturn.scrollY : null
+}
+
+export const clearPendingArchiveReturn = (path?: string | null): void => {
+  if (!pendingReturn) return
+  if (!path || pendingReturn.path === path) {
+    pendingReturn = null
+  }
+}
+
+/* ── Legacy wrappers (kept safe for any remaining callers) ────────────────── */
+
+export const saveProjectsArchiveScroll = (slug?: string | null): void => {
+  saveArchiveOrigin('projects', '/projects', slug)
+}
+
+export const markProjectsReturnPending = (): void => {
+  markArchiveReturnPending('projects')
+}
+
+export const getPendingProjectsReturnScroll = (): number | null =>
+  getPendingArchiveReturnScroll('/projects')
+
+export const clearPendingProjectsReturn = (): void => {
+  clearPendingArchiveReturn('/projects')
 }
