@@ -13,7 +13,7 @@ import {
 } from '../../domain/rules/relatedContentRules'
 import type { ProjectArchiveItem } from '../../domain/models/archive'
 
-type PostForRelated = CardPostData & RelatedPostCandidate
+export type PostForRelated = CardPostData & RelatedPostCandidate
 
 export type RelatedContentForProject = {
   relatedProjects: RankedRelatedProject<ProjectArchiveItem>[]
@@ -50,7 +50,7 @@ async function fetchPublishedPostsForRelated(locale: AppLocale): Promise<PostFor
   }
 }
 
-async function getPostsForRelated(locale: AppLocale): Promise<PostForRelated[]> {
+export async function getPostsForRelated(locale: AppLocale): Promise<PostForRelated[]> {
   const getCached = unstable_cache(
     async () => fetchPublishedPostsForRelated(locale),
     ['posts-for-related', locale],

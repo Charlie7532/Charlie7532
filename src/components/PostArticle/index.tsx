@@ -5,7 +5,6 @@ import RichText from '@/components/RichText'
 import TableOfContents, { type TocPosition } from '@/components/TableOfContents'
 import { ProgressiveContent } from '@/components/ProgressiveContent'
 import { PostMorphReveal } from '@/components/PostMorphReveal'
-import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { SIDEBAR_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
 import type { Post } from '@/payload-types'
 
@@ -25,20 +24,6 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                             <RichText data={post.content} enableGutter={false} />
                         </ProgressiveContent>
                     </div>
-                    {post.relatedPosts && post.relatedPosts.length > 0 && (
-                        <PostMorphReveal
-                            slug={post.slug}
-                            delayMs={SIDEBAR_REVEAL_DELAY_MS}
-                            duration={0.42}
-                            yOffset={16}
-                            exitClass="vt-detail-collapse"
-                        >
-                            <RelatedPosts
-                                className="mt-12 max-w-[52rem] mx-auto"
-                                docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-                            />
-                        </PostMorphReveal>
-                    )}
                 </div>
             </div>
         )
@@ -91,20 +76,6 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                         </div>
                     )}
                 </div>
-                {post.relatedPosts && post.relatedPosts.length > 0 && (
-                    <PostMorphReveal
-                        slug={post.slug}
-                        delayMs={SIDEBAR_REVEAL_DELAY_MS}
-                        duration={0.42}
-                        yOffset={16}
-                        exitClass="vt-detail-collapse"
-                    >
-                        <RelatedPosts
-                            className="mt-12 max-w-[52rem] mx-auto"
-                            docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-                        />
-                    </PostMorphReveal>
-                )}
             </div>
         </div>
     )

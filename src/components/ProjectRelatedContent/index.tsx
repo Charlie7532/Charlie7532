@@ -35,7 +35,7 @@ type Props = {
   hasDirectPostMatch: boolean
 }
 
-const RelatedProjectTile: React.FC<{
+export const RelatedProjectTile: React.FC<{
   entry: RankedRelatedProject<ProjectArchiveItem>
   index: number
 }> = ({ entry, index }) => {
