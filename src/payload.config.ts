@@ -34,6 +34,15 @@ import { sharpTransformer } from '@payloadcms/transformer-sharp'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const shouldPushSchema = process.env.PAYLOAD_DB_PUSH === 'true'
+const isSchemaOperation = shouldPushSchema || process.env.PAYLOAD_MIGRATING === 'true'
+const dbConnectionString = isSchemaOperation
+  ? process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.DATABASE_URL ||
+    ''
+  : process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+
 export default buildConfig({
   admin: {
     dashboard,
@@ -85,7 +94,15 @@ export default buildConfig({
     defaultLocale: 'en',
     fallback: true,
   },
-  db: vercelPostgresAdapter({ pool: { connectionString: process.env.DATABASE_URL || '', }, }),
+  db: vercelPostgresAdapter({
+    push: shouldPushSchema,
+    pool: {
+      connectionString: dbConnectionString,
+      max: Number(process.env.PG_POOL_MAX ?? (process.env.NODE_ENV === 'production' ? 10 : 5)),
+      idleTimeoutMillis: 20_000,
+      connectionTimeoutMillis: 15_000,
+    },
+  }),
   collections: [CVs, JobApplications, Pages, Posts, Projects, Media, Categories, Clients, Institutes, TechCategories, Technologies, Testimonials, Users, UserAvatar],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings, CvProfile],
