@@ -40,7 +40,7 @@ export default function ProjectLoading() {
                 <div className="flex flex-wrap items-center gap-5 pt-1">
                   <div className="flex flex-col gap-1.5">
                     <Skeleton className="h-2.5 w-10 rounded-full" />
-                    <Skeleton className="h-4 w-32 rounded-lg" />
+                    <Skeleton className="h-4 w-24 rounded-lg" />
                   </div>
                   <div className="hidden h-7 w-px bg-border/60 sm:block" />
                   <div className="flex flex-col gap-1.5">

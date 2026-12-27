@@ -24,24 +24,73 @@ const difficultyLabel: Record<string, string> = {
 export function ProjectArticle({ project }: ProjectArticleProps) {
     const { locale } = useLocale()
     const isEs = locale === 'es'
-    const { content, startDate, duration, difficulty } = project
+    const { content, role, startDate, duration, difficulty } = project
 
     const labels = isEs
         ? {
               details: 'Detalles',
+              role: 'Rol',
               startDate: 'Fecha de inicio',
               duration: 'Duración',
               difficulty: 'Dificultad',
           }
         : {
               details: 'Details',
+              role: 'Role',
               startDate: 'Start date',
               duration: 'Duration',
               difficulty: 'Difficulty',
           }
 
-    const hasDetails = startDate || duration || difficulty
+    const hasCompactSpecs = Boolean(startDate || duration || difficulty)
+    const hasDetails = Boolean(role || hasCompactSpecs)
     const hasSidebar = Boolean(content || hasDetails)
+
+    const detailsCard = hasDetails ? (
+        <div className="neu-raised rounded-2xl p-5 flex flex-col gap-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                {labels.details}
+            </p>
+            <NeuDivider />
+            {role && (
+                <div className="flex flex-col gap-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                        {labels.role}
+                    </span>
+                    <span className="text-sm font-medium leading-snug text-foreground">
+                        {role}
+                    </span>
+                </div>
+            )}
+            {role && hasCompactSpecs && <div className="border-t border-border/50" />}
+            {hasCompactSpecs && (
+                <div className="flex flex-col gap-2 text-sm">
+                    {startDate && (
+                        <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground shrink-0">{labels.startDate}</span>
+                            <time dateTime={startDate} className="text-right">
+                                {formatDateTime(startDate)}
+                            </time>
+                        </div>
+                    )}
+                    {duration && (
+                        <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground shrink-0">{labels.duration}</span>
+                            <span className="text-right">{duration}</span>
+                        </div>
+                    )}
+                    {difficulty && (
+                        <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground shrink-0">{labels.difficulty}</span>
+                            <span className="text-right">
+                                {difficultyLabel[difficulty] ?? difficulty}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    ) : null
 
     return (
         <div className="flex flex-col items-center gap-4 pt-6">
@@ -80,81 +129,18 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
                         </div>
                     )}
 
-                    {/* ── Desktop sidebar: TOC + Details + My Role (sticky) ── */}
+                    {/* ── Desktop sidebar: TOC + Details (sticky) ── */}
                     {hasSidebar && (
                         <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-24 self-start lg:col-start-2 lg:row-start-1">
                             {content && <TableOfContents position="right" />}
-
-                            {(startDate || duration || difficulty) && (
-                                <div className="neu-raised rounded-2xl p-5 flex flex-col gap-3">
-                                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                                        {labels.details}
-                                    </p>
-                                    <NeuDivider />
-                                    <div className="flex flex-col gap-2 text-sm">
-                                        {startDate && (
-                                            <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">{labels.startDate}</span>
-                                                <time dateTime={startDate} className="text-right">
-                                                    {formatDateTime(startDate)}
-                                                </time>
-                                            </div>
-                                        )}
-                                        {duration && (
-                                            <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">{labels.duration}</span>
-                                                <span className="text-right">{duration}</span>
-                                            </div>
-                                        )}
-                                        {difficulty && (
-                                            <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">{labels.difficulty}</span>
-                                                <span className="text-right">
-                                                    {difficultyLabel[difficulty] ?? difficulty}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                            {detailsCard}
                         </aside>
                     )}
 
-                    {/* ── Mobile Details + My Role — below content, hidden on desktop ── */}
-                    {hasDetails && (
+                    {/* ── Mobile Details — below content, hidden on desktop ── */}
+                    {detailsCard && (
                         <div className="lg:hidden flex flex-col gap-4">
-                            {(startDate || duration || difficulty) && (
-                                <div className="neu-raised rounded-2xl p-5 flex flex-col gap-3">
-                                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                                        {labels.details}
-                                    </p>
-                                    <NeuDivider />
-                                    <div className="flex flex-col gap-2 text-sm">
-                                        {startDate && (
-                                            <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">{labels.startDate}</span>
-                                                <time dateTime={startDate} className="text-right">
-                                                    {formatDateTime(startDate)}
-                                                </time>
-                                            </div>
-                                        )}
-                                        {duration && (
-                                            <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">{labels.duration}</span>
-                                                <span className="text-right">{duration}</span>
-                                            </div>
-                                        )}
-                                        {difficulty && (
-                                            <div className="flex justify-between gap-4">
-                                                <span className="text-muted-foreground shrink-0">{labels.difficulty}</span>
-                                                <span className="text-right">
-                                                    {difficultyLabel[difficulty] ?? difficulty}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                            {detailsCard}
                         </div>
                     )}
                 </div>

@@ -56,8 +56,6 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         summary,
         heroImage,
         heroStyle: rawHeroStyle,
-        role,
-        duration,
         completedAt,
         liveUrl,
         repoUrl,
@@ -103,14 +101,8 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
     const repoLabel = isEs ? 'Ver repositorio' : 'View repo'
 
     const metaEntries: MetaEntry[] = []
-    if (role) {
-        metaEntries.push({ label: isEs ? 'Rol' : 'Role', value: role })
-    }
     if (clientName) {
         metaEntries.push({ label: isEs ? 'Cliente' : 'Client', value: clientName })
-    }
-    if (duration) {
-        metaEntries.push({ label: isEs ? 'Duración' : 'Duration', value: duration })
     }
     if (completedAt) {
         metaEntries.push({
