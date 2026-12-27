@@ -32,6 +32,7 @@ export type CardDoc = CardPostData | CardProjectData
 
 export const Card: React.FC<{
   alignItems?: 'center'
+  archiveOriginPath?: string
   className?: string
   doc?: CardDoc
   relationTo?: 'posts' | 'projects'
@@ -40,7 +41,8 @@ export const Card: React.FC<{
 }> = (props) => {
   const { card, link } = useClickableCard({})
   const pathname = usePathname()
-  const { className, doc, relationTo, showCategories, title: titleFromProps } = props
+  const { archiveOriginPath, className, doc, relationTo, showCategories, title: titleFromProps } =
+    props
 
   const { slug, categories, meta, title } = doc || {}
   const summary = (doc as CardProjectData)?.summary
@@ -77,7 +79,7 @@ export const Card: React.FC<{
   const handlePointerDown = () => {
     storePreview()
     if (doc?.slug && (relationTo === 'posts' || relationTo === 'projects')) {
-      saveArchiveOrigin(relationTo, pathname, doc.slug)
+      saveArchiveOrigin(relationTo, archiveOriginPath ?? pathname, doc.slug)
     }
   }
 

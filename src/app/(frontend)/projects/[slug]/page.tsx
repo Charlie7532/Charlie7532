@@ -13,6 +13,8 @@ import type { AppLocale } from '@/providers/Locale/shared'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ProjectServerHeroBridge } from '@/components/DetailShell/ProjectDetailShell'
 import { ProjectArticle } from '@/components/ProjectArticle'
+import { ProjectRelatedContent } from '@/components/ProjectRelatedContent'
+import { getRelatedContentForProject } from '@/collections/Projects/application/useCases/getRelatedContentForProject'
 import PageClient from './page.client'
 
 export async function generateStaticParams() {
@@ -43,6 +45,8 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
 
     if (!project) return <PayloadRedirects url={url} />
 
+    const related = await getRelatedContentForProject({ project, locale })
+
     return (
         <>
             <PageClient />
@@ -50,6 +54,11 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
             {draft && <LivePreviewListener />}
             <ProjectServerHeroBridge project={project} locale={locale} />
             <ProjectArticle project={project} />
+            <ProjectRelatedContent
+                relatedProjects={related.relatedProjects}
+                relatedPosts={related.relatedPosts}
+                hasDirectPostMatch={related.hasDirectPostMatch}
+            />
         </>
     )
 }
