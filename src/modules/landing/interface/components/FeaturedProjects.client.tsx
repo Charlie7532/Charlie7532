@@ -19,8 +19,10 @@ import {
 import {
     markForwardTransitionStart,
     saveArchiveOrigin,
+    setActiveTransitionSlug,
     setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
+import { useActiveTransitionSlug } from '@/utilities/useActiveTransitionSlug'
 import { ChapterHeader, Reveal } from './primitives'
 
 export type FeaturedProjectItem = ProjectArchiveItem
@@ -36,6 +38,8 @@ const ProjectTile: React.FC<{
 }> = ({ project, index }) => {
     const reduce = useReducedMotion()
     const pathname = usePathname()
+    const activeSlug = useActiveTransitionSlug()
+    const isActive = Boolean(project.slug && activeSlug === project.slug)
     const image =
         project.heroImage && typeof project.heroImage !== 'number'
             ? project.heroImage
@@ -44,11 +48,18 @@ const ProjectTile: React.FC<{
                 : null
 
     const technologies = (project.populatedTechnologies ?? []).slice(0, 4)
-    const transitionName = getProjectHeroTransitionName(project.slug)
-    const titleTransitionName = getProjectTitleTransitionName(project.slug)
-    const summaryTransitionName = getProjectSummaryTransitionName(project.slug)
+    const transitionName = isActive ? getProjectHeroTransitionName(project.slug) : undefined
+    const titleTransitionName = isActive ? getProjectTitleTransitionName(project.slug) : undefined
+    const summaryTransitionName = isActive ? getProjectSummaryTransitionName(project.slug) : undefined
+
+    const activateCard = () => {
+        if (project.slug) {
+            setActiveTransitionSlug(project.slug)
+        }
+    }
 
     const rememberCard = () => {
+        activateCard()
         setProjectTransitionPreview(project)
         saveArchiveOrigin('projects', pathname, project.slug)
     }
@@ -91,6 +102,8 @@ const ProjectTile: React.FC<{
                     href={`/projects/${project.slug}`}
                     prefetch={true}
                     transitionTypes={['nav-forward']}
+                    onMouseEnter={activateCard}
+                    onFocus={activateCard}
                     onPointerDown={rememberCard}
                     onClick={handleCardClick}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"

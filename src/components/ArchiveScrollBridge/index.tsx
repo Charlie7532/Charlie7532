@@ -4,8 +4,11 @@ import { useEffect, useLayoutEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import {
   clearPendingArchiveReturn,
+  getActiveTransitionSlug,
   getPendingArchiveReturnScroll,
+  getPendingArchiveReturnSlug,
   markArchiveRouteVisited,
+  setActiveTransitionSlug,
   setArchiveDocsCache,
   type ArchiveKind,
 } from '@/utilities/transitionPreviewStore'
@@ -47,13 +50,28 @@ export const ArchiveScrollBridge: React.FC<Props> = ({ kind, items, pathOverride
     const savedY = getPendingArchiveReturnScroll(routeKey)
     if (savedY === null) return
 
+    const returningSlug = getPendingArchiveReturnSlug(routeKey)
     window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior })
+
+    const cancelReturnScroll = () => {
+      clearPendingArchiveReturn(routeKey)
+    }
+
+    window.addEventListener('wheel', cancelReturnScroll, { passive: true, once: true })
+    window.addEventListener('touchmove', cancelReturnScroll, { passive: true, once: true })
 
     const timer = window.setTimeout(() => {
       clearPendingArchiveReturn(routeKey)
+      if (returningSlug && getActiveTransitionSlug() === returningSlug) {
+        setActiveTransitionSlug(null)
+      }
     }, 700)
 
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('wheel', cancelReturnScroll)
+      window.removeEventListener('touchmove', cancelReturnScroll)
+    }
   }, [routeKey])
 
   return null

@@ -40,8 +40,10 @@ const lastOriginByKind: Record<ArchiveKind, ArchiveOrigin | null> = {
   posts: null,
 }
 
-let pendingReturn: { path: string; scrollY: number } | null = null
+let pendingReturn: { path: string; scrollY: number; slug: string } | null = null
 let activeForwardTransition: { slug: string; startedAt: number } | null = null
+let activeTransitionSlug: string | null = null
+const activeSlugListeners = new Set<() => void>()
 
 const setBounded = (map: Map<string, PreviewRecord>, key: string, value: PreviewRecord): void => {
   if (map.has(key)) {
@@ -148,7 +150,28 @@ export const markArchiveReturnPending = (kind: ArchiveKind): void => {
   clearForwardTransition()
   const origin = lastOriginByKind[kind]
   if (origin) {
-    pendingReturn = { path: origin.path, scrollY: origin.scrollY }
+    pendingReturn = { path: origin.path, scrollY: origin.scrollY, slug: origin.slug }
+    setActiveTransitionSlug(origin.slug)
+  }
+}
+
+/* ── Active transition slug (scopes view-transition-name to one card) ─────── */
+
+export const setActiveTransitionSlug = (slug?: string | null): void => {
+  const next = slug ?? null
+  if (activeTransitionSlug === next) return
+  activeTransitionSlug = next
+  for (const listener of activeSlugListeners) {
+    listener()
+  }
+}
+
+export const getActiveTransitionSlug = (): string | null => activeTransitionSlug
+
+export const subscribeActiveTransitionSlug = (listener: () => void): (() => void) => {
+  activeSlugListeners.add(listener)
+  return () => {
+    activeSlugListeners.delete(listener)
   }
 }
 
@@ -180,6 +203,11 @@ export const getRemainingTransitionDelayMs = (
 export const getPendingArchiveReturnScroll = (path?: string | null): number | null => {
   if (!pendingReturn || !path) return null
   return pendingReturn.path === path ? pendingReturn.scrollY : null
+}
+
+export const getPendingArchiveReturnSlug = (path?: string | null): string | null => {
+  if (!pendingReturn || !path) return null
+  return pendingReturn.path === path ? pendingReturn.slug : null
 }
 
 export const clearPendingArchiveReturn = (path?: string | null): void => {

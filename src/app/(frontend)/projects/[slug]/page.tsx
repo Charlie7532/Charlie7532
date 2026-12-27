@@ -5,13 +5,13 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import { unstable_cache } from 'next/cache'
-import React, { cache, ViewTransition } from 'react'
+import React, { cache } from 'react'
 
 import { generateMeta } from '@/utilities/generateMeta'
 import { getLocale } from '@/utilities/getLocale'
 import type { AppLocale } from '@/providers/Locale/shared'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { ProjectHero } from '@/heros/ProjectHero'
+import { ProjectServerHeroBridge } from '@/components/DetailShell/ProjectDetailShell'
 import { ProjectArticle } from '@/components/ProjectArticle'
 import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { BODY_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
@@ -46,29 +46,21 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
     if (!project) return <PayloadRedirects url={url} />
 
     return (
-        <ViewTransition
-            enter="none"
-            exit={{ 'nav-back': 'vt-detail-collapse', default: 'none' }}
-            default="none"
-        >
-            <article className="pb-16">
-                <PageClient />
-                <PayloadRedirects disableNotFound url={url} />
-                {draft && <LivePreviewListener />}
-                <ProjectHero project={project} locale={locale} />
-                <ViewTransition enter="vt-body-enter" default="none">
-                    <PostMorphReveal
-                        slug={project.slug}
-                        delayMs={BODY_REVEAL_DELAY_MS}
-                        duration={0.3}
-                        yOffset={12}
-                        exitClass="vt-detail-collapse"
-                    >
-                        <ProjectArticle project={project} />
-                    </PostMorphReveal>
-                </ViewTransition>
-            </article>
-        </ViewTransition>
+        <>
+            <PageClient />
+            <PayloadRedirects disableNotFound url={url} />
+            {draft && <LivePreviewListener />}
+            <ProjectServerHeroBridge project={project} locale={locale} />
+            <PostMorphReveal
+                slug={project.slug}
+                delayMs={BODY_REVEAL_DELAY_MS}
+                duration={0.3}
+                yOffset={12}
+                exitClass="vt-detail-collapse"
+            >
+                <ProjectArticle project={project} />
+            </PostMorphReveal>
+        </>
     )
 }
 

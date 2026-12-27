@@ -1,6 +1,6 @@
 'use client'
 
-import React, { ViewTransition } from 'react'
+import React, { useEffect, ViewTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, Github } from 'lucide-react'
 import { Media } from '@/components/Media'
@@ -11,6 +11,7 @@ import {
     getArchiveOrigin,
     HERO_SECONDARY_DELAY_MS,
     markArchiveReturnPending,
+    setActiveTransitionSlug,
 } from '@/utilities/transitionPreviewStore'
 import {
     getProjectHeroTransitionName,
@@ -68,6 +69,12 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
 
     const isEs = locale === 'es'
     const hasHeroImage = Boolean(heroImage && typeof heroImage === 'object')
+
+    useEffect(() => {
+        if (slug) {
+            setActiveTransitionSlug(slug)
+        }
+    }, [slug])
     const requestedStyle: HeroStyle =
         rawHeroStyle === 'editorial' || rawHeroStyle === 'fullbleed' || rawHeroStyle === 'split'
             ? rawHeroStyle
@@ -232,7 +239,11 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
             scroll={!origin}
             prefetch={true}
             transitionTypes={['nav-back']}
-            onClick={() => markArchiveReturnPending('projects')}
+            onPointerDown={() => setActiveTransitionSlug(slug)}
+            onClick={() => {
+                setActiveTransitionSlug(slug)
+                markArchiveReturnPending('projects')
+            }}
             className={cn(
                 'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
                 inverted
@@ -314,8 +325,24 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         )
     }
 
-    // ── Option 2: Editorial (Compact header; cover sits in ProjectArticle) ──
+    // ── Option 2: Editorial (Compact header + full-width cover) ──────────────
     if (heroStyle === 'editorial') {
+        const editorialCover = hasHeroImage ? (
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.5rem]">
+                <Media
+                    fill
+                    priority
+                    size="(max-width: 1024px) 100vw, 1024px"
+                    imgClassName="object-cover object-top"
+                    resource={heroImage}
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 rounded-[1.5rem] border-2 border-[var(--neu-bg)]/85 shadow-[inset_2px_2px_4px_var(--neu-shadow),inset_-1.5px_-1.5px_3px_var(--neu-light)]"
+                />
+            </div>
+        ) : null
+
         return (
             <div className="container pt-6 pb-4 md:pt-8">
                 <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
@@ -339,6 +366,24 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                                 {renderCtas(false)}
                             </div>
                         </SecondaryReveal>
+                    )}
+
+                    {editorialCover && (
+                        <div className="neu-raised mt-2 rounded-[2rem] p-3">
+                            <div className="neu-inset rounded-[1.5rem] p-0">
+                                {transitionName ? (
+                                    <ViewTransition
+                                        name={transitionName}
+                                        share={HERO_IMAGE_SHARE}
+                                        default="none"
+                                    >
+                                        {editorialCover}
+                                    </ViewTransition>
+                                ) : (
+                                    editorialCover
+                                )}
+                            </div>
+                        </div>
                     )}
 
                     <SecondaryReveal slug={slug} yOffset={0}>

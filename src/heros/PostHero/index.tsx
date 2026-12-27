@@ -1,7 +1,7 @@
 'use client'
 
 import { formatDateTime } from '@/utilities/formatDateTime'
-import React, { ViewTransition } from 'react'
+import React, { useEffect, ViewTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
@@ -14,6 +14,7 @@ import {
   getArchiveOrigin,
   HERO_SECONDARY_DELAY_MS,
   markArchiveReturnPending,
+  setActiveTransitionSlug,
 } from '@/utilities/transitionPreviewStore'
 import {
   getPostHeroTransitionName,
@@ -53,6 +54,12 @@ export const PostHero: React.FC<{
   const titleTransitionName = getPostTitleTransitionName(slug)
   const origin = getArchiveOrigin('posts')
   const backHref = origin?.path ?? '/blogs'
+
+  useEffect(() => {
+    if (slug) {
+      setActiveTransitionSlug(slug)
+    }
+  }, [slug])
 
   const categoryElements =
     categories && categories.length > 0 ? (
@@ -127,7 +134,11 @@ export const PostHero: React.FC<{
                 scroll={!origin}
                 prefetch={true}
                 transitionTypes={['nav-back']}
-                onClick={() => markArchiveReturnPending('posts')}
+                onPointerDown={() => setActiveTransitionSlug(slug)}
+                onClick={() => {
+                  setActiveTransitionSlug(slug)
+                  markArchiveReturnPending('posts')
+                }}
                 className={cn(
                   'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
                   hasHeroImage

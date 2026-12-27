@@ -1,34 +1,23 @@
 'use client'
 
-import React, { ViewTransition } from 'react'
+import React from 'react'
 import { useParams } from 'next/navigation'
+import { usePostDetailShell } from '@/components/DetailShell/PostDetailShell'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { NeuDivider } from '@/components/ui/neu'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PostHero } from '@/heros/PostHero'
-import { PostMorphReveal } from '@/components/PostMorphReveal'
-import {
-  BODY_REVEAL_DELAY_MS,
-  getPostTransitionPreview,
-} from '@/utilities/transitionPreviewStore'
+import { BODY_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
 
 export default function PostLoading() {
   const params = useParams<{ slug?: string }>()
-  const preview = getPostTransitionPreview(params?.slug)
+  const { hasShellHero } = usePostDetailShell()
 
   return (
-    <article
-      className="pb-16"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading blog post"
-    >
+    <div role="status" aria-busy="true" aria-label="Loading blog post">
       <span className="sr-only">Loading blog post...</span>
 
-      {preview ? (
-        /* Instant morphing hero using the clicked card's data — stays rock-solid while body streams */
-        <PostHero post={preview} />
-      ) : (
-        /* Full hero skeleton for cold refreshes / direct URL visits */
+      {/* Hero skeleton only for cold refreshes / direct URL visits (shell renders preloaded hero on archive nav) */}
+      {!hasShellHero && (
         <>
           <div className="relative flex items-end pt-8 pb-4">
             <div className="container relative z-10 pb-8 lg:grid lg:grid-cols-[1fr_48rem_1fr]">
@@ -67,13 +56,12 @@ export default function PostLoading() {
       )}
 
       {/* Body skeleton — stays hidden until primary hero elements settle */}
-      <ViewTransition exit="vt-skeleton-exit" default="none">
-        <PostMorphReveal
-          slug={preview?.slug}
-          delayMs={BODY_REVEAL_DELAY_MS}
-          duration={0.3}
-          yOffset={12}
-        >
+      <PostMorphReveal
+        slug={params?.slug}
+        delayMs={BODY_REVEAL_DELAY_MS}
+        duration={0.3}
+        yOffset={12}
+      >
         <div className="flex flex-col items-center gap-4 pt-8">
           <div className="container">
             <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-8 xl:gap-12">
@@ -117,8 +105,7 @@ export default function PostLoading() {
             </div>
           </div>
         </div>
-        </PostMorphReveal>
-      </ViewTransition>
-    </article>
+      </PostMorphReveal>
+    </div>
   )
 }

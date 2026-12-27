@@ -581,14 +581,6 @@ html[data-theme='light'] {
   animation: vt-fade-in 240ms ease-out 280ms both;
 }
 
-/* Phase 3 handoff: body skeleton swaps cleanly to resolved prose */
-::view-transition-old(.vt-skeleton-exit) {
-  animation: vt-fade-out 140ms ease-out both;
-}
-::view-transition-new(.vt-body-enter) {
-  animation: vt-detail-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
-}
-
 /* Archive transitions — non-clicked cards step back; return restores cleanly as card lands */
 ::view-transition-old(.vt-archive-exit) {
   animation: vt-archive-out 180ms ease-out both;
@@ -639,17 +631,6 @@ html[data-theme='light'] {
   to {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes vt-detail-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
