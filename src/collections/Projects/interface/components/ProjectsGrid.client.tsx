@@ -10,11 +10,13 @@ import { Reveal } from '@/components/ui/reveal'
 import { useLocale } from '@/providers/Locale'
 import {
     getProjectHeroTransitionName,
-    getProjectMetaTransitionName,
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
-import { setProjectTransitionPreview } from '@/utilities/transitionPreviewStore'
+import {
+    saveProjectsArchiveScroll,
+    setProjectTransitionPreview,
+} from '@/utilities/transitionPreviewStore'
 import { GRID_OFFSET, type ProjectArchiveItem } from '../../domain/models/archive'
 
 type Props = {
@@ -39,7 +41,11 @@ const ProjectTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
     const transitionName = getProjectHeroTransitionName(project.slug)
     const titleTransitionName = getProjectTitleTransitionName(project.slug)
     const summaryTransitionName = getProjectSummaryTransitionName(project.slug)
-    const metaTransitionName = getProjectMetaTransitionName(project.slug)
+
+    const rememberCard = () => {
+        setProjectTransitionPreview(project)
+        saveProjectsArchiveScroll(project.slug)
+    }
 
     const coverFrame = (
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
@@ -73,8 +79,8 @@ const ProjectTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                     href={`/projects/${project.slug}`}
                     prefetch={true}
                     transitionTypes={['nav-forward']}
-                    onPointerDown={() => setProjectTransitionPreview(project)}
-                    onClick={() => setProjectTransitionPreview(project)}
+                    onPointerDown={rememberCard}
+                    onClick={rememberCard}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     <div className="neu-inset rounded-2xl p-2">
@@ -87,22 +93,11 @@ const ProjectTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                         )}
                     </div>
                     <div className="flex flex-1 flex-col p-4">
-                        {client &&
-                            (metaTransitionName ? (
-                                <ViewTransition
-                                    name={metaTransitionName}
-                                    share="morph-text"
-                                    default="none"
-                                >
-                                    <p className="mb-2 w-fit font-mono text-[11px] uppercase tracking-widest text-muted">
-                                        {client}
-                                    </p>
-                                </ViewTransition>
-                            ) : (
-                                <p className="mb-2 w-fit font-mono text-[11px] uppercase tracking-widest text-muted">
-                                    {client}
-                                </p>
-                            ))}
+                        {client && (
+                            <p className="mb-2 w-fit font-mono text-[11px] uppercase tracking-widest text-muted">
+                                {client}
+                            </p>
+                        )}
                         {titleTransitionName ? (
                             <ViewTransition
                                 name={titleTransitionName}

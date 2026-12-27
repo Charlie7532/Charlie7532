@@ -2,17 +2,15 @@
 import { cn } from '@/utilities/ui'
 import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
-import React, { Fragment, ViewTransition } from 'react'
+import React, { Fragment, useCallback, useEffect, ViewTransition } from 'react'
 
 import type { Post, Project } from '@/payload-types'
 
 import { Media } from '@/components/Media'
 import {
   getPostHeroTransitionName,
-  getPostMetaTransitionName,
   getPostTitleTransitionName,
   getProjectHeroTransitionName,
-  getProjectMetaTransitionName,
   getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
@@ -47,7 +45,7 @@ export const Card: React.FC<{
   const displayDescription = description?.replace(/\s/g, ' ') || summary
   const href = `/${relationTo}/${slug}`
   const cardPost = doc as CardPostData | undefined
-  const storePreview = () => {
+  const storePreview = useCallback(() => {
     if (!doc?.slug) return
     if (relationTo === 'posts') {
       setPostTransitionPreview({
@@ -64,7 +62,12 @@ export const Card: React.FC<{
         heroImage: (doc as any).heroImage ?? doc.meta?.image ?? null,
       })
     }
-  }
+  }, [doc, relationTo, titleToUse, cardPost?.heroImage, cardPost?.publishedAt])
+
+  useEffect(() => {
+    storePreview()
+  }, [storePreview])
+
   const transitionName =
     relationTo === 'posts'
       ? getPostHeroTransitionName(slug)
@@ -76,12 +79,6 @@ export const Card: React.FC<{
       ? getPostTitleTransitionName(slug)
       : relationTo === 'projects'
         ? getProjectTitleTransitionName(slug)
-        : undefined
-  const metaTransitionName =
-    relationTo === 'posts'
-      ? getPostMetaTransitionName(slug)
-      : relationTo === 'projects'
-        ? getProjectMetaTransitionName(slug)
         : undefined
 
   const coverFrame = (
@@ -124,39 +121,30 @@ export const Card: React.FC<{
         )}
       </div>
       <div className="p-4">
-        {showCategories && hasCategories && (() => {
-          const categoryContent = (
-            <div className="uppercase text-sm mb-4 w-fit">
-              <div>
-                {categories?.map((category, index) => {
-                  if (typeof category === 'object') {
-                    const { title: titleFromCategory } = category
+        {showCategories && hasCategories && (
+          <div className="uppercase text-sm mb-4 w-fit">
+            <div>
+              {categories?.map((category, index) => {
+                if (typeof category === 'object') {
+                  const { title: titleFromCategory } = category
 
-                    const categoryTitle = titleFromCategory || 'Untitled category'
+                  const categoryTitle = titleFromCategory || 'Untitled category'
 
-                    const isLast = index === categories.length - 1
+                  const isLast = index === categories.length - 1
 
-                    return (
-                      <Fragment key={index}>
-                        {categoryTitle}
-                        {!isLast && <Fragment>, &nbsp;</Fragment>}
-                      </Fragment>
-                    )
-                  }
+                  return (
+                    <Fragment key={index}>
+                      {categoryTitle}
+                      {!isLast && <Fragment>, &nbsp;</Fragment>}
+                    </Fragment>
+                  )
+                }
 
-                  return null
-                })}
-              </div>
+                return null
+              })}
             </div>
-          )
-          return metaTransitionName ? (
-            <ViewTransition name={metaTransitionName} share="morph-text" default="none">
-              {categoryContent}
-            </ViewTransition>
-          ) : (
-            categoryContent
-          )
-        })()}
+          </div>
+        )}
         {titleToUse && (
           <div className="prose">
             {titleTransitionName ? (

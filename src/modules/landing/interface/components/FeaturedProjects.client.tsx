@@ -1,6 +1,6 @@
 'use client'
 
-import React, { ViewTransition } from 'react'
+import React, { useEffect, ViewTransition } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ProjectArchiveItem } from '@/collections/Projects/domain/models/archive'
@@ -12,7 +12,10 @@ import {
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
-import { setProjectTransitionPreview } from '@/utilities/transitionPreviewStore'
+import {
+    seedProjectTransitionPreviews,
+    setProjectTransitionPreview,
+} from '@/utilities/transitionPreviewStore'
 import { ChapterHeader, Reveal } from './primitives'
 
 export type FeaturedProjectItem = ProjectArchiveItem
@@ -143,6 +146,10 @@ const ProjectTile: React.FC<{
 export const FeaturedProjectsClient: React.FC<Props> = ({ projects }) => {
     const { locale } = useLocale()
     const { work } = getLandingStoryContent(locale)
+
+    useEffect(() => {
+        seedProjectTransitionPreviews(projects)
+    }, [projects])
 
     if (!projects.length) return null
 

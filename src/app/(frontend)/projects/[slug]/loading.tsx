@@ -124,7 +124,11 @@ export default function ProjectLoading() {
                 </div>
               )}
 
-              <ViewTransition exit="vt-skeleton-exit" default="none">
+              <ViewTransition
+                enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'none' }}
+                exit="vt-skeleton-exit"
+                default="none"
+              >
                 <div className="flex flex-col gap-5">
                   <Skeleton className="h-8 w-2/5 rounded-xl" />
                   <div className="flex flex-col gap-3">
@@ -149,7 +153,11 @@ export default function ProjectLoading() {
               </ViewTransition>
             </div>
 
-            <ViewTransition exit="vt-skeleton-exit" default="none">
+            <ViewTransition
+              enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'none' }}
+              exit="vt-skeleton-exit"
+              default="none"
+            >
               <aside className="hidden self-start lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
                 <div className="neu-raised flex flex-col gap-3 rounded-2xl p-5">
                   <Skeleton className="h-3.5 w-24 rounded-full" />

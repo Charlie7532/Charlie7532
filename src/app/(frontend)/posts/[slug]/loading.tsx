@@ -62,8 +62,12 @@ export default function PostLoading() {
         </>
       )}
 
-      {/* Body skeleton — fades cleanly into PostArticle once ready */}
-      <ViewTransition exit="vt-skeleton-exit" default="none">
+      {/* Body skeleton — fades cleanly in after primary hero elements arrange */}
+      <ViewTransition
+        enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'none' }}
+        exit="vt-skeleton-exit"
+        default="none"
+      >
         <div className="flex flex-col items-center gap-4 pt-8">
           <div className="container">
             <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-8 xl:gap-12">

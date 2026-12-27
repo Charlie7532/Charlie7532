@@ -471,7 +471,7 @@ html[data-theme='light'] {
 }
 
 /* ============================================================
-   View Transitions — choreographed shared-element morphs
+   View Transitions — 3-phase opening & collapse-and-drop back
    ============================================================ */
 ::view-transition {
   pointer-events: none;
@@ -489,14 +489,14 @@ html[data-theme='light'] {
   animation: none;
 }
 
-/* Shared cover image — expands / collapses smoothly across all hero styles */
+/* Phase 1 (0–460ms): Primary cover image expands / collapses */
 ::view-transition-group(.morph) {
-  animation-duration: 520ms;
+  animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 50;
   border-radius: 1.25rem;
   overflow: clip;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
 }
 ::view-transition-old(.morph),
 ::view-transition-new(.morph) {
@@ -506,9 +506,9 @@ html[data-theme='light'] {
   overflow: clip;
 }
 
-/* Shared text elements (title, summary, client/category eyebrow) — glide without squashing */
+/* Phase 1 (0–460ms): Primary title & summary rearrange without squashing */
 ::view-transition-group(.morph-text) {
-  animation-duration: 520ms;
+  animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 60;
 }
@@ -521,13 +521,32 @@ html[data-theme='light'] {
   object-position: left top;
 }
 ::view-transition-old(.morph-text) {
-  animation: vt-fade-out 180ms ease-out both;
+  animation: vt-fade-out 160ms ease-out both;
 }
 ::view-transition-new(.morph-text) {
-  animation: vt-fade-in 280ms ease-out 100ms both;
+  animation: vt-fade-in 260ms ease-out 90ms both;
 }
 
-/* Page choreography — archive cards step back while clicked item expands */
+/* Phase 2 (320–580ms): Secondary hero chrome fades in after primary elements settle */
+::view-transition-new(.vt-hero-secondary-in) {
+  animation: vt-secondary-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+}
+::view-transition-old(.vt-hero-secondary-out) {
+  animation: vt-collapse-drop 180ms ease-in both;
+}
+
+/* Phase 3 (400–680ms): Body / skeleton fades in cleanly beneath the hero */
+::view-transition-new(.vt-body-delayed-in) {
+  animation: vt-detail-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+}
+::view-transition-old(.vt-skeleton-exit) {
+  animation: vt-fade-out 140ms ease-out both;
+}
+::view-transition-new(.vt-body-enter) {
+  animation: vt-detail-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+/* Archive transitions — non-clicked cards step back; return restores cleanly */
 ::view-transition-old(.vt-archive-exit) {
   animation: vt-archive-out 180ms ease-out both;
 }
@@ -535,20 +554,9 @@ html[data-theme='light'] {
   animation: vt-archive-in 240ms ease-out 80ms both;
 }
 
-/* Detail chrome & prose settle gently after the shared image lands */
-::view-transition-new(.vt-detail-enter) {
-  animation: vt-detail-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
-}
-::view-transition-old(.vt-detail-exit) {
-  animation: vt-detail-out 150ms ease-in both;
-}
-
-/* Suspense body handoff — hero stays still while skeleton swaps to real prose */
-::view-transition-old(.vt-skeleton-exit) {
-  animation: vt-fade-out 140ms ease-out both;
-}
-::view-transition-new(.vt-body-enter) {
-  animation: vt-detail-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+/* Reverse Back Exit — non-shared detail elements collapse and drop downward */
+::view-transition-old(.vt-detail-collapse) {
+  animation: vt-collapse-drop 200ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @keyframes vt-fade-out {
@@ -566,6 +574,17 @@ html[data-theme='light'] {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes vt-secondary-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -602,14 +621,14 @@ html[data-theme='light'] {
   }
 }
 
-@keyframes vt-detail-out {
+@keyframes vt-collapse-drop {
   from {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
   to {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(28px) scale(0.98);
   }
 }
 

@@ -1,12 +1,14 @@
+'use client'
+
 import React, { ViewTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, Github } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { NeuButton, NeuChip, NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { markProjectsReturnPending } from '@/utilities/transitionPreviewStore'
 import {
     getProjectHeroTransitionName,
-    getProjectMetaTransitionName,
     getProjectSummaryTransitionName,
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
@@ -19,6 +21,16 @@ type MetaEntry = {
     label: string
     value: React.ReactNode
 }
+
+const SecondaryReveal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+    <ViewTransition
+        enter={{ 'nav-forward': 'vt-hero-secondary-in', default: 'none' }}
+        exit={{ 'nav-back': 'vt-hero-secondary-out', default: 'none' }}
+        default="none"
+    >
+        {children}
+    </ViewTransition>
+)
 
 export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
     project,
@@ -56,7 +68,6 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
     const transitionName = getProjectHeroTransitionName(slug)
     const titleTransitionName = getProjectTitleTransitionName(slug)
     const summaryTransitionName = getProjectSummaryTransitionName(slug)
-    const metaTransitionName = getProjectMetaTransitionName(slug)
     const backLabel = isEs ? 'Proyectos' : 'Projects'
     const liveLabel = isEs ? 'Sitio en vivo' : 'Live site'
     const repoLabel = isEs ? 'Ver repositorio' : 'View repo'
@@ -66,14 +77,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         metaEntries.push({ label: isEs ? 'Rol' : 'Role', value: role })
     }
     if (clientName) {
-        const clientValue = metaTransitionName ? (
-            <ViewTransition name={metaTransitionName} share="morph-text" default="none">
-                <span className="inline-block">{clientName}</span>
-            </ViewTransition>
-        ) : (
-            clientName
-        )
-        metaEntries.push({ label: isEs ? 'Cliente' : 'Client', value: clientValue })
+        metaEntries.push({ label: isEs ? 'Cliente' : 'Client', value: clientName })
     }
     if (duration) {
         metaEntries.push({ label: isEs ? 'Duración' : 'Duration', value: duration })
@@ -198,8 +202,10 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
     const backLink = (inverted = false) => (
         <Link
             href="/projects"
+            scroll={false}
             prefetch={true}
             transitionTypes={['nav-back']}
+            onClick={() => markProjectsReturnPending()}
             className={cn(
                 'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
                 inverted
@@ -236,23 +242,28 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     bgImage
                 )}
 
-                {/* Top scrim for floating header legibility */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
-                />
-                {/* Bottom scrim for title, summary, and CTA legibility */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/55 to-black/15"
-                />
+                {/* Scrims fade in as Phase 2 so the expanding image stays crisp mid-flight */}
+                <SecondaryReveal>
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
+                    />
+                </SecondaryReveal>
+                <SecondaryReveal>
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/55 to-black/15"
+                    />
+                </SecondaryReveal>
 
                 <div className="container relative z-10 pb-8 md:pb-10">
                     <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
-                        <div className="flex flex-wrap items-center gap-3">
-                            {backLink(true)}
-                            {renderCategories(true)}
-                        </div>
+                        <SecondaryReveal>
+                            <div className="flex flex-wrap items-center gap-3">
+                                {backLink(true)}
+                                {renderCategories(true)}
+                            </div>
+                        </SecondaryReveal>
 
                         {renderTitle(
                             'text-4xl font-bold tracking-tight text-white drop-shadow-sm md:text-5xl lg:text-6xl',
@@ -263,10 +274,12 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         )}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-5">
-                                {renderMetaRow(true)}
-                                {renderCtas(true)}
-                            </div>
+                            <SecondaryReveal>
+                                <div className="mt-2 flex flex-wrap items-center justify-between gap-5">
+                                    {renderMetaRow(true)}
+                                    {renderCtas(true)}
+                                </div>
+                            </SecondaryReveal>
                         )}
                     </div>
                 </div>
@@ -279,10 +292,12 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         return (
             <div className="container pt-6 pb-4 md:pt-8">
                 <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                        {backLink(false)}
-                        {renderCategories(false)}
-                    </div>
+                    <SecondaryReveal>
+                        <div className="flex flex-wrap items-center gap-3">
+                            {backLink(false)}
+                            {renderCategories(false)}
+                        </div>
+                    </SecondaryReveal>
 
                     {renderTitle('text-3xl font-bold tracking-tight md:text-5xl')}
 
@@ -291,13 +306,19 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
 
                     {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                        <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
-                            {renderMetaRow(false)}
-                            {renderCtas(false)}
-                        </div>
+                        <SecondaryReveal>
+                            <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
+                                {renderMetaRow(false)}
+                                {renderCtas(false)}
+                            </div>
+                        </SecondaryReveal>
                     )}
 
-                    <NeuDivider className="mt-3" />
+                    <SecondaryReveal>
+                        <div className="mt-3">
+                            <NeuDivider />
+                        </div>
+                    </SecondaryReveal>
                 </div>
             </div>
         )
@@ -335,15 +356,25 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                             hasHeroImage ? 'lg:col-span-5' : 'max-w-3xl',
                         )}
                     >
-                        {backLink(false)}
-                        {renderCategories(false)}
+                        <SecondaryReveal>
+                            <div className="flex flex-col gap-3">
+                                {backLink(false)}
+                                {renderCategories(false)}
+                            </div>
+                        </SecondaryReveal>
 
                         {renderTitle('text-3xl font-bold tracking-tight md:text-5xl')}
 
                         {renderSummary('text-base leading-relaxed text-muted-foreground')}
 
-                        {renderMetaRow(false)}
-                        {renderCtas(false)}
+                        {(metaEntries.length > 0 || liveUrl || repoUrl) && (
+                            <SecondaryReveal>
+                                <div className="flex flex-col gap-4">
+                                    {renderMetaRow(false)}
+                                    {renderCtas(false)}
+                                </div>
+                            </SecondaryReveal>
+                        )}
                     </div>
 
                     {hasHeroImage && (
@@ -367,7 +398,11 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
                 </div>
 
-                <NeuDivider />
+                <SecondaryReveal>
+                    <div>
+                        <NeuDivider />
+                    </div>
+                </SecondaryReveal>
             </div>
         </div>
     )

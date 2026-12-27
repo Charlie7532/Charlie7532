@@ -63,8 +63,8 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   return (
     <ViewTransition
-      enter={{ 'nav-forward': 'vt-detail-enter', default: 'none' }}
-      exit={{ 'nav-back': 'vt-detail-exit', default: 'none' }}
+      enter="none"
+      exit={{ 'nav-back': 'vt-detail-collapse', default: 'none' }}
       default="none"
     >
       <article className="pb-16">
@@ -77,7 +77,11 @@ export default async function Post({ params: paramsPromise }: Args) {
 
         <PostHero post={post} />
 
-        <ViewTransition enter="vt-body-enter" default="none">
+        <ViewTransition
+          enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'vt-body-enter' }}
+          exit={{ 'nav-back': 'vt-detail-collapse', default: 'none' }}
+          default="none"
+        >
           <PostArticle post={post} tocPosition={tocPosition} />
         </ViewTransition>
       </article>

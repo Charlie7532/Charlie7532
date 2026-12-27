@@ -9,10 +9,19 @@ import { Media } from '@/components/Media'
 import { formatAuthors } from '@/utilities/formatAuthors'
 import {
   getPostHeroTransitionName,
-  getPostMetaTransitionName,
   getPostTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import { cn } from '@/utilities/ui'
+
+const SecondaryReveal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <ViewTransition
+    enter={{ 'nav-forward': 'vt-hero-secondary-in', default: 'none' }}
+    exit={{ 'nav-back': 'vt-hero-secondary-out', default: 'none' }}
+    default="none"
+  >
+    {children}
+  </ViewTransition>
+)
 
 export const PostHero: React.FC<{
   post: Post
@@ -25,11 +34,10 @@ export const PostHero: React.FC<{
   const hasHeroImage = heroImage && typeof heroImage !== 'string'
   const transitionName = getPostHeroTransitionName(slug)
   const titleTransitionName = getPostTitleTransitionName(slug)
-  const metaTransitionName = getPostMetaTransitionName(slug)
 
   const categoryElements =
     categories && categories.length > 0 ? (
-      <div className="uppercase text-sm mb-6 w-fit">
+      <div className="uppercase text-sm w-fit">
         {categories.map((category, index) => {
           if (typeof category === 'object' && category !== null) {
             const { title: categoryTitle } = category
@@ -72,14 +80,18 @@ export const PostHero: React.FC<{
 
       {hasHeroImage && (
         <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/45 to-transparent"
-          />
+          <SecondaryReveal>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
+            />
+          </SecondaryReveal>
+          <SecondaryReveal>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/45 to-transparent"
+            />
+          </SecondaryReveal>
         </>
       )}
 
@@ -89,29 +101,25 @@ export const PostHero: React.FC<{
         }`}
       >
         <div className="col-start-1 col-span-1 md:col-start-2 md:col-span-2">
-          <Link
-            href="/posts"
-            prefetch={true}
-            transitionTypes={['nav-back']}
-            className={cn(
-              'mb-5 inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
-              hasHeroImage
-                ? 'text-white/80 hover:text-white'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Blog</span>
-          </Link>
-
-          {categoryElements &&
-            (metaTransitionName ? (
-              <ViewTransition name={metaTransitionName} share="morph-text" default="none">
-                {categoryElements}
-              </ViewTransition>
-            ) : (
-              categoryElements
-            ))}
+          <SecondaryReveal>
+            <div className="mb-5 flex flex-col gap-4">
+              <Link
+                href="/posts"
+                prefetch={true}
+                transitionTypes={['nav-back']}
+                className={cn(
+                  'inline-flex w-fit items-center gap-1.5 text-sm font-medium transition-colors',
+                  hasHeroImage
+                    ? 'text-white/80 hover:text-white'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Blog</span>
+              </Link>
+              {categoryElements}
+            </div>
+          </SecondaryReveal>
 
           <div className="">
             {titleTransitionName ? (
@@ -123,24 +131,26 @@ export const PostHero: React.FC<{
             )}
           </div>
 
-          <div className="flex flex-col md:flex-row gap-4 md:gap-16">
-            {hasAuthors && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm">Author</p>
-
-                  <p>{formatAuthors(populatedAuthors)}</p>
-                </div>
+          {(hasAuthors || publishedAt) && (
+            <SecondaryReveal>
+              <div className="flex flex-col md:flex-row gap-4 md:gap-16">
+                {hasAuthors && (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm">Author</p>
+                      <p>{formatAuthors(populatedAuthors)}</p>
+                    </div>
+                  </div>
+                )}
+                {publishedAt && (
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm">Date Published</p>
+                    <time dateTime={publishedAt}>{formatDateTime(publishedAt)}</time>
+                  </div>
+                )}
               </div>
-            )}
-            {publishedAt && (
-              <div className="flex flex-col gap-1">
-                <p className="text-sm">Date Published</p>
-
-                <time dateTime={publishedAt}>{formatDateTime(publishedAt)}</time>
-              </div>
-            )}
-          </div>
+            </SecondaryReveal>
+          )}
         </div>
       </div>
     </div>
