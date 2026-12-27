@@ -4,13 +4,14 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { unstable_cache } from 'next/cache'
 import React, { cache } from 'react'
 
 import { generateMeta } from '@/utilities/generateMeta'
 import { getLocale } from '@/utilities/getLocale'
 import type { AppLocale } from '@/providers/Locale/shared'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { ProjectHero } from '@/heros/ProjectHero'
+import { ProjectServerHeroBridge } from '@/components/DetailShell/ProjectDetailShell'
 import { ProjectArticle } from '@/components/ProjectArticle'
 import PageClient from './page.client'
 
@@ -43,13 +44,13 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
     if (!project) return <PayloadRedirects url={url} />
 
     return (
-        <article className="pt-16 pb-16">
+        <>
             <PageClient />
             <PayloadRedirects disableNotFound url={url} />
             {draft && <LivePreviewListener />}
-            <ProjectHero project={project} locale={locale} />
+            <ProjectServerHeroBridge project={project} locale={locale} />
             <ProjectArticle project={project} />
-        </article>
+        </>
     )
 }
 
@@ -59,21 +60,50 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     return generateMeta({ doc: project })
 }
 
-const queryProjectBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
-    const { isEnabled: draft } = await draftMode()
+async function fetchPublishedProjectBySlug(slug: string, locale: AppLocale) {
     const payload = await getPayload({ config: configPromise })
-
     const result = await payload.find({
         collection: 'projects',
-        draft,
+        draft: false,
         limit: 1,
         locale,
         fallbackLocale: 'en',
-        overrideAccess: draft,
+        overrideAccess: false,
         pagination: false,
         depth: 3,
         where: { slug: { equals: slug } },
     })
 
     return result.docs?.[0] || null
+}
+
+const queryProjectBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
+    const { isEnabled: draft } = await draftMode()
+
+    if (draft) {
+        const payload = await getPayload({ config: configPromise })
+        const result = await payload.find({
+            collection: 'projects',
+            draft: true,
+            limit: 1,
+            locale,
+            fallbackLocale: 'en',
+            overrideAccess: true,
+            pagination: false,
+            depth: 3,
+            where: { slug: { equals: slug } },
+        })
+        return result.docs?.[0] || null
+    }
+
+    const getCached = unstable_cache(
+        async () => fetchPublishedProjectBySlug(slug, locale),
+        ['project-detail', slug, locale],
+        {
+            tags: ['projects', `project-${slug}`],
+            revalidate: 300,
+        },
+    )
+
+    return getCached()
 })

@@ -47,6 +47,21 @@ export const projectsFields: Field[] = [
                 label: 'Content',
                 fields: [
                     {
+                        name: 'heroStyle',
+                        type: 'select',
+                        label: 'Hero Layout Style',
+                        defaultValue: 'split',
+                        options: [
+                            { label: 'Split Hero (2-Column — Default)', value: 'split' },
+                            { label: 'Editorial (Content-Column Cover)', value: 'editorial' },
+                            { label: 'Full-Bleed Cinematic (Blog-Style)', value: 'fullbleed' },
+                        ],
+                        admin: {
+                            description:
+                                'Choose how the project header and cover image appear on desktop. Split and Editorial preserve a 1:1 expand animation from the archive.',
+                        },
+                    },
+                    {
                         name: 'heroImage',
                         type: 'upload',
                         relationTo: 'media',

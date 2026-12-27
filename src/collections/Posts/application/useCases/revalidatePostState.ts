@@ -26,6 +26,7 @@ export function revalidatePostStateOnUpdate(
         const path = `/posts/${currentDoc.slug}`
         logger.info(`Revalidating post at path: ${path}`)
         cacheRevalidator.revalidatePath(path)
+        cacheRevalidator.revalidateTag('posts')
         cacheRevalidator.revalidateTag('posts-sitemap')
     }
 
@@ -33,6 +34,7 @@ export function revalidatePostStateOnUpdate(
         const oldPath = `/posts/${previousDoc.slug}`
         logger.info(`Revalidating old post at path: ${oldPath}`)
         cacheRevalidator.revalidatePath(oldPath)
+        cacheRevalidator.revalidateTag('posts')
         cacheRevalidator.revalidateTag('posts-sitemap')
     }
 }
@@ -44,6 +46,7 @@ export function revalidatePostStateOnDelete(
     if (requiresRevalidationOnDelete()) {
         const path = `/posts/${deletedDoc?.slug}`
         cacheRevalidator.revalidatePath(path)
+        cacheRevalidator.revalidateTag('posts')
         cacheRevalidator.revalidateTag('posts-sitemap')
     }
 }

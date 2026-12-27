@@ -63,6 +63,11 @@ const nextConfig: NextConfig = {
     return webpackConfig
   },
   reactStrictMode: true,
+  experimental: {
+    staleTimes: {
+      static: 300,
+    },
+  },
   redirects,
   turbopack: {
     root: path.resolve(dirname),

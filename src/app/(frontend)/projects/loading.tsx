@@ -1,8 +1,60 @@
-import React from 'react'
-import { NeuDivider } from '@/components/ui/neu'
+'use client'
+
+import React, { ViewTransition } from 'react'
+import { NeuChip, NeuDivider } from '@/components/ui/neu'
 import { Skeleton } from '@/components/ui/skeleton'
+import { GRID_OFFSET, type ProjectArchiveItem } from '@/collections/Projects/domain/models/archive'
+import { ArchiveScrollBridge } from '@/components/ArchiveScrollBridge'
+import { ProjectsGrid } from '@/collections/Projects/interface/components/ProjectsGrid.client'
+import { ProjectsHero } from '@/collections/Projects/interface/components/ProjectsHero.client'
+import { useLocale } from '@/providers/Locale'
+import { getArchiveProjectsCache } from '@/utilities/transitionPreviewStore'
 
 export default function ProjectsLoading() {
+  const { locale } = useLocale()
+  const isEs = locale === 'es'
+  const cachedProjects = getArchiveProjectsCache() as ProjectArchiveItem[] | null
+
+  /* Instant cached archive on `← Projects` so the reverse morph targets the real card */
+  if (cachedProjects && cachedProjects.length > 0) {
+    const heroProjects = cachedProjects.slice(0, GRID_OFFSET)
+    const gridItems = cachedProjects.slice(GRID_OFFSET)
+
+    return (
+      <ViewTransition enter={{ 'nav-back': 'vt-archive-enter', default: 'none' }} default="none">
+        <div className="pt-24 pb-24">
+          <ArchiveScrollBridge kind="projects" items={cachedProjects} pathOverride="/projects" />
+          <div className="container">
+            <div className="mx-auto mb-16 max-w-2xl text-center">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+                {isEs ? 'Proyectos' : 'Projects'}
+              </h1>
+              <p className="mt-4 text-base text-muted md:text-lg">
+                {isEs
+                  ? 'Una colección de lo que he construido a lo largo de los años — desde trabajo para clientes hasta experimentos personales.'
+                  : "A collection of things I've built over the years — from client work to personal experiments."}
+              </p>
+              <NeuDivider className="mx-auto mt-8 w-24" />
+            </div>
+
+            <ProjectsHero projects={heroProjects} />
+
+            {gridItems.length > 0 && (
+              <div className="mt-24">
+                <div className="mb-12 flex items-center justify-center gap-4">
+                  <NeuDivider className="w-16" />
+                  <NeuChip mono>{isEs ? 'Más trabajo' : 'More work'}</NeuChip>
+                  <NeuDivider className="w-16" />
+                </div>
+                <ProjectsGrid items={gridItems} />
+              </div>
+            )}
+          </div>
+        </div>
+      </ViewTransition>
+    )
+  }
+
   return (
     <div
       className="pt-24 pb-24"
@@ -13,7 +65,6 @@ export default function ProjectsLoading() {
       <span className="sr-only">Loading projects...</span>
 
       <div className="container">
-        {/* Heading skeleton */}
         <div className="mx-auto mb-16 flex max-w-2xl flex-col items-center text-center">
           <Skeleton className="h-9 w-44 rounded-2xl md:h-10" />
           <Skeleton className="mt-4 h-4 w-5/6 rounded-lg" />
@@ -21,7 +72,6 @@ export default function ProjectsLoading() {
           <NeuDivider className="mx-auto mt-8 w-24" />
         </div>
 
-        {/* Hero row (2 projects side-by-side) */}
         <ul className="grid gap-8 md:grid-cols-2">
           {[0, 1].map((index) => (
             <li key={index} className="h-full">
@@ -49,7 +99,6 @@ export default function ProjectsLoading() {
           ))}
         </ul>
 
-        {/* Grid section */}
         <div className="mt-24">
           <div className="mb-12 flex items-center justify-center gap-4">
             <NeuDivider className="w-16" />

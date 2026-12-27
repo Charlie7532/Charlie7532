@@ -2,6 +2,7 @@ import type { Post, Project, ArchiveBlock as ArchiveBlockProps } from '@/payload
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { unstable_cache } from 'next/cache'
 import React from 'react'
 import RichText from '@/components/RichText'
 
@@ -22,23 +23,34 @@ export const ArchiveBlock: React.FC<
   let docs: ArchiveDoc[] = []
 
   if (populateBy === 'collection') {
-    const payload = await getPayload({ config: configPromise })
+    const flattenedCategories = (categories ?? [])
+      .map((category) => (typeof category === 'object' ? category.id : category))
+      .filter((val): val is number => typeof val === 'number')
+      .sort((a, b) => a - b)
 
-    const flattenedCategories = categories?.map((category) => {
-      if (typeof category === 'object') return category.id
-      else return category
-    })
+    const categoryKey = flattenedCategories.join(',') || 'all'
 
-    const fetched = await payload.find({
-      collection,
-      depth: 1,
-      limit,
-      ...(flattenedCategories && flattenedCategories.length > 0
-        ? { where: { categories: { in: flattenedCategories } } }
-        : {}),
-    })
+    const getCachedDocs = unstable_cache(
+      async () => {
+        const payload = await getPayload({ config: configPromise })
+        const fetched = await payload.find({
+          collection,
+          depth: 1,
+          limit,
+          ...(flattenedCategories.length > 0
+            ? { where: { categories: { in: flattenedCategories } } }
+            : {}),
+        })
+        return fetched.docs as ArchiveDoc[]
+      },
+      ['archive-block', collection, String(limit), categoryKey],
+      {
+        tags: [collection, 'pages'],
+        revalidate: 300,
+      },
+    )
 
-    docs = fetched.docs as ArchiveDoc[]
+    docs = await getCachedDocs()
   } else {
     if (selectedDocs?.length) {
       docs = selectedDocs.map((item) => {

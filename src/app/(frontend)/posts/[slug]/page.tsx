@@ -4,13 +4,14 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { unstable_cache } from 'next/cache'
 import React, { cache } from 'react'
 import PostArticle from '@/components/PostArticle'
+import { PostServerHeroBridge } from '@/components/DetailShell/PostDetailShell'
 import { type TocPosition } from '@/components/TableOfContents'
 
 import type { Post } from '@/payload-types'
 
-import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getLocale } from '@/utilities/getLocale'
 import type { AppLocale } from '@/providers/Locale/shared'
@@ -61,7 +62,7 @@ export default async function Post({ params: paramsPromise }: Args) {
   const tocPosition: TocPosition = 'left'
 
   return (
-    <article className="pt-16 pb-16">
+    <>
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -69,10 +70,10 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       {draft && <LivePreviewListener />}
 
-      <PostHero post={post} />
+      <PostServerHeroBridge post={post} />
 
       <PostArticle post={post} tocPosition={tocPosition} />
-    </article>
+    </>
   )
 }
 
@@ -83,18 +84,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   return generateMeta({ doc: post })
 }
 
-const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
-  const { isEnabled: draft } = await draftMode()
-
+async function fetchPublishedPostBySlug(slug: string, locale: AppLocale) {
   const payload = await getPayload({ config: configPromise })
-
   const result = await payload.find({
     collection: 'posts',
-    draft,
+    draft: false,
     limit: 1,
     locale,
     fallbackLocale: 'en',
-    overrideAccess: draft,
+    overrideAccess: false,
     pagination: false,
     depth: 2, // Ensure relationships are populated (heroImage, categories, etc.)
     where: {
@@ -105,4 +103,39 @@ const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: A
   })
 
   return result.docs?.[0] || null
+}
+
+const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: AppLocale }) => {
+  const { isEnabled: draft } = await draftMode()
+
+  if (draft) {
+    const payload = await getPayload({ config: configPromise })
+    const result = await payload.find({
+      collection: 'posts',
+      draft: true,
+      limit: 1,
+      locale,
+      fallbackLocale: 'en',
+      overrideAccess: true,
+      pagination: false,
+      depth: 2,
+      where: {
+        slug: {
+          equals: slug,
+        },
+      },
+    })
+    return result.docs?.[0] || null
+  }
+
+  const getCached = unstable_cache(
+    async () => fetchPublishedPostBySlug(slug, locale),
+    ['post-detail', slug, locale],
+    {
+      tags: ['posts', `post-${slug}`, 'posts-sitemap'],
+      revalidate: 300,
+    },
+  )
+
+  return getCached()
 })
