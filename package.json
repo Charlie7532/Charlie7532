@@ -6,6 +6,10 @@
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-deprecation payload build",
+    "db:push": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DB_PUSH=true PAYLOAD_FORCE_DRIZZLE_PUSH=true payload run src/scripts/db-push.ts",
+    "db:migrate": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate",
+    "db:migrate:status": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate:status",
+    "db:migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate:create",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --turbopack",
     "dev:webpack": "cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
