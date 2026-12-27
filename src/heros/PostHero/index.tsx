@@ -8,9 +8,11 @@ import { ArrowLeft } from 'lucide-react'
 import type { Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { formatAuthors } from '@/utilities/formatAuthors'
 import {
   getArchiveOrigin,
+  HERO_SECONDARY_DELAY_MS,
   markArchiveReturnPending,
 } from '@/utilities/transitionPreviewStore'
 import {
@@ -19,14 +21,21 @@ import {
 } from '@/utilities/viewTransitions'
 import { cn } from '@/utilities/ui'
 
-const SecondaryReveal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <ViewTransition
-    enter={{ 'nav-forward': 'vt-hero-secondary-in', default: 'none' }}
-    exit={{ 'nav-back': 'vt-hero-secondary-out', default: 'none' }}
-    default="none"
+const SecondaryReveal: React.FC<{
+  slug?: string | null
+  yOffset?: number
+  duration?: number
+  children: React.ReactNode
+}> = ({ slug, yOffset = 8, duration = 0.28, children }) => (
+  <PostMorphReveal
+    slug={slug}
+    delayMs={HERO_SECONDARY_DELAY_MS}
+    duration={duration}
+    yOffset={yOffset}
+    exitClass="vt-hero-secondary-out"
   >
     {children}
-  </ViewTransition>
+  </PostMorphReveal>
 )
 
 export const PostHero: React.FC<{
@@ -88,13 +97,13 @@ export const PostHero: React.FC<{
 
       {hasHeroImage && (
         <>
-          <SecondaryReveal>
+          <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
             />
           </SecondaryReveal>
-          <SecondaryReveal>
+          <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/45 to-transparent"
@@ -109,7 +118,7 @@ export const PostHero: React.FC<{
         }`}
       >
         <div className="col-start-1 col-span-1 md:col-start-2 md:col-span-2">
-          <SecondaryReveal>
+          <SecondaryReveal slug={slug}>
             <div className="mb-5 flex flex-col gap-4">
               <Link
                 href={backHref}
@@ -142,7 +151,7 @@ export const PostHero: React.FC<{
           </div>
 
           {(hasAuthors || publishedAt) && (
-            <SecondaryReveal>
+            <SecondaryReveal slug={slug}>
               <div className="flex flex-col md:flex-row gap-4 md:gap-16">
                 {hasAuthors && (
                   <div className="flex flex-col gap-4">

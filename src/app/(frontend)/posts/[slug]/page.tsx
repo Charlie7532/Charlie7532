@@ -7,6 +7,8 @@ import { draftMode } from 'next/headers'
 import { unstable_cache } from 'next/cache'
 import React, { cache, ViewTransition } from 'react'
 import PostArticle from '@/components/PostArticle'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
+import { BODY_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
 import { type TocPosition } from '@/components/TableOfContents'
 
 import type { Post } from '@/payload-types'
@@ -77,12 +79,16 @@ export default async function Post({ params: paramsPromise }: Args) {
 
         <PostHero post={post} />
 
-        <ViewTransition
-          enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'vt-body-enter' }}
-          exit={{ 'nav-back': 'vt-detail-collapse', default: 'none' }}
-          default="none"
-        >
-          <PostArticle post={post} tocPosition={tocPosition} />
+        <ViewTransition enter="vt-body-enter" default="none">
+          <PostMorphReveal
+            slug={post.slug}
+            delayMs={BODY_REVEAL_DELAY_MS}
+            duration={0.3}
+            yOffset={12}
+            exitClass="vt-detail-collapse"
+          >
+            <PostArticle post={post} tocPosition={tocPosition} />
+          </PostMorphReveal>
         </ViewTransition>
       </article>
     </ViewTransition>

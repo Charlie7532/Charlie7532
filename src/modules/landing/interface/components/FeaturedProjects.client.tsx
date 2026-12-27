@@ -15,6 +15,7 @@ import {
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
+    markForwardTransitionStart,
     saveArchiveOrigin,
     setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
@@ -48,6 +49,11 @@ const ProjectTile: React.FC<{
     const rememberCard = () => {
         setProjectTransitionPreview(project)
         saveArchiveOrigin('projects', pathname, project.slug)
+    }
+
+    const handleCardClick = () => {
+        rememberCard()
+        markForwardTransitionStart(project.slug)
     }
 
     const coverFrame = (
@@ -84,7 +90,7 @@ const ProjectTile: React.FC<{
                     prefetch={true}
                     transitionTypes={['nav-forward']}
                     onPointerDown={rememberCard}
-                    onClick={rememberCard}
+                    onClick={handleCardClick}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     {/* Recessed neumorphic well with a thin machined bezel frame resting over the image */}

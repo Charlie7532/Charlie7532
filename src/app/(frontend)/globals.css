@@ -527,18 +527,12 @@ html[data-theme='light'] {
   animation: vt-fade-in 260ms ease-out 90ms both;
 }
 
-/* Phase 2 (320–580ms): Secondary hero chrome fades in after primary elements settle */
-::view-transition-new(.vt-hero-secondary-in) {
-  animation: vt-secondary-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
-}
+/* Phase 2 exit: secondary hero chrome drops cleanly on Back */
 ::view-transition-old(.vt-hero-secondary-out) {
   animation: vt-collapse-drop 180ms ease-in both;
 }
 
-/* Phase 3 (400–680ms): Body / skeleton fades in cleanly beneath the hero */
-::view-transition-new(.vt-body-delayed-in) {
-  animation: vt-detail-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
-}
+/* Phase 3 handoff: body skeleton swaps cleanly to resolved prose */
 ::view-transition-old(.vt-skeleton-exit) {
   animation: vt-fade-out 140ms ease-out both;
 }
@@ -574,17 +568,6 @@ html[data-theme='light'] {
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes vt-secondary-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

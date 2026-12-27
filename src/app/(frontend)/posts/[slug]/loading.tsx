@@ -5,7 +5,11 @@ import { useParams } from 'next/navigation'
 import { NeuDivider } from '@/components/ui/neu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PostHero } from '@/heros/PostHero'
-import { getPostTransitionPreview } from '@/utilities/transitionPreviewStore'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
+import {
+  BODY_REVEAL_DELAY_MS,
+  getPostTransitionPreview,
+} from '@/utilities/transitionPreviewStore'
 
 export default function PostLoading() {
   const params = useParams<{ slug?: string }>()
@@ -62,12 +66,14 @@ export default function PostLoading() {
         </>
       )}
 
-      {/* Body skeleton — fades cleanly in after primary hero elements arrange */}
-      <ViewTransition
-        enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'none' }}
-        exit="vt-skeleton-exit"
-        default="none"
-      >
+      {/* Body skeleton — stays hidden until primary hero elements settle */}
+      <ViewTransition exit="vt-skeleton-exit" default="none">
+        <PostMorphReveal
+          slug={preview?.slug}
+          delayMs={BODY_REVEAL_DELAY_MS}
+          duration={0.3}
+          yOffset={12}
+        >
         <div className="flex flex-col items-center gap-4 pt-8">
           <div className="container">
             <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-8 xl:gap-12">
@@ -111,6 +117,7 @@ export default function PostLoading() {
             </div>
           </div>
         </div>
+        </PostMorphReveal>
       </ViewTransition>
     </article>
   )

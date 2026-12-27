@@ -15,6 +15,7 @@ import {
     getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
+    markForwardTransitionStart,
     saveArchiveOrigin,
     setProjectTransitionPreview,
 } from '@/utilities/transitionPreviewStore'
@@ -47,6 +48,11 @@ const ProjectTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
     const rememberCard = () => {
         setProjectTransitionPreview(project)
         saveArchiveOrigin('projects', pathname, project.slug)
+    }
+
+    const handleCardClick = () => {
+        rememberCard()
+        markForwardTransitionStart(project.slug)
     }
 
     const coverFrame = (
@@ -82,7 +88,7 @@ const ProjectTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                     prefetch={true}
                     transitionTypes={['nav-forward']}
                     onPointerDown={rememberCard}
-                    onClick={rememberCard}
+                    onClick={handleCardClick}
                     className="neu-raised group flex h-full flex-col overflow-hidden rounded-3xl p-4"
                 >
                     <div className="neu-inset rounded-2xl p-2">

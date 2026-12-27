@@ -15,6 +15,7 @@ import {
   getProjectTitleTransitionName,
 } from '@/utilities/viewTransitions'
 import {
+  markForwardTransitionStart,
   saveArchiveOrigin,
   setPostTransitionPreview,
   setProjectTransitionPreview,
@@ -71,10 +72,17 @@ export const Card: React.FC<{
     storePreview()
   }, [storePreview])
 
-  const handleNavigate = () => {
+  const handlePointerDown = () => {
     storePreview()
     if (doc?.slug && (relationTo === 'posts' || relationTo === 'projects')) {
       saveArchiveOrigin(relationTo, pathname, doc.slug)
+    }
+  }
+
+  const handleClick = () => {
+    handlePointerDown()
+    if (doc?.slug) {
+      markForwardTransitionStart(doc.slug)
     }
   }
 
@@ -166,8 +174,8 @@ export const Card: React.FC<{
                     prefetch={true}
                     ref={link.ref}
                     transitionTypes={['nav-forward']}
-                    onPointerDown={handleNavigate}
-                    onClick={handleNavigate}
+                    onPointerDown={handlePointerDown}
+                    onClick={handleClick}
                   >
                     {titleToUse}
                   </Link>
@@ -181,8 +189,8 @@ export const Card: React.FC<{
                   prefetch={true}
                   ref={link.ref}
                   transitionTypes={['nav-forward']}
-                  onPointerDown={handleNavigate}
-                  onClick={handleNavigate}
+                  onPointerDown={handlePointerDown}
+                  onClick={handleClick}
                 >
                   {titleToUse}
                 </Link>

@@ -3,11 +3,15 @@
 import React, { ViewTransition } from 'react'
 import { useParams } from 'next/navigation'
 import { Media } from '@/components/Media'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { NeuDivider } from '@/components/ui/neu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ProjectHero } from '@/heros/ProjectHero'
 import { useLocale } from '@/providers/Locale'
-import { getProjectTransitionPreview } from '@/utilities/transitionPreviewStore'
+import {
+  BODY_REVEAL_DELAY_MS,
+  getProjectTransitionPreview,
+} from '@/utilities/transitionPreviewStore'
 import { getProjectHeroTransitionName } from '@/utilities/viewTransitions'
 
 export default function ProjectLoading() {
@@ -124,65 +128,72 @@ export default function ProjectLoading() {
                 </div>
               )}
 
-              <ViewTransition
-                enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'none' }}
-                exit="vt-skeleton-exit"
-                default="none"
-              >
-                <div className="flex flex-col gap-5">
-                  <Skeleton className="h-8 w-2/5 rounded-xl" />
-                  <div className="flex flex-col gap-3">
-                    <Skeleton className="h-4 w-full rounded-lg" />
-                    <Skeleton className="h-4 w-11/12 rounded-lg" />
-                    <Skeleton className="h-4 w-full rounded-lg" />
-                    <Skeleton className="h-4 w-4/5 rounded-lg" />
-                  </div>
+              <ViewTransition exit="vt-skeleton-exit" default="none">
+                <PostMorphReveal
+                  slug={preview?.slug}
+                  delayMs={BODY_REVEAL_DELAY_MS}
+                  duration={0.3}
+                  yOffset={12}
+                >
+                  <div className="flex flex-col gap-5">
+                    <Skeleton className="h-8 w-2/5 rounded-xl" />
+                    <div className="flex flex-col gap-3">
+                      <Skeleton className="h-4 w-full rounded-lg" />
+                      <Skeleton className="h-4 w-11/12 rounded-lg" />
+                      <Skeleton className="h-4 w-full rounded-lg" />
+                      <Skeleton className="h-4 w-4/5 rounded-lg" />
+                    </div>
 
-                  <Skeleton className="mt-4 h-7 w-1/3 rounded-xl" />
-                  <div className="flex flex-col gap-3">
-                    <Skeleton className="h-4 w-full rounded-lg" />
-                    <Skeleton className="h-4 w-10/12 rounded-lg" />
-                    <Skeleton className="h-4 w-11/12 rounded-lg" />
-                    <Skeleton className="h-4 w-3/4 rounded-lg" />
-                  </div>
+                    <Skeleton className="mt-4 h-7 w-1/3 rounded-xl" />
+                    <div className="flex flex-col gap-3">
+                      <Skeleton className="h-4 w-full rounded-lg" />
+                      <Skeleton className="h-4 w-10/12 rounded-lg" />
+                      <Skeleton className="h-4 w-11/12 rounded-lg" />
+                      <Skeleton className="h-4 w-3/4 rounded-lg" />
+                    </div>
 
-                  <div className="neu-raised mt-4 rounded-3xl p-4">
-                    <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
+                    <div className="neu-raised mt-4 rounded-3xl p-4">
+                      <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
+                    </div>
                   </div>
-                </div>
+                </PostMorphReveal>
               </ViewTransition>
             </div>
 
-            <ViewTransition
-              enter={{ 'nav-forward': 'vt-body-delayed-in', default: 'none' }}
-              exit="vt-skeleton-exit"
-              default="none"
-            >
-              <aside className="hidden self-start lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
-                <div className="neu-raised flex flex-col gap-3 rounded-2xl p-5">
-                  <Skeleton className="h-3.5 w-24 rounded-full" />
-                  <NeuDivider />
-                  <div className="flex flex-col gap-2.5">
-                    <Skeleton className="h-3.5 w-4/5 rounded-lg" />
-                    <Skeleton className="h-3.5 w-3/5 rounded-lg" />
-                    <Skeleton className="h-3.5 w-11/12 rounded-lg" />
-                    <Skeleton className="h-3.5 w-2/3 rounded-lg" />
+            <ViewTransition exit="vt-skeleton-exit" default="none">
+              <PostMorphReveal
+                slug={preview?.slug}
+                delayMs={BODY_REVEAL_DELAY_MS}
+                duration={0.3}
+                yOffset={12}
+                className="hidden self-start lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4"
+              >
+                <aside className="flex flex-col gap-4">
+                  <div className="neu-raised flex flex-col gap-3 rounded-2xl p-5">
+                    <Skeleton className="h-3.5 w-24 rounded-full" />
+                    <NeuDivider />
+                    <div className="flex flex-col gap-2.5">
+                      <Skeleton className="h-3.5 w-4/5 rounded-lg" />
+                      <Skeleton className="h-3.5 w-3/5 rounded-lg" />
+                      <Skeleton className="h-3.5 w-11/12 rounded-lg" />
+                      <Skeleton className="h-3.5 w-2/3 rounded-lg" />
+                    </div>
                   </div>
-                </div>
 
-                <div className="neu-raised flex flex-col gap-3 rounded-2xl p-5">
-                  <Skeleton className="h-3.5 w-20 rounded-full" />
-                  <NeuDivider />
-                  <div className="flex flex-col gap-3">
-                    {[0, 1, 2].map((row) => (
-                      <div key={row} className="flex items-center justify-between gap-4">
-                        <Skeleton className="h-3.5 w-20 rounded-lg" />
-                        <Skeleton className="h-3.5 w-16 rounded-lg" />
-                      </div>
-                    ))}
+                  <div className="neu-raised flex flex-col gap-3 rounded-2xl p-5">
+                    <Skeleton className="h-3.5 w-20 rounded-full" />
+                    <NeuDivider />
+                    <div className="flex flex-col gap-3">
+                      {[0, 1, 2].map((row) => (
+                        <div key={row} className="flex items-center justify-between gap-4">
+                          <Skeleton className="h-3.5 w-20 rounded-lg" />
+                          <Skeleton className="h-3.5 w-16 rounded-lg" />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </aside>
+                </aside>
+              </PostMorphReveal>
             </ViewTransition>
           </div>
         </div>

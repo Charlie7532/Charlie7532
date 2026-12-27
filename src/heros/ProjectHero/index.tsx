@@ -4,10 +4,12 @@ import React, { ViewTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, Github } from 'lucide-react'
 import { Media } from '@/components/Media'
+import { PostMorphReveal } from '@/components/PostMorphReveal'
 import { NeuButton, NeuChip, NeuDivider } from '@/components/ui/neu'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import {
     getArchiveOrigin,
+    HERO_SECONDARY_DELAY_MS,
     markArchiveReturnPending,
 } from '@/utilities/transitionPreviewStore'
 import {
@@ -25,14 +27,21 @@ type MetaEntry = {
     value: React.ReactNode
 }
 
-const SecondaryReveal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <ViewTransition
-        enter={{ 'nav-forward': 'vt-hero-secondary-in', default: 'none' }}
-        exit={{ 'nav-back': 'vt-hero-secondary-out', default: 'none' }}
-        default="none"
+const SecondaryReveal: React.FC<{
+    slug?: string | null
+    yOffset?: number
+    duration?: number
+    children: React.ReactNode
+}> = ({ slug, yOffset = 8, duration = 0.28, children }) => (
+    <PostMorphReveal
+        slug={slug}
+        delayMs={HERO_SECONDARY_DELAY_MS}
+        duration={duration}
+        yOffset={yOffset}
+        exitClass="vt-hero-secondary-out"
     >
         {children}
-    </ViewTransition>
+    </PostMorphReveal>
 )
 
 export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
@@ -254,14 +263,14 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     bgImage
                 )}
 
-                {/* Scrims fade in as Phase 2 so the expanding image stays crisp mid-flight */}
-                <SecondaryReveal>
+                {/* Scrims fade in strictly after the expanding image settles */}
+                <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
                     />
                 </SecondaryReveal>
-                <SecondaryReveal>
+                <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/55 to-black/15"
@@ -270,7 +279,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
 
                 <div className="container relative z-10 pb-8 md:pb-10">
                     <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
-                        <SecondaryReveal>
+                        <SecondaryReveal slug={slug}>
                             <div className="flex flex-wrap items-center gap-3">
                                 {backLink(true)}
                                 {renderCategories(true)}
@@ -286,7 +295,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         )}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <SecondaryReveal>
+                            <SecondaryReveal slug={slug}>
                                 <div className="mt-2 flex flex-wrap items-center justify-between gap-5">
                                     {renderMetaRow(true)}
                                     {renderCtas(true)}
@@ -304,7 +313,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         return (
             <div className="container pt-6 pb-4 md:pt-8">
                 <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
-                    <SecondaryReveal>
+                    <SecondaryReveal slug={slug}>
                         <div className="flex flex-wrap items-center gap-3">
                             {backLink(false)}
                             {renderCategories(false)}
@@ -318,7 +327,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
 
                     {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                        <SecondaryReveal>
+                        <SecondaryReveal slug={slug}>
                             <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
                                 {renderMetaRow(false)}
                                 {renderCtas(false)}
@@ -326,7 +335,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         </SecondaryReveal>
                     )}
 
-                    <SecondaryReveal>
+                    <SecondaryReveal slug={slug} yOffset={0}>
                         <div className="mt-3">
                             <NeuDivider />
                         </div>
@@ -368,7 +377,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                             hasHeroImage ? 'lg:col-span-5' : 'max-w-3xl',
                         )}
                     >
-                        <SecondaryReveal>
+                        <SecondaryReveal slug={slug}>
                             <div className="flex flex-col gap-3">
                                 {backLink(false)}
                                 {renderCategories(false)}
@@ -380,7 +389,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         {renderSummary('text-base leading-relaxed text-muted-foreground')}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <SecondaryReveal>
+                            <SecondaryReveal slug={slug}>
                                 <div className="flex flex-col gap-4">
                                     {renderMetaRow(false)}
                                     {renderCtas(false)}
@@ -410,7 +419,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
                 </div>
 
-                <SecondaryReveal>
+                <SecondaryReveal slug={slug} yOffset={0}>
                     <div>
                         <NeuDivider />
                     </div>

@@ -12,6 +12,11 @@
  */
 const MAX_ENTRIES = 64
 
+/** Shared timing constants (ms) synced with `.morph` / `.morph-text` in globals.css */
+export const HERO_MORPH_DURATION_MS = 460
+export const HERO_SECONDARY_DELAY_MS = 470
+export const BODY_REVEAL_DELAY_MS = 560
+
 export type ArchiveKind = 'projects' | 'posts'
 
 export type ArchiveOrigin = {
@@ -36,6 +41,7 @@ const lastOriginByKind: Record<ArchiveKind, ArchiveOrigin | null> = {
 }
 
 let pendingReturn: { path: string; scrollY: number } | null = null
+let activeForwardTransition: { slug: string; startedAt: number } | null = null
 
 const setBounded = (map: Map<string, PreviewRecord>, key: string, value: PreviewRecord): void => {
   if (map.has(key)) {
@@ -139,10 +145,36 @@ export const getArchiveOrigin = (kind: ArchiveKind): ArchiveOrigin | null =>
   lastOriginByKind[kind]
 
 export const markArchiveReturnPending = (kind: ArchiveKind): void => {
+  clearForwardTransition()
   const origin = lastOriginByKind[kind]
   if (origin) {
     pendingReturn = { path: origin.path, scrollY: origin.scrollY }
   }
+}
+
+/* ── Forward transition timing (keeps secondary elements hidden until morph ends) ── */
+
+export const markForwardTransitionStart = (slug?: string | null): void => {
+  if (typeof performance === 'undefined' || !slug) return
+  activeForwardTransition = {
+    slug,
+    startedAt: performance.now(),
+  }
+}
+
+export const clearForwardTransition = (): void => {
+  activeForwardTransition = null
+}
+
+export const getRemainingTransitionDelayMs = (
+  slug: string | null | undefined,
+  targetDelayMs: number,
+): number => {
+  if (typeof performance === 'undefined' || !slug) return 0
+  if (!activeForwardTransition || activeForwardTransition.slug !== slug) return 0
+  const elapsed = performance.now() - activeForwardTransition.startedAt
+  if (elapsed < 0 || elapsed > 2000) return 0
+  return Math.max(0, targetDelayMs - elapsed)
 }
 
 export const getPendingArchiveReturnScroll = (path?: string | null): number | null => {
