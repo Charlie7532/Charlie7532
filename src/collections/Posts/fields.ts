@@ -9,6 +9,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { AppStoreBadgesBlock } from '../../blocks/AppStoreBadges/config'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { FeatureCardsBlock } from '../../blocks/FeatureCards/config'
@@ -54,6 +55,7 @@ export const postsFields: Field[] = [
                   HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
                   BlocksFeature({
                     blocks: [
+                      AppStoreBadgesBlock,
                       Banner,
                       Code,
                       FeatureCardsBlock,

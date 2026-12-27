@@ -9,6 +9,7 @@ import {
     lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { AppStoreBadgesBlock } from '../../blocks/AppStoreBadges/config'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { Content } from '../../blocks/Content/config'
@@ -69,7 +70,7 @@ export const projectsFields: Field[] = [
                             features: ({ rootFeatures }) => [
                                 ...rootFeatures,
                                 HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-                                BlocksFeature({ blocks: [Banner, Code, Content, EmbedCode, FeatureCardsBlock, FeatureHighlightsBlock, IconGridBlock, ImageContentBlock, ImageGalleryBlock, MediaBlock, TechStackBlock, TextSection, TwoColumnTextImageBlock, VideoEmbedWithHeading] }),
+                                BlocksFeature({ blocks: [AppStoreBadgesBlock, Banner, Code, Content, EmbedCode, FeatureCardsBlock, FeatureHighlightsBlock, IconGridBlock, ImageContentBlock, ImageGalleryBlock, MediaBlock, TechStackBlock, TextSection, TwoColumnTextImageBlock, VideoEmbedWithHeading] }),
                                 FixedToolbarFeature(),
                                 InlineToolbarFeature(),
                                 HorizontalRuleFeature(),

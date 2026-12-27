@@ -209,15 +209,16 @@ export type LexicalNodes_C5E4B756 =
   | SerializedListItemNode<LexicalNodes_C5E4B756>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_F0E74EE8".
+ * via the `definition` "LexicalNodes_03618301".
  */
-export type LexicalNodes_F0E74EE8 =
+export type LexicalNodes_03618301 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_F0E74EE8>
+  | SerializedParagraphNode<LexicalNodes_03618301>
   | SerializedHorizontalRuleNode
   | SerializedBlockNode<
+      | AppStoreBadgesBlock
       | BannerBlock
       | CodeBlock
       | FeatureCardsBlock_35CEA931
@@ -227,23 +228,24 @@ export type LexicalNodes_F0E74EE8 =
       | TextSectionBlock_FA89976F
       | TwoColumnTextImage_38308625
     >
-  | SerializedHeadingNode<LexicalNodes_F0E74EE8, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_F0E74EE8, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_F0E74EE8, LexicalLinkFields>
-  | SerializedQuoteNode<LexicalNodes_F0E74EE8>
-  | SerializedListNode<LexicalNodes_F0E74EE8>
-  | SerializedListItemNode<LexicalNodes_F0E74EE8>;
+  | SerializedHeadingNode<LexicalNodes_03618301, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_03618301, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_03618301, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_03618301>
+  | SerializedListNode<LexicalNodes_03618301>
+  | SerializedListItemNode<LexicalNodes_03618301>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_C4E0A4A6".
+ * via the `definition` "LexicalNodes_28218435".
  */
-export type LexicalNodes_C4E0A4A6 =
+export type LexicalNodes_28218435 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_C4E0A4A6>
+  | SerializedParagraphNode<LexicalNodes_28218435>
   | SerializedHorizontalRuleNode
   | SerializedBlockNode<
+      | AppStoreBadgesBlock
       | BannerBlock
       | CodeBlock
       | ContentBlock_EA5F3988
@@ -259,12 +261,12 @@ export type LexicalNodes_C4E0A4A6 =
       | TwoColumnTextImage_38308625
       | VideoEmbedWithHeading_C97EADD3
     >
-  | SerializedHeadingNode<LexicalNodes_C4E0A4A6, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_C4E0A4A6, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_C4E0A4A6, LexicalLinkFields>
-  | SerializedQuoteNode<LexicalNodes_C4E0A4A6>
-  | SerializedListNode<LexicalNodes_C4E0A4A6>
-  | SerializedListItemNode<LexicalNodes_C4E0A4A6>;
+  | SerializedHeadingNode<LexicalNodes_28218435, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_28218435, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_28218435, LexicalLinkFields>
+  | SerializedQuoteNode<LexicalNodes_28218435>
+  | SerializedListNode<LexicalNodes_28218435>
+  | SerializedListItemNode<LexicalNodes_28218435>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -678,7 +680,7 @@ export interface Project {
    * One or two sentences shown on project cards and the archive page.
    */
   summary?: string | null;
-  content?: LexicalRichText<LexicalNodes_C4E0A4A6> | null;
+  content?: LexicalRichText<LexicalNodes_28218435> | null;
   /**
    * When did this project start?
    */
@@ -1051,7 +1053,7 @@ export interface Post {
   id: number;
   title: string;
   heroImage?: (number | null) | Media;
-  content: LexicalRichText<LexicalNodes_F0E74EE8>;
+  content: LexicalRichText<LexicalNodes_03618301>;
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   meta?: {
@@ -16694,6 +16696,29 @@ export interface TaskSchedulePublish {
     } | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AppStoreBadgesBlock".
+ */
+export interface AppStoreBadgesBlock {
+  id: string;
+  blockType: 'appStoreBadges';
+  heading?: string | null;
+  description?: string | null;
+  showAppStore?: boolean | null;
+  appStoreUrl?: string | null;
+  showGooglePlay?: boolean | null;
+  googlePlayUrl?: string | null;
+  alignment?: ('left' | 'center' | 'right') | null;
+  size?: ('sm' | 'md' | 'lg') | null;
+  /**
+   * Place the badges inside a subtle neumorphic card container.
+   */
+  wrapInCard?: boolean | null;
+  paddingTop?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  paddingBottom?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+  blockName?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

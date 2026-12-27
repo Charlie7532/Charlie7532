@@ -1,3 +1,4 @@
+import { AppStoreBadgesBlock } from '@/blocks/AppStoreBadges/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { TwoColumnTextImage } from '@/blocks/TwoColumnTextImage/Component'
 import { IconGridBlock } from '@/blocks/IconGrid/Component'
@@ -44,6 +45,7 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 }
 
 const baseBlockConverters = {
+  appStoreBadges: ({ node }: { node: any }) => <AppStoreBadgesBlock {...node.fields} />,
   banner: ({ node }: { node: any }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
   mediaBlock: ({ node }: { node: any }) => (
     <MediaBlock
