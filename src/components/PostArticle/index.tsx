@@ -5,7 +5,6 @@ import RichText from '@/components/RichText'
 import TableOfContents, { type TocPosition } from '@/components/TableOfContents'
 import { ProgressiveContent } from '@/components/ProgressiveContent'
 import { PostMorphReveal } from '@/components/PostMorphReveal'
-import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { SIDEBAR_REVEAL_DELAY_MS } from '@/utilities/transitionPreviewStore'
 import type { Post } from '@/payload-types'
 
@@ -25,20 +24,6 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                             <RichText data={post.content} enableGutter={false} />
                         </ProgressiveContent>
                     </div>
-                    {post.relatedPosts && post.relatedPosts.length > 0 && (
-                        <PostMorphReveal
-                            slug={post.slug}
-                            delayMs={SIDEBAR_REVEAL_DELAY_MS}
-                            duration={0.42}
-                            yOffset={16}
-                            exitClass="vt-detail-collapse"
-                        >
-                            <RelatedPosts
-                                className="mt-12 max-w-[52rem] mx-auto"
-                                docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-                            />
-                        </PostMorphReveal>
-                    )}
                 </div>
             </div>
         )
@@ -54,7 +39,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
             <div className="container">
                 <div className={`lg:grid ${gridCols} lg:gap-8 xl:gap-12`}>
                     {tocPosition === 'left' && (
-                        <div className="lg:order-1">
+                        <aside className="mb-8 lg:mb-0 lg:order-1 lg:sticky lg:top-28 lg:self-start">
                             <PostMorphReveal
                                 slug={post.slug}
                                 delayMs={SIDEBAR_REVEAL_DELAY_MS}
@@ -67,7 +52,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                             >
                                 <TableOfContents position="left" />
                             </PostMorphReveal>
-                        </div>
+                        </aside>
                     )}
                     <div className={`max-w-[48rem] mx-auto lg:mx-0 ${tocPosition === 'left' ? 'lg:order-2' : ''}`}>
                         <ProgressiveContent slug={post.slug} exitClass="vt-detail-collapse">
@@ -75,7 +60,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                         </ProgressiveContent>
                     </div>
                     {tocPosition === 'right' && (
-                        <div className="lg:order-2">
+                        <aside className="mt-8 lg:mt-0 lg:order-2 lg:sticky lg:top-28 lg:self-start">
                             <PostMorphReveal
                                 slug={post.slug}
                                 delayMs={SIDEBAR_REVEAL_DELAY_MS}
@@ -88,23 +73,9 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                             >
                                 <TableOfContents position="right" />
                             </PostMorphReveal>
-                        </div>
+                        </aside>
                     )}
                 </div>
-                {post.relatedPosts && post.relatedPosts.length > 0 && (
-                    <PostMorphReveal
-                        slug={post.slug}
-                        delayMs={SIDEBAR_REVEAL_DELAY_MS}
-                        duration={0.42}
-                        yOffset={16}
-                        exitClass="vt-detail-collapse"
-                    >
-                        <RelatedPosts
-                            className="mt-12 max-w-[52rem] mx-auto"
-                            docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-                        />
-                    </PostMorphReveal>
-                )}
             </div>
         </div>
     )

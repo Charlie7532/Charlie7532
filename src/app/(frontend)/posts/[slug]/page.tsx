@@ -7,6 +7,8 @@ import { draftMode } from 'next/headers'
 import { unstable_cache } from 'next/cache'
 import React, { cache } from 'react'
 import PostArticle from '@/components/PostArticle'
+import { PostRelatedContent } from '@/components/PostRelatedContent'
+import { getRelatedContentForPost } from '@/collections/Posts/application/useCases/getRelatedContentForPost'
 import { PostServerHeroBridge } from '@/components/DetailShell/PostDetailShell'
 import { type TocPosition } from '@/components/TableOfContents'
 
@@ -55,6 +57,8 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
+  const related = await getRelatedContentForPost({ post, locale })
+
   // Configure table of contents position:
   // 'left' - TOC on the left side
   // 'right' - TOC on the right side  
@@ -73,6 +77,13 @@ export default async function Post({ params: paramsPromise }: Args) {
       <PostServerHeroBridge post={post} />
 
       <PostArticle post={post} tocPosition={tocPosition} />
+
+      <PostRelatedContent
+        relatedProjects={related.relatedProjects}
+        hasDirectProjectMatch={related.hasDirectProjectMatch}
+        relatedPosts={related.relatedPosts}
+        hasDirectPostMatch={related.hasDirectPostMatch}
+      />
     </>
   )
 }
