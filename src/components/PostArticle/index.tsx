@@ -39,7 +39,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
             <div className="container">
                 <div className={`lg:grid ${gridCols} lg:gap-8 xl:gap-12`}>
                     {tocPosition === 'left' && (
-                        <aside className="mb-8 lg:mb-0 lg:order-1 lg:sticky lg:top-24 lg:self-start">
+                        <aside className="mb-8 lg:mb-0 lg:order-1 lg:sticky lg:top-28 lg:self-start">
                             <PostMorphReveal
                                 slug={post.slug}
                                 delayMs={SIDEBAR_REVEAL_DELAY_MS}
@@ -60,7 +60,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                         </ProgressiveContent>
                     </div>
                     {tocPosition === 'right' && (
-                        <aside className="mt-8 lg:mt-0 lg:order-2 lg:sticky lg:top-24 lg:self-start">
+                        <aside className="mt-8 lg:mt-0 lg:order-2 lg:sticky lg:top-28 lg:self-start">
                             <PostMorphReveal
                                 slug={post.slug}
                                 delayMs={SIDEBAR_REVEAL_DELAY_MS}

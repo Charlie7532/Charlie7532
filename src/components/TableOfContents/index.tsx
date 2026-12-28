@@ -166,13 +166,13 @@ export default function TableOfContents({ className, position = 'right' }: Table
         }
     }, [handleScroll])
 
-    // Smooth scroll to heading
+    // Smooth scroll to heading with breathing room below the floating header
     const scrollToHeading = (id: string) => {
         const element = document.getElementById(id)
         if (element) {
-            const headerOffset = 80 // Adjust based on your header height
+            const headerOffset = 112
             const elementPosition = element.getBoundingClientRect().top
-            const offsetPosition = elementPosition + window.pageYOffset - headerOffset
+            const offsetPosition = elementPosition + window.scrollY - headerOffset
 
             window.scrollTo({
                 top: offsetPosition,
@@ -193,7 +193,7 @@ export default function TableOfContents({ className, position = 'right' }: Table
     return (
         <nav
             className={cn(
-                'sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto',
+                'sticky top-28 max-h-[calc(100vh-7.5rem)] overflow-y-auto',
                 'neu-raised rounded-2xl p-5 min-h-[200px]',
                 'block', // Always show for debugging
                 position === 'left' ? 'lg:order-1' : 'lg:order-2',

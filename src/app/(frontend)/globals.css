@@ -15,6 +15,12 @@
 @plugin "@tailwindcss/typography";
 
 /* Typography overrides — Tailwind v4 CSS-first */
+.payload-richtext h2,
+.payload-richtext h3,
+.payload-richtext h4 {
+  scroll-margin-top: 7rem;
+}
+
 .prose {
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);

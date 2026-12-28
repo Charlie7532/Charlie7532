@@ -146,7 +146,7 @@ export function ProjectArticle({ project }: ProjectArticleProps) {
 
                     {/* ── Desktop sidebar: TOC + Details (sticky container stays untransformed) ── */}
                     {hasSidebar && (
-                        <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-24 self-start lg:col-start-2 lg:row-start-1">
+                        <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-28 self-start lg:col-start-2 lg:row-start-1">
                             {content && (
                                 <PostMorphReveal
                                     slug={project.slug}
