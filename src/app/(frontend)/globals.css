@@ -715,6 +715,13 @@ html[data-theme='light'] {
   will-change: auto;
 }
 
+/* Never hide children of nested RichText blocks (e.g. Banner, Callout, Content) inside ProgressiveContent */
+.progressive-content-root .payload-richtext .payload-richtext > * {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progressive-content-root .payload-richtext > * {
     opacity: 1 !important;

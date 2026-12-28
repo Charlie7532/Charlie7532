@@ -16,8 +16,8 @@ type Props = {
   style: BannerBlockProps['style'] | 'callout'
 }
 
-// Map banner style to HeroUI Alert color
-const colorMap: Record<string, 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger'> = {
+// Map banner style to HeroUI v3 Alert status
+const statusMap: Record<string, 'default' | 'accent' | 'success' | 'warning' | 'danger'> = {
   info: 'default',
   error: 'danger',
   success: 'success',
@@ -44,9 +44,20 @@ export const BannerBlock: React.FC<Props> = ({
   }
 
   return (
-    <div className={cn('mx-auto w-full', paddingClass, className)}>
-      <Alert color={colorMap[style || 'info'] || 'default'}>
-        <RichText data={content} enableGutter={false} enableProse={false} />
+    <div className={cn('not-prose mx-auto w-full', paddingClass, className)}>
+      <Alert
+        status={statusMap[style || 'info'] || 'default'}
+        className="items-start rounded-2xl border border-foreground/10 px-5 py-4"
+      >
+        <Alert.Indicator className="mt-0.5 shrink-0" />
+        <Alert.Content>
+          <RichText
+            data={content}
+            enableGutter={false}
+            enableProse={false}
+            className="text-sm leading-relaxed text-foreground/85 [&_p]:my-0 [&_p+p]:mt-2 [&_strong]:font-semibold [&_strong]:text-foreground"
+          />
+        </Alert.Content>
       </Alert>
     </div>
   )
