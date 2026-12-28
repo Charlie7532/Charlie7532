@@ -39,7 +39,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
             <div className="container">
                 <div className={`lg:grid ${gridCols} lg:gap-8 xl:gap-12`}>
                     {tocPosition === 'left' && (
-                        <div className="lg:order-1">
+                        <aside className="mb-8 lg:mb-0 lg:order-1 lg:sticky lg:top-24 lg:self-start">
                             <PostMorphReveal
                                 slug={post.slug}
                                 delayMs={SIDEBAR_REVEAL_DELAY_MS}
@@ -52,7 +52,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                             >
                                 <TableOfContents position="left" />
                             </PostMorphReveal>
-                        </div>
+                        </aside>
                     )}
                     <div className={`max-w-[48rem] mx-auto lg:mx-0 ${tocPosition === 'left' ? 'lg:order-2' : ''}`}>
                         <ProgressiveContent slug={post.slug} exitClass="vt-detail-collapse">
@@ -60,7 +60,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                         </ProgressiveContent>
                     </div>
                     {tocPosition === 'right' && (
-                        <div className="lg:order-2">
+                        <aside className="mt-8 lg:mt-0 lg:order-2 lg:sticky lg:top-24 lg:self-start">
                             <PostMorphReveal
                                 slug={post.slug}
                                 delayMs={SIDEBAR_REVEAL_DELAY_MS}
@@ -73,7 +73,7 @@ export default function PostArticle({ post, tocPosition = 'none' }: PostArticleP
                             >
                                 <TableOfContents position="right" />
                             </PostMorphReveal>
-                        </div>
+                        </aside>
                     )}
                 </div>
             </div>
