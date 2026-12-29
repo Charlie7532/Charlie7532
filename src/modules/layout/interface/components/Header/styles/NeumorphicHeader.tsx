@@ -78,7 +78,7 @@ export const NeumorphicHeader: React.FC<NeumorphicHeaderProps> = ({
                         <LanguageSelector variant="neu" />
                         <NeuButton
                             size="icon"
-                            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                            onClick={(e) => setTheme(isDark ? 'light' : 'dark', e.currentTarget)}
                             aria-label={
                                 locale === 'es'
                                     ? `Cambiar a modo ${isDark ? 'claro' : 'oscuro'}`

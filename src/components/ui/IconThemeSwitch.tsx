@@ -52,8 +52,8 @@ export const IconThemeSwitch: React.FC<IconThemeSwitchProps> = ({ className, var
         setMounted(true)
     }, [])
 
-    const toggleTheme = () => {
-        setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+    const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+        setTheme(resolvedTheme === 'dark' ? 'light' : 'dark', e.currentTarget)
     }
 
     const baseClasses =

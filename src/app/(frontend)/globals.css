@@ -783,6 +783,14 @@ html[data-theme='light'] {
   transform: none;
 }
 
+/* ============================================================
+   Theme Switch — include the floating header inside the root
+   circular wave during theme transitions (restored immediately after)
+   ============================================================ */
+html[data-theme-transitioning='true'] header {
+  view-transition-name: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progressive-content-root .payload-richtext > * {
     opacity: 1 !important;
