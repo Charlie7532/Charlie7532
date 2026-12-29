@@ -1,8 +1,9 @@
 'use client'
 
 import React, { createContext, use, useState, useEffect, useCallback } from 'react'
+import { flushSync } from 'react-dom'
 
-import type { Theme, ThemeContextType, ThemeProviderProps } from './types'
+import type { Theme, ThemeContextType, ThemeProviderProps, ThemeTransitionOrigin } from './types'
 import { themeLocalStorageKey } from './ThemeSelector/types'
 
 const initialContext: ThemeContextType = {
@@ -20,6 +21,26 @@ function getSystemTheme(): Theme {
 
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
+}
+
+function resolveOriginCoords(
+  origin?: ThemeTransitionOrigin | HTMLElement | null,
+): ThemeTransitionOrigin | null {
+  if (typeof window === 'undefined') return null
+  if (origin && 'x' in origin && 'y' in origin) {
+    return origin
+  }
+  const el =
+    origin instanceof HTMLElement
+      ? origin
+      : document.querySelector<HTMLElement>('[data-theme-switch]')
+  if (!el) return null
+  const rect = el.getBoundingClientRect()
+  if (rect.width === 0 && rect.height === 0) return null
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  }
 }
 
 export const ThemeProvider = ({
@@ -56,17 +77,78 @@ export const ThemeProvider = ({
   }, [forcedTheme, stored])
 
   const setTheme = useCallback(
-    (t: Theme | null) => {
+    (t: Theme | null, origin?: ThemeTransitionOrigin | HTMLElement | null) => {
       if (themeMode !== 'both') return
-      if (t === null) {
-        localStorage.removeItem(themeLocalStorageKey)
-        setStored(null)
-        applyTheme(getSystemTheme())
-      } else {
-        localStorage.setItem(themeLocalStorageKey, t)
-        setStored(t)
-        applyTheme(t)
+
+      const nextResolved: Theme = t === null ? getSystemTheme() : t
+      const currentAttr = document.documentElement.getAttribute('data-theme')
+
+      const commit = () => {
+        if (t === null) {
+          localStorage.removeItem(themeLocalStorageKey)
+          setStored(null)
+        } else {
+          localStorage.setItem(themeLocalStorageKey, t)
+          setStored(t)
+        }
+        applyTheme(nextResolved)
       }
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const coords = resolveOriginCoords(origin)
+      const canAnimate =
+        !prefersReduced &&
+        currentAttr !== nextResolved &&
+        coords !== null &&
+        typeof document !== 'undefined' &&
+        typeof document.startViewTransition === 'function'
+
+      if (!canAnimate) {
+        commit()
+        return
+      }
+
+      const { x, y } = coords
+      const maxRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      )
+
+      const root = document.documentElement
+      root.dataset.themeTransitioning = 'true'
+
+      const transition = document.startViewTransition(() => {
+        flushSync(() => {
+          commit()
+        })
+      })
+
+      transition.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${maxRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 540,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          )
+        })
+        .catch(() => {
+          // Ignore aborted transitions (e.g. rapid clicks)
+        })
+
+      transition.finished.finally(() => {
+        delete root.dataset.themeTransitioning
+      })
     },
     [themeMode],
   )
@@ -90,5 +172,12 @@ export const ThemeProvider = ({
 export const useTheme = (): ThemeContextType => use(ThemeContext)
 
 // Re-export types for convenience
-export type { Theme, ThemeMode, DefaultTheme, ThemeContextType, ThemeProviderProps } from './types'
+export type {
+  Theme,
+  ThemeMode,
+  DefaultTheme,
+  ThemeContextType,
+  ThemeProviderProps,
+  ThemeTransitionOrigin,
+} from './types'
 export { themeIsValid } from './types'

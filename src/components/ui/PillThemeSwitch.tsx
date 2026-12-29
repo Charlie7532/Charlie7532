@@ -25,7 +25,8 @@ export const PillThemeSwitch: React.FC<{ className?: string }> = ({ className })
 
     const isDark = mounted ? resolvedTheme === 'dark' : false
 
-    const toggle = () => setTheme(isDark ? 'light' : 'dark')
+    const toggle = (e: React.MouseEvent<HTMLButtonElement>) =>
+        setTheme(isDark ? 'light' : 'dark', e.currentTarget)
 
     return (
         <button

@@ -783,6 +783,24 @@ html[data-theme='light'] {
   transform: none;
 }
 
+/* ============================================================
+   Theme Switch — circular View Transition reveal from toggle
+   Scoped via data-theme-transitioning so page morphs stay untouched
+   ============================================================ */
+html[data-theme-transitioning='true']::view-transition-old(root),
+html[data-theme-transitioning='true']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transitioning='true']::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-theme-transitioning='true']::view-transition-new(root) {
+  z-index: 9999;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progressive-content-root .payload-richtext > * {
     opacity: 1 !important;

@@ -6,8 +6,13 @@ export type ThemeMode = 'light-only' | 'dark-only' | 'both'
 /** Default theme option - includes 'system' for auto detection */
 export type DefaultTheme = 'light' | 'dark' | 'system'
 
+export interface ThemeTransitionOrigin {
+  x: number
+  y: number
+}
+
 export interface ThemeContextType {
-  setTheme: (theme: Theme | null) => void
+  setTheme: (theme: Theme | null, origin?: ThemeTransitionOrigin | HTMLElement | null) => void
   theme?: Theme | null
   /** The actual resolved theme (accounts for 'system' setting) */
   resolvedTheme?: Theme

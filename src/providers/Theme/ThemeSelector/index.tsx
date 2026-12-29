@@ -13,7 +13,8 @@ import { useTheme } from '@/providers/Theme'
 import type { Theme } from './types'
 
 export const ThemeSelector: React.FC = () => {
-  const { theme, setTheme, resolvedTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
   const [mounted, setMounted] = React.useState(false)
 
   // Avoid hydration mismatch
@@ -24,9 +25,9 @@ export const ThemeSelector: React.FC = () => {
   const onThemeChange = (themeToSet: Theme | 'system') => {
     // Our provider uses null to mean 'system'
     if (themeToSet === 'system') {
-      setTheme(null)
+      setTheme(null, triggerRef.current)
     } else {
-      setTheme(themeToSet)
+      setTheme(themeToSet, triggerRef.current)
     }
   }
 
@@ -50,6 +51,7 @@ export const ThemeSelector: React.FC = () => {
   return (
     <Select onValueChange={onThemeChange} value={currentValue}>
       <SelectTrigger
+        ref={triggerRef}
         aria-label="Select a theme"
         className="w-auto bg-transparent gap-2 pl-0 md:pl-3 border-none"
         data-theme-switch
