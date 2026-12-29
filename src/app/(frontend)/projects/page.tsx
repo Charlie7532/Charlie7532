@@ -2,6 +2,7 @@ import type { Metadata } from 'next/types'
 import React, { ViewTransition } from 'react'
 
 import { ProjectsArchive } from '@/collections/Projects/interface/ProjectsArchive'
+import { InteractiveWordmark } from '@/components/InteractiveWordmark'
 import { getLocale } from '@/utilities/getLocale'
 import PageClient from './page.client'
 
@@ -32,6 +33,7 @@ export default function ProjectsPage() {
             <div>
                 <PageClient />
                 <ProjectsArchive />
+                <InteractiveWordmark />
             </div>
         </ViewTransition>
     )
