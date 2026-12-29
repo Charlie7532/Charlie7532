@@ -111,33 +111,55 @@ export const ThemeProvider = ({
         return
       }
 
-      const { x, y } = coords
-      const maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
+      const x = Math.round(coords.x)
+      const y = Math.round(coords.y)
+      const maxRadius = Math.ceil(
+        Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)),
       )
 
       const root = document.documentElement
       root.dataset.themeTransitioning = 'true'
 
-      // Scoped style override active ONLY for this theme transition so the browser's
-      // default root crossfade is disabled without affecting page navigation ViewTransitions.
+      // Remove any stale style from a rapid previous click
+      document
+        .querySelectorAll('style[data-theme-view-transition]')
+        .forEach((el) => el.remove())
+
+      // Drive the circular clip-path reveal directly with CSS @keyframes so the
+      // animation is active on frame 0 (avoids Chrome ending the transition before
+      // a transition.ready WAAPI callback runs).
       const style = document.createElement('style')
       style.dataset.themeViewTransition = 'true'
       style.textContent = `
-        ::view-transition-old(root),
-        ::view-transition-new(root) {
-          animation: none !important;
-          mix-blend-mode: normal !important;
+        @keyframes theme-ripple-reveal {
+          from {
+            clip-path: circle(0px at ${x}px ${y}px);
+          }
+          to {
+            clip-path: circle(${maxRadius}px at ${x}px ${y}px);
+          }
         }
-        ::view-transition-old(root) { z-index: 1 !important; }
-        ::view-transition-new(root) { z-index: 9999 !important; }
+        ::view-transition-group(root) {
+          animation-duration: 650ms;
+        }
+        ::view-transition-old(root) {
+          animation: none;
+          mix-blend-mode: normal;
+          z-index: 1;
+        }
+        ::view-transition-new(root) {
+          animation: theme-ripple-reveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          mix-blend-mode: normal;
+          z-index: 9999;
+        }
       `
       document.head.appendChild(style)
 
       const cleanup = () => {
         style.remove()
-        delete root.dataset.themeTransitioning
+        if (!document.querySelector('style[data-theme-view-transition]')) {
+          delete root.dataset.themeTransitioning
+        }
       }
 
       const transition = document.startViewTransition(() => {
@@ -145,27 +167,6 @@ export const ThemeProvider = ({
           commit()
         })
       })
-
-      transition.ready
-        .then(() => {
-          root.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${maxRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 600,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'both',
-              pseudoElement: '::view-transition-new(root)',
-            },
-          )
-        })
-        .catch(() => {
-          // Ignore aborted transitions (e.g. rapid clicks)
-        })
 
       transition.finished.finally(cleanup)
     },
