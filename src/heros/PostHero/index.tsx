@@ -29,14 +29,29 @@ const SecondaryReveal: React.FC<{
   delayMs?: number
   yOffset?: number
   duration?: number
+  localeAnimate?: boolean
+  localeFallIndex?: number
+  localeEnterDelayMs?: number
   children: React.ReactNode
-}> = ({ slug, delayMs = HERO_SECONDARY_DELAY_MS, yOffset = 8, duration = 0.34, children }) => (
+}> = ({
+  slug,
+  delayMs = HERO_SECONDARY_DELAY_MS,
+  yOffset = 8,
+  duration = 0.34,
+  localeAnimate = true,
+  localeFallIndex,
+  localeEnterDelayMs,
+  children,
+}) => (
   <PostMorphReveal
     slug={slug}
     delayMs={delayMs}
     duration={duration}
     yOffset={yOffset}
     exitClass="vt-hero-secondary-out"
+    localeAnimate={localeAnimate}
+    localeFallIndex={localeFallIndex}
+    localeEnterDelayMs={localeEnterDelayMs}
   >
     {children}
   </PostMorphReveal>
@@ -101,13 +116,13 @@ export const PostHero: React.FC<{
 
       {hasHeroImage && (
         <>
-          <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
+          <SecondaryReveal slug={slug} yOffset={0} duration={0.32} localeAnimate={false}>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
             />
           </SecondaryReveal>
-          <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
+          <SecondaryReveal slug={slug} yOffset={0} duration={0.32} localeAnimate={false}>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/45 to-transparent"
@@ -122,7 +137,7 @@ export const PostHero: React.FC<{
         }`}
       >
         <div className="col-start-1 col-span-1 md:col-start-2 md:col-span-2">
-          <SecondaryReveal slug={slug}>
+          <SecondaryReveal slug={slug} localeFallIndex={0} localeEnterDelayMs={0}>
             <div className="mb-5 flex flex-col gap-4">
               <Link
                 href={backHref}
@@ -144,7 +159,15 @@ export const PostHero: React.FC<{
             </div>
           </SecondaryReveal>
 
-          <div className="">
+          <PostMorphReveal
+            slug={slug}
+            delayMs={0}
+            yOffset={16}
+            duration={0.4}
+            localeOnly
+            localeFallIndex={1}
+            localeEnterDelayMs={50}
+          >
             {titleTransitionName ? (
               <ViewTransition name={titleTransitionName} share={HERO_TEXT_SHARE} default="none">
                 <h1 className="mb-6 w-fit text-3xl md:text-5xl lg:text-6xl">{title}</h1>
@@ -152,10 +175,16 @@ export const PostHero: React.FC<{
             ) : (
               <h1 className="mb-6 w-fit text-3xl md:text-5xl lg:text-6xl">{title}</h1>
             )}
-          </div>
+          </PostMorphReveal>
 
           {(hasAuthors || publishedAt) && (
-            <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
+            <SecondaryReveal
+              slug={slug}
+              delayMs={HERO_STATS_DELAY_MS}
+              duration={0.36}
+              localeFallIndex={2}
+              localeEnterDelayMs={115}
+            >
               <div className="flex flex-col md:flex-row gap-4 md:gap-16">
                 {hasAuthors && (
                   <div className="flex flex-col gap-4">

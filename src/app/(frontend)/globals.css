@@ -715,11 +715,80 @@ html[data-theme='light'] {
   will-change: auto;
 }
 
+/* Never hide children of nested RichText blocks (e.g. Banner, Callout, Content) inside ProgressiveContent */
+.progressive-content-root .payload-richtext .payload-richtext > * {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ============================================================
+   Locale Switch — aleatory gravity release + collision bounce
+   ============================================================ */
+@keyframes locale-gravity-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0.04, 0.85, 0.3);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(var(--fall-mid-x, 6px), var(--fall-mid-y, 22px), 0)
+      scale(0.995)
+      rotate(var(--fall-mid-rot, 2deg));
+    animation-timing-function: cubic-bezier(0.22, 0.85, 0.36, 1);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(var(--fall-bounce-x, -9px), var(--fall-bounce-y, 12px), 0)
+      scale(0.99)
+      rotate(var(--fall-bounce-rot, -3.2deg));
+    animation-timing-function: cubic-bezier(0.55, 0.02, 0.92, 0.18);
+  }
+  88% {
+    opacity: 0.95;
+    transform: translate3d(
+        calc(var(--fall-end-x, 22px) * 0.85),
+        calc(var(--fall-end-y, 1000px) * 0.82),
+        0
+      )
+      scale(0.96)
+      rotate(calc(var(--fall-end-rot, 12deg) * 0.85));
+    animation-timing-function: linear;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--fall-end-x, 22px), var(--fall-end-y, 1000px), 0)
+      scale(0.94)
+      rotate(var(--fall-end-rot, 12deg));
+  }
+}
+
+.progressive-content-root[data-locale-exiting='true'] .payload-richtext > * {
+  transition: none !important;
+  animation: locale-gravity-fall var(--fall-duration, 340ms) var(--fall-delay, 0ms) both;
+  will-change: opacity, transform;
+}
+
+.progressive-content-root[data-locale-swapping='true'] .payload-richtext > * {
+  opacity: 0 !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+.progressive-content-root[data-locale-exiting='true'] .payload-richtext .payload-richtext > *,
+.progressive-content-root[data-locale-swapping='true'] .payload-richtext .payload-richtext > * {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progressive-content-root .payload-richtext > * {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
 
   ::view-transition-old(*),

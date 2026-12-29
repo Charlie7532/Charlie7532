@@ -18,9 +18,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   className,
   variant = 'default',
 }) => {
-  const { locale, setLocale, isPending } = useLocale()
+  const { selectedLocale, setLocale, isPending } = useLocale()
 
-  const groupLabel = locale === 'es' ? 'Seleccionar idioma' : 'Select language'
+  const groupLabel = selectedLocale === 'es' ? 'Seleccionar idioma' : 'Select language'
 
   const containerClasses =
     variant === 'neu'
@@ -37,7 +37,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       className={cn(containerClasses, isPending && 'opacity-80', className)}
     >
       {SUPPORTED_LOCALES.map((code) => {
-        const isActive = locale === code
+        const isActive = selectedLocale === code
         const label = LOCALE_LABELS[code]
 
         const buttonClasses =

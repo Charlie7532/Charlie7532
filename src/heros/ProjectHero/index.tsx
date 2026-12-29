@@ -35,14 +35,29 @@ const SecondaryReveal: React.FC<{
     delayMs?: number
     yOffset?: number
     duration?: number
+    localeAnimate?: boolean
+    localeFallIndex?: number
+    localeEnterDelayMs?: number
     children: React.ReactNode
-}> = ({ slug, delayMs = HERO_SECONDARY_DELAY_MS, yOffset = 8, duration = 0.34, children }) => (
+}> = ({
+    slug,
+    delayMs = HERO_SECONDARY_DELAY_MS,
+    yOffset = 8,
+    duration = 0.34,
+    localeAnimate = true,
+    localeFallIndex,
+    localeEnterDelayMs,
+    children,
+}) => (
     <PostMorphReveal
         slug={slug}
         delayMs={delayMs}
         duration={duration}
         yOffset={yOffset}
         exitClass="vt-hero-secondary-out"
+        localeAnimate={localeAnimate}
+        localeFallIndex={localeFallIndex}
+        localeEnterDelayMs={localeEnterDelayMs}
     >
         {children}
     </PostMorphReveal>
@@ -196,28 +211,49 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
             </div>
         ) : null
 
-    const renderTitle = (className: string) =>
-        titleTransitionName ? (
-            <ViewTransition name={titleTransitionName} share={HERO_TEXT_SHARE} default="none">
+    const renderTitle = (className: string) => (
+        <PostMorphReveal
+            slug={slug}
+            delayMs={0}
+            yOffset={16}
+            duration={0.4}
+            localeOnly
+            localeFallIndex={1}
+            localeEnterDelayMs={45}
+        >
+            {titleTransitionName ? (
+                <ViewTransition name={titleTransitionName} share={HERO_TEXT_SHARE} default="none">
+                    <h1 className={cn('w-fit', className)}>{title}</h1>
+                </ViewTransition>
+            ) : (
                 <h1 className={cn('w-fit', className)}>{title}</h1>
-            </ViewTransition>
-        ) : (
-            <h1 className={cn('w-fit', className)}>{title}</h1>
-        )
+            )}
+        </PostMorphReveal>
+    )
 
     const renderSummary = (className: string) =>
         summary ? (
-            summaryTransitionName ? (
-                <ViewTransition
-                    name={summaryTransitionName}
-                    share={HERO_TEXT_SHARE}
-                    default="none"
-                >
+            <PostMorphReveal
+                slug={slug}
+                delayMs={0}
+                yOffset={14}
+                duration={0.4}
+                localeOnly
+                localeFallIndex={2}
+                localeEnterDelayMs={95}
+            >
+                {summaryTransitionName ? (
+                    <ViewTransition
+                        name={summaryTransitionName}
+                        share={HERO_TEXT_SHARE}
+                        default="none"
+                    >
+                        <p className={className}>{summary}</p>
+                    </ViewTransition>
+                ) : (
                     <p className={className}>{summary}</p>
-                </ViewTransition>
-            ) : (
-                <p className={className}>{summary}</p>
-            )
+                )}
+            </PostMorphReveal>
         ) : null
 
     const backLink = (inverted = false) => (
@@ -264,13 +300,13 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                 )}
 
                 {/* Scrims fade in strictly after the expanding image settles */}
-                <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
+                <SecondaryReveal slug={slug} yOffset={0} duration={0.32} localeAnimate={false}>
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-black/55 to-transparent"
                     />
                 </SecondaryReveal>
-                <SecondaryReveal slug={slug} yOffset={0} duration={0.32}>
+                <SecondaryReveal slug={slug} yOffset={0} duration={0.32} localeAnimate={false}>
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/92 via-black/55 to-black/15"
@@ -279,7 +315,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
 
                 <div className="container relative z-10 pb-8 md:pb-10">
                     <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
-                        <SecondaryReveal slug={slug}>
+                        <SecondaryReveal slug={slug} localeFallIndex={0} localeEnterDelayMs={0}>
                             <div className="flex flex-wrap items-center gap-3">
                                 {backLink(true)}
                                 {renderCategories(true)}
@@ -295,7 +331,13 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         )}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
+                            <SecondaryReveal
+                                slug={slug}
+                                delayMs={HERO_STATS_DELAY_MS}
+                                duration={0.36}
+                                localeFallIndex={3}
+                                localeEnterDelayMs={140}
+                            >
                                 <div className="mt-2 flex flex-wrap items-center justify-between gap-5">
                                     {renderMetaRow(true)}
                                     {renderCtas(true)}
@@ -329,7 +371,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
         return (
             <div className="container pt-6 pb-4 md:pt-8">
                 <div className="mx-auto flex max-w-[64rem] flex-col gap-4">
-                    <SecondaryReveal slug={slug}>
+                    <SecondaryReveal slug={slug} localeFallIndex={0} localeEnterDelayMs={0}>
                         <div className="flex flex-wrap items-center gap-3">
                             {backLink(false)}
                             {renderCategories(false)}
@@ -343,7 +385,13 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
 
                     {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                        <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
+                        <SecondaryReveal
+                            slug={slug}
+                            delayMs={HERO_STATS_DELAY_MS}
+                            duration={0.36}
+                            localeFallIndex={3}
+                            localeEnterDelayMs={140}
+                        >
                             <div className="mt-1 flex flex-wrap items-center justify-between gap-5">
                                 {renderMetaRow(false)}
                                 {renderCtas(false)}
@@ -369,7 +417,13 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         </div>
                     )}
 
-                    <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} yOffset={0} duration={0.36}>
+                    <SecondaryReveal
+                        slug={slug}
+                        delayMs={HERO_STATS_DELAY_MS}
+                        yOffset={0}
+                        duration={0.36}
+                        localeAnimate={false}
+                    >
                         <div className="mt-3">
                             <NeuDivider />
                         </div>
@@ -411,7 +465,7 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                             hasHeroImage ? 'lg:col-span-5' : 'max-w-3xl',
                         )}
                     >
-                        <SecondaryReveal slug={slug}>
+                        <SecondaryReveal slug={slug} localeFallIndex={0} localeEnterDelayMs={0}>
                             <div className="flex flex-col gap-3">
                                 {backLink(false)}
                                 {renderCategories(false)}
@@ -423,7 +477,13 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                         {renderSummary('text-base leading-relaxed text-muted-foreground')}
 
                         {(metaEntries.length > 0 || liveUrl || repoUrl) && (
-                            <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} duration={0.36}>
+                            <SecondaryReveal
+                                slug={slug}
+                                delayMs={HERO_STATS_DELAY_MS}
+                                duration={0.36}
+                                localeFallIndex={3}
+                                localeEnterDelayMs={140}
+                            >
                                 <div className="flex flex-col gap-4">
                                     {renderMetaRow(false)}
                                     {renderCtas(false)}
@@ -453,7 +513,13 @@ export const ProjectHero: React.FC<{ project: any; locale?: AppLocale }> = ({
                     )}
                 </div>
 
-                <SecondaryReveal slug={slug} delayMs={HERO_STATS_DELAY_MS} yOffset={0} duration={0.36}>
+                <SecondaryReveal
+                    slug={slug}
+                    delayMs={HERO_STATS_DELAY_MS}
+                    yOffset={0}
+                    duration={0.36}
+                    localeAnimate={false}
+                >
                     <div>
                         <NeuDivider />
                     </div>
