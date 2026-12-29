@@ -18,3 +18,26 @@ export const formatDateTime = (timestamp: string): string => {
 
   return `${MM}/${DD}/${YYYY}`
 }
+
+/**
+ * Formats an ISO date string as a concise localized Month + Year
+ * (e.g. "Jan 2026" in EN, "Ene 2026" in ES) using UTC so midnight-UTC
+ * dates never shift back a month in negative timezone offsets.
+ */
+export const formatMonthYear = (
+  timestamp?: string | null,
+  locale: string = 'en',
+): string | null => {
+  if (!timestamp) return null
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return null
+
+  const intlLocale = locale === 'es' ? 'es-ES' : 'en-US'
+  const formatted = new Intl.DateTimeFormat(intlLocale, {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
+
+  return formatted.replace(/\./g, '')
+}

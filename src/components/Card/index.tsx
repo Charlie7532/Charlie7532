@@ -8,6 +8,8 @@ import React, { Fragment, useCallback, useEffect, ViewTransition } from 'react'
 import type { Post, Project } from '@/payload-types'
 
 import { Media } from '@/components/Media'
+import { useLocale } from '@/providers/Locale'
+import { formatMonthYear } from '@/utilities/formatDateTime'
 import {
   getPostHeroTransitionName,
   getPostTitleTransitionName,
@@ -27,7 +29,9 @@ export type CardPostData = Pick<Post, 'slug' | 'categories' | 'meta' | 'title'> 
   heroImage?: Post['heroImage']
   publishedAt?: Post['publishedAt']
 }
-export type CardProjectData = Pick<Project, 'slug' | 'categories' | 'meta' | 'title' | 'summary'>
+export type CardProjectData = Pick<Project, 'slug' | 'categories' | 'meta' | 'title' | 'summary'> & {
+  startDate?: Project['startDate']
+}
 export type CardDoc = CardPostData | CardProjectData
 
 export const Card: React.FC<{
@@ -41,6 +45,7 @@ export const Card: React.FC<{
 }> = (props) => {
   const { card, link } = useClickableCard({})
   const pathname = usePathname()
+  const { locale } = useLocale()
   const { archiveOriginPath, className, doc, relationTo, showCategories, title: titleFromProps } =
     props
 
@@ -53,6 +58,12 @@ export const Card: React.FC<{
   const displayDescription = description?.replace(/\s/g, ' ') || summary
   const href = `/${relationTo}/${slug}`
   const cardPost = doc as CardPostData | undefined
+  const cardProject = doc as CardProjectData | undefined
+  const dateValue =
+    relationTo === 'projects'
+      ? cardProject?.startDate
+      : cardPost?.publishedAt
+  const formattedDate = formatMonthYear(dateValue, locale)
   const storePreview = useCallback(() => {
     if (!doc?.slug) return
     if (relationTo === 'posts') {
@@ -144,28 +155,35 @@ export const Card: React.FC<{
         )}
       </div>
       <div className="p-4">
-        {showCategories && hasCategories && (
-          <div className="uppercase text-sm mb-4 w-fit">
-            <div>
-              {categories?.map((category, index) => {
-                if (typeof category === 'object') {
-                  const { title: titleFromCategory } = category
+        {((showCategories && hasCategories) || formattedDate) && (
+          <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-muted">
+            {showCategories && hasCategories && (
+              <div className="truncate">
+                {categories?.map((category, index) => {
+                  if (typeof category === 'object') {
+                    const { title: titleFromCategory } = category
 
-                  const categoryTitle = titleFromCategory || 'Untitled category'
+                    const categoryTitle = titleFromCategory || 'Untitled category'
 
-                  const isLast = index === categories.length - 1
+                    const isLast = index === categories.length - 1
 
-                  return (
-                    <Fragment key={index}>
-                      {categoryTitle}
-                      {!isLast && <Fragment>, &nbsp;</Fragment>}
-                    </Fragment>
-                  )
-                }
+                    return (
+                      <Fragment key={index}>
+                        {categoryTitle}
+                        {!isLast && <Fragment>, &nbsp;</Fragment>}
+                      </Fragment>
+                    )
+                  }
 
-                return null
-              })}
-            </div>
+                  return null
+                })}
+              </div>
+            )}
+            {formattedDate && (
+              <time dateTime={dateValue ?? undefined} className="shrink-0">
+                {formattedDate}
+              </time>
+            )}
           </div>
         )}
         {titleToUse && (
