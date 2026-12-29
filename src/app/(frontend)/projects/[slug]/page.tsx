@@ -15,6 +15,7 @@ import { ProjectServerHeroBridge } from '@/components/DetailShell/ProjectDetailS
 import { ProjectArticle } from '@/components/ProjectArticle'
 import { ProjectRelatedContent } from '@/components/ProjectRelatedContent'
 import { getRelatedContentForProject } from '@/collections/Projects/application/useCases/getRelatedContentForProject'
+import { InteractiveWordmark } from '@/components/InteractiveWordmark'
 import PageClient from './page.client'
 
 export async function generateStaticParams() {
@@ -59,6 +60,7 @@ export default async function ProjectPage({ params: paramsPromise }: Args) {
                 relatedPosts={related.relatedPosts}
                 hasDirectPostMatch={related.hasDirectPostMatch}
             />
+            <InteractiveWordmark />
         </>
     )
 }

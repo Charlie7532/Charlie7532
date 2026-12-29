@@ -19,6 +19,7 @@ import { getLocale } from '@/utilities/getLocale'
 import type { AppLocale } from '@/providers/Locale/shared'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { InteractiveWordmark } from '@/components/InteractiveWordmark'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -84,6 +85,8 @@ export default async function Post({ params: paramsPromise }: Args) {
         relatedPosts={related.relatedPosts}
         hasDirectPostMatch={related.hasDirectPostMatch}
       />
+
+      <InteractiveWordmark />
     </>
   )
 }

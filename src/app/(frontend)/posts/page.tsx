@@ -3,6 +3,7 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
+import { InteractiveWordmark } from '@/components/InteractiveWordmark'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React, { ViewTransition } from 'react'
@@ -59,6 +60,8 @@ export default async function Page() {
             <Pagination page={posts.page} totalPages={posts.totalPages} />
           )}
         </div>
+
+        <InteractiveWordmark />
       </div>
     </ViewTransition>
   )
