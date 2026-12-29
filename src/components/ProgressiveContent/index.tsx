@@ -1,6 +1,11 @@
 'use client'
 
 import React, { useLayoutEffect, useRef, ViewTransition } from 'react'
+import { useLocale } from '@/providers/Locale'
+import {
+  applyAleatoryFallCssVars,
+  createAleatoryFallParams,
+} from '@/utilities/localeFallPhysics'
 import {
   BODY_REVEAL_DELAY_MS,
   getRemainingTransitionDelayMs,
@@ -24,6 +29,10 @@ const BLOCK_CONTAINER_TAGS = new Set(['DIV', 'SECTION'])
  * time with subtle alternating micro-rotation so the page feels like it builds
  * itself smoothly after the Hero header settles, and as the user scrolls down.
  *
+ * Also reacts to locale switches: collapses direct children with aleatory
+ * gravity-release + bounce while the new locale loads, then replays the same
+ * organic staggered entrance for the translated content.
+ *
  * All headings remain in the DOM immediately so `TableOfContents` can index them.
  */
 export const ProgressiveContent: React.FC<Props> = ({
@@ -34,7 +43,24 @@ export const ProgressiveContent: React.FC<Props> = ({
   children,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  const timerRef = useRef<number | null>(null)
+  const { transitionPhase, transitionId, enterId } = useLocale()
 
+  const stopPendingReveal = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    if (observerRef.current) {
+      observerRef.current.disconnect()
+      observerRef.current = null
+    }
+  }
+
+  // Effect 1: Handle locale exit fall and silent swapping curtain.
+  // Kept separate from the reveal effect so settling 'entering' -> 'idle'
+  // never tears down the below-the-fold IntersectionObserver.
   useLayoutEffect(() => {
     const root = containerRef.current
     if (!root) return
@@ -52,16 +78,85 @@ export const ProgressiveContent: React.FC<Props> = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (prefersReduced) {
+      delete root.dataset.localeExiting
+      delete root.dataset.localeSwapping
       for (const el of items) {
         el.dataset.revealed = 'true'
       }
       return
     }
 
+    if (transitionPhase === 'exiting') {
+      stopPendingReveal()
+      delete root.dataset.localeSwapping
+      root.dataset.localeExiting = 'true'
+      let visibleIndex = 0
+      const viewportHeight = window.innerHeight
+
+      for (const el of items) {
+        const rect = el.getBoundingClientRect()
+        const isNearViewport = rect.bottom > -120 && rect.top < viewportHeight + 120
+        const params = createAleatoryFallParams(
+          isNearViewport ? visibleIndex++ : 0,
+          transitionId,
+          17,
+        )
+        applyAleatoryFallCssVars(el, params)
+      }
+      return
+    }
+
+    if (transitionPhase === 'swapping') {
+      stopPendingReveal()
+      delete root.dataset.localeExiting
+      root.dataset.localeSwapping = 'true'
+      for (const el of items) {
+        delete el.dataset.revealed
+      }
+    }
+  }, [transitionPhase, transitionId])
+
+  // Effect 2: Initial-load reveal & locale re-entry reveal.
+  // Only re-runs when the document (`slug`), delay, or committed locale (`enterId`) changes,
+  // so the IntersectionObserver stays alive as the user continues scrolling.
+  useLayoutEffect(() => {
+    const root = containerRef.current
+    if (!root) return
+
+    const richtext = root.querySelector<HTMLElement>('.payload-richtext')
+    if (!richtext) return
+
+    const items = Array.from(richtext.children).filter(
+      (node): node is HTMLElement => node instanceof HTMLElement,
+    )
+    if (!items.length) return
+
+    stopPendingReveal()
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced) {
+      delete root.dataset.localeExiting
+      delete root.dataset.localeSwapping
+      for (const el of items) {
+        el.dataset.revealed = 'true'
+      }
+      return
+    }
+
+    const isLocaleReEntry = enterId > 0
+
+    // Assign first-load reveal kinds BEFORE lifting the swapping curtain so every
+    // child starts cleanly in its initial-load pose (never reversing from the fall).
     let textIdx = 0
     let mediaIdx = 0
 
     for (const el of items) {
+      if (isLocaleReEntry) {
+        delete el.dataset.revealed
+      }
       const tag = el.tagName
       if (HEADING_TAGS.has(tag)) {
         el.dataset.revealKind = 'heading'
@@ -78,12 +173,18 @@ export const ProgressiveContent: React.FC<Props> = ({
       }
     }
 
-    const remaining = getRemainingTransitionDelayMs(slug, baseDelayMs)
-    const gateMs = remaining > 0 ? remaining : 140
+    delete root.dataset.localeExiting
+    delete root.dataset.localeSwapping
+    // Force style flush so initial-load transforms are committed before the reveal timer fires
+    void richtext.offsetHeight
 
-    let observer: IntersectionObserver | null = null
+    const remaining = isLocaleReEntry
+      ? 0
+      : getRemainingTransitionDelayMs(slug, baseDelayMs)
+    const gateMs = remaining > 0 ? remaining : isLocaleReEntry ? 180 : 140
 
-    const timer = window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null
       const viewportLimit = window.innerHeight * 0.96
       const pendingBelowFold: HTMLElement[] = []
       let visibleIdx = 0
@@ -106,7 +207,7 @@ export const ProgressiveContent: React.FC<Props> = ({
 
       if (!pendingBelowFold.length) return
 
-      observer = new IntersectionObserver(
+      const observer = new IntersectionObserver(
         (entries) => {
           const toReveal = entries
             .filter((entry) => entry.isIntersecting || entry.boundingClientRect.top < 0)
@@ -127,7 +228,7 @@ export const ProgressiveContent: React.FC<Props> = ({
               batchIdx++
             }
             el.dataset.revealed = 'true'
-            observer?.unobserve(el)
+            observer.unobserve(el)
           }
         },
         {
@@ -136,16 +237,16 @@ export const ProgressiveContent: React.FC<Props> = ({
         },
       )
 
+      observerRef.current = observer
       for (const el of pendingBelowFold) {
         observer.observe(el)
       }
     }, gateMs)
 
     return () => {
-      window.clearTimeout(timer)
-      observer?.disconnect()
+      stopPendingReveal()
     }
-  }, [slug, baseDelayMs])
+  }, [slug, baseDelayMs, enterId])
 
   const content = (
     <div ref={containerRef} className={cn('progressive-content-root', className)}>

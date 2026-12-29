@@ -29,7 +29,7 @@ const LED_COLOR = 'oklch(70% 0.15 238.89)'
 const LED_GLOW = 'oklch(70% 0.15 238.89 / 0.55)'
 
 export default function TableOfContents({ className, position = 'right' }: TableOfContentsProps) {
-    const { locale } = useLocale()
+    const { locale, transitionPhase, transitionId } = useLocale()
     const isEs = locale === 'es'
     const [headings, setHeadings] = useState<HeadingItem[]>([])
     const [activeId, setActiveId] = useState<string>('')
@@ -114,7 +114,7 @@ export default function TableOfContents({ className, position = 'right' }: Table
             clearTimeout(timer2)
             window.removeEventListener('load', onLoad)
         }
-    }, [locale])
+    }, [locale, transitionPhase, transitionId])
 
     // Handle scroll to update active heading + reading progress
     const handleScroll = useCallback(() => {
