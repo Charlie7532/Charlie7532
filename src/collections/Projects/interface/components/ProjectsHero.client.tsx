@@ -7,6 +7,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 
 import { Media } from '@/components/Media'
 import { Reveal } from '@/components/ui/reveal'
+import { useLocale } from '@/providers/Locale'
+import { formatMonthYear } from '@/utilities/formatDateTime'
 import {
     getProjectHeroTransitionName,
     getProjectSummaryTransitionName,
@@ -31,6 +33,8 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
 }) => {
     const reduce = useReducedMotion()
     const pathname = usePathname()
+    const { locale } = useLocale()
+    const formattedDate = formatMonthYear(project.startDate, locale)
     const image =
         project.heroImage && typeof project.heroImage !== 'number'
             ? project.heroImage
@@ -101,10 +105,15 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                         )}
                     </div>
                     <div className="flex flex-1 flex-col p-5 md:p-6">
-                        {client && (
-                            <p className="mb-2 w-fit font-mono text-[11px] uppercase tracking-widest text-muted">
-                                {client}
-                            </p>
+                        {(client || formattedDate) && (
+                            <div className="mb-2 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-muted">
+                                {client && <span className="truncate">{client}</span>}
+                                {formattedDate && (
+                                    <time dateTime={project.startDate ?? undefined} className="shrink-0">
+                                        {formattedDate}
+                                    </time>
+                                )}
+                            </div>
                         )}
                         {titleTransitionName ? (
                             <ViewTransition
