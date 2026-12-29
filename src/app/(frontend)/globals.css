@@ -784,21 +784,11 @@ html[data-theme='light'] {
 }
 
 /* ============================================================
-   Theme Switch — circular View Transition reveal from toggle
-   Scoped via data-theme-transitioning so page morphs stay untouched
+   Theme Switch — include the floating header inside the root
+   circular wave during theme transitions (restored immediately after)
    ============================================================ */
-html[data-theme-transitioning='true']::view-transition-old(root),
-html[data-theme-transitioning='true']::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-html[data-theme-transitioning='true']::view-transition-old(root) {
-  z-index: 1;
-}
-
-html[data-theme-transitioning='true']::view-transition-new(root) {
-  z-index: 9999;
+html[data-theme-transitioning='true'] header {
+  view-transition-name: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

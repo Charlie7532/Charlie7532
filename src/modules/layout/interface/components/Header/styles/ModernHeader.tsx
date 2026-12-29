@@ -81,7 +81,7 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({
                     <div className="hidden md:flex items-center gap-2.5">
                         <LanguageSelector variant="modern" />
                         <button
-                            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                            onClick={(e) => setTheme(isDark ? 'light' : 'dark', e.currentTarget)}
                             aria-label={
                                 locale === 'es'
                                     ? `Cambiar a modo ${isDark ? 'claro' : 'oscuro'}`

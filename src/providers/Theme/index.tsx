@@ -120,6 +120,26 @@ export const ThemeProvider = ({
       const root = document.documentElement
       root.dataset.themeTransitioning = 'true'
 
+      // Scoped style override active ONLY for this theme transition so the browser's
+      // default root crossfade is disabled without affecting page navigation ViewTransitions.
+      const style = document.createElement('style')
+      style.dataset.themeViewTransition = 'true'
+      style.textContent = `
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation: none !important;
+          mix-blend-mode: normal !important;
+        }
+        ::view-transition-old(root) { z-index: 1 !important; }
+        ::view-transition-new(root) { z-index: 9999 !important; }
+      `
+      document.head.appendChild(style)
+
+      const cleanup = () => {
+        style.remove()
+        delete root.dataset.themeTransitioning
+      }
+
       const transition = document.startViewTransition(() => {
         flushSync(() => {
           commit()
@@ -136,8 +156,9 @@ export const ThemeProvider = ({
               ],
             },
             {
-              duration: 540,
+              duration: 600,
               easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'both',
               pseudoElement: '::view-transition-new(root)',
             },
           )
@@ -146,9 +167,7 @@ export const ThemeProvider = ({
           // Ignore aborted transitions (e.g. rapid clicks)
         })
 
-      transition.finished.finally(() => {
-        delete root.dataset.themeTransitioning
-      })
+      transition.finished.finally(cleanup)
     },
     [themeMode],
   )
