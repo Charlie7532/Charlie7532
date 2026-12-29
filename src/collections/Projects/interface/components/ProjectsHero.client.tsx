@@ -65,6 +65,7 @@ const HeroTile: React.FC<{ project: ProjectArchiveItem; index: number }> = ({
                     resource={image}
                     size="(max-width: 768px) 100vw, 50vw"
                     fill
+                    priority
                     imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
             ) : (

@@ -75,7 +75,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     src = getMediaUrl(url, cacheTag)
   }
 
-  const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
+  const loading = loadingFromProps || (priority ? 'eager' : 'lazy')
 
   // NOTE: this is used by the browser to determine which image to download at different screen sizes
   const sizes = sizeFromProps
@@ -84,16 +84,24 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         .map(([, value]) => `(max-width: ${value}px) ${value * 2}w`)
         .join(', ')
 
+  const isSvg =
+    (typeof resource === 'object' && resource?.mimeType === 'image/svg+xml') ||
+    (typeof src === 'string' && /\.svg(\?|$)/i.test(src))
+  const isTooSmallForBlur =
+    !fill &&
+    ((typeof width === 'number' && width < 40) || (typeof height === 'number' && height < 40))
+  const useBlurPlaceholder = !isSvg && !isTooSmallForBlur
+
   return (
-    <picture className={cn(pictureClassName)}>
+    <picture className={cn(fill && 'block absolute inset-0', pictureClassName)}>
       <NextImage
         alt={alt || ''}
         className={cn(imgClassName)}
         fill={fill}
         height={!fill ? height : undefined}
-        placeholder="blur"
-        blurDataURL={placeholderBlur}
-        priority={priority}
+        placeholder={useBlurPlaceholder ? 'blur' : 'empty'}
+        blurDataURL={useBlurPlaceholder ? placeholderBlur : undefined}
+        preload={priority}
         quality={100}
         loading={loading}
         sizes={sizes}

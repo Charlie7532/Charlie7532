@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         )}
       </head>
-      <body>
+      <body suppressHydrationWarning>
         {/* Theme init script — runs before paint; must live in body since it renders a wrapper element */}
         <InitTheme />
         <Providers
