@@ -131,6 +131,9 @@ export const ThemeProvider = ({
       const style = document.createElement('style')
       style.dataset.themeViewTransition = 'true'
       style.textContent = `
+        :root {
+          view-transition-name: root !important;
+        }
         @keyframes theme-ripple-reveal {
           from {
             clip-path: circle(0px at ${x}px ${y}px);
@@ -140,7 +143,7 @@ export const ThemeProvider = ({
           }
         }
         ::view-transition-group(root) {
-          animation-duration: 650ms;
+          animation-duration: 750ms;
         }
         ::view-transition-old(root) {
           animation: none;
@@ -148,7 +151,7 @@ export const ThemeProvider = ({
           z-index: 1;
         }
         ::view-transition-new(root) {
-          animation: theme-ripple-reveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: theme-ripple-reveal 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
           mix-blend-mode: normal;
           z-index: 9999;
         }
