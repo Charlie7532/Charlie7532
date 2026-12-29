@@ -94,6 +94,8 @@ export const EnhancedConfigurableLogoClient: React.FC<EnhancedConfigurableLogoCl
         }
     }
 
+    const shouldEagerLoad = priority || context === 'header'
+
     return (
         <div className={`relative ${className}`}>
             {/* Light mode logo - shown in light mode */}
@@ -103,7 +105,8 @@ export const EnhancedConfigurableLogoClient: React.FC<EnhancedConfigurableLogoCl
                     alt={logoAlt}
                     width={Math.max(height * 2.5, 120)} // Ensure minimum width for optimization
                     height={height}
-                    priority={priority}
+                    loading={shouldEagerLoad ? 'eager' : undefined}
+                    fetchPriority={shouldEagerLoad ? 'high' : undefined}
                     className="object-contain dark:hidden max-w-none"
                     style={{
                         width: 'auto',
@@ -123,7 +126,8 @@ export const EnhancedConfigurableLogoClient: React.FC<EnhancedConfigurableLogoCl
                     alt={logoAlt}
                     width={Math.max(height * 2.5, 120)} // Ensure minimum width for optimization
                     height={height}
-                    priority={priority}
+                    loading={shouldEagerLoad ? 'eager' : undefined}
+                    fetchPriority={shouldEagerLoad ? 'high' : undefined}
                     className="object-contain hidden dark:block max-w-none"
                     style={{
                         width: 'auto',

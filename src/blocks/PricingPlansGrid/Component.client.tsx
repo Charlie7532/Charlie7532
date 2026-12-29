@@ -29,9 +29,6 @@ const cardVariants = {
 }
 
 export const PricingPlanGridClient: React.FC<PricingPlanGridProps> = ({ heading, description, pricingCards }) => {
-    console.log('PricingPlanGrid - pricingCards:', pricingCards)
-    console.log('PricingPlanGrid - pricingCards length:', pricingCards?.length)
-
     return <motion.section
         className="pt-3 pb-12 px-4 "
         initial="hidden"

@@ -64,13 +64,11 @@ export default function TableOfContents({ className, position = 'right' }: Table
             for (const selector of selectors) {
                 headingElements = document.querySelectorAll(selector)
                 if (headingElements.length > 0) {
-                    console.log(`Found ${headingElements.length} headings with selector: ${selector}`)
                     break
                 }
             }
 
             if (!headingElements || headingElements.length === 0) {
-                console.log('No H2 headings found with any selector')
                 return
             }
 
@@ -86,12 +84,10 @@ export default function TableOfContents({ className, position = 'right' }: Table
                         text: text.trim(),
                         level: 2,
                     })
-                    console.log('Added heading:', { id, text: text.trim() })
                 }
             })
 
             setHeadings(headingItems)
-            console.log('Total headings set:', headingItems.length)
         }
 
         // Run immediately
